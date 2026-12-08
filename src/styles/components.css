@@ -1097,3 +1097,50 @@
     }
   }
 }
+
+/* ---------- Text pages and 404 (F11, F15, F18) ---------- */
+@layer components {
+  .prose-page {
+    padding-block: var(--space-8) var(--space-9);
+  }
+  .prose-page h1 {
+    margin-bottom: var(--space-6);
+  }
+  .about-photo {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: var(--space-6);
+  }
+  .prose > h2 {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-4);
+  }
+  .prose > h2:first-child {
+    margin-top: 0;
+  }
+  .prose > p,
+  .prose > ul,
+  .prose > ol {
+    max-width: var(--measure);
+    margin-bottom: var(--space-4);
+  }
+  .not-found {
+    padding-block: var(--space-9);
+    row-gap: var(--space-4);
+    justify-items: start;
+  }
+  .offside-flag {
+    color: var(--ink-muted);
+  }
+  .not-found-line {
+    color: var(--ink-muted);
+  }
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+}
