@@ -1,0 +1,10 @@
+dist
+.astro
+node_modules
+.superpowers
+docs
+package-lock.json
+test-results
+playwright-report
+.lighthouseci
+public/fonts
