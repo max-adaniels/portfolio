@@ -8,6 +8,7 @@ import UnderTheHood from '../../components/UnderTheHood.astro';
 import MyPart from '../../components/MyPart.astro';
 import VideoPlayer from '../../components/VideoPlayer.astro';
 import BeforeAfter from '../../components/BeforeAfter.astro';
+import ArgumentAside from '../../components/ArgumentAside.astro';
 import { getProjects } from '../../lib/content';
 import { mainLink, neighbours } from '../../lib/projects';
 
@@ -76,6 +77,12 @@ const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo proj
         {project.beforeAfter.map((pair) => (
           <BeforeAfter {...pair} before={pair.before} after={pair.after} />
         ))}
+      </div>
+    )}
+
+    {project.argument && project.argument.length > 0 && (
+      <div class="case-argument case-grid">
+        <ArgumentAside rows={project.argument} />
       </div>
     )}
 

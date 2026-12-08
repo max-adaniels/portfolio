@@ -33,3 +33,19 @@ stack:
 decisions:
   - Offline changes queue in Room and sync when the phone is back online.
   - Four languages from the start (English, Afrikaans, isiXhosa, Spanish), so strings never got hard-coded.
+argument:
+  - topic: Icon
+    mine: TBD
+    theirs: TBD
+    final: TBD
+    verdict: Conceded
+  - topic: Colour
+    mine: TBD
+    theirs: TBD
+    final: TBD
+    verdict: Won
+  - topic: Type
+    mine: TBD
+    theirs: TBD
+    final: TBD
+    verdict: Blended

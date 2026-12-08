@@ -12,6 +12,7 @@ for (const slug of SLUGS) {
       .locator('main [data-section]')
       .evaluateAll((els) => els.map((e) => e.id));
     const expected = ['the-problem', 'what-i-built', 'what-changed', 'the-detail'];
+    if (slug === 'odyssey') expected.push('the-argument');
     expected.push('under-the-hood');
     if (TEAM.has(slug)) expected.push('my-part');
     expected.push('next-project');
