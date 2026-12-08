@@ -1,0 +1,31 @@
+---
+interface Props {
+  name: 'copy' | 'external' | 'play' | 'menu' | 'close' | 'arrow';
+}
+const { name } = Astro.props;
+const paths: Record<Props['name'], string> = {
+  copy: 'M7.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h6.4c.7 0 1.3.6 1.3 1.3v8.4c0 .7-.6 1.3-1.3 1.3h-1.7M4.8 6.5h6.4c.7 0 1.3.6 1.3 1.3v7.4c0 .7-.6 1.3-1.3 1.3H4.8c-.7 0-1.3-.6-1.3-1.3V7.8c0-.7.6-1.3 1.3-1.3Z',
+  external:
+    'M11.5 4.2h4.3v4.3M15.6 4.4 9 11M14 11.8v3.4c0 .6-.5 1.1-1.1 1.1H4.9c-.6 0-1.1-.5-1.1-1.1V7.1c0-.6.5-1.1 1.1-1.1h3.4',
+  play: 'M6.6 4.4c0-.6.7-1 1.2-.7l8 5.6c.5.3.5 1 0 1.4l-8 5.6c-.5.3-1.2 0-1.2-.7V4.4Z',
+  menu: 'M3.6 6.2c4.3-.3 8.6-.2 12.8 0M3.4 10.1c4.4.2 8.8-.1 13.2 0M3.6 13.9c4.2-.2 8.5.2 12.8 0',
+  close: 'M5 5.2c3.4 3.1 6.6 6.4 10 9.6M15.1 5c-3.3 3.4-6.6 6.7-10 10',
+  arrow: 'M3.5 10.1c4.2-.2 8.5 0 12.6-.1M11.6 5.4c1.6 1.6 3.1 3.1 4.7 4.7-1.6 1.6-3.1 3.2-4.7 4.6',
+};
+---
+
+<svg
+  class="icon"
+  width="20"
+  height="20"
+  viewBox="0 0 20 20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={paths[name]}></path>
+</svg>

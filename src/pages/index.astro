@@ -1,18 +1,12 @@
 ---
-import bootSrc from '../scripts/boot.inline.js?raw';
-import '../styles/tokens.css';
-import '../styles/fonts.css';
-import '../styles/base.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="en-ZA">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline set:html={bootSrc} />
-    <title>Max Daniels</title>
-  </head>
-  <body>
+<BaseLayout
+  title="Max Daniels — software engineer"
+  description="Max Daniels builds simple software for real people."
+>
+  <div class="container">
     <h1>Max Daniels</h1>
-  </body>
-</html>
+  </div>
+</BaseLayout>

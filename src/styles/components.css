@@ -1,0 +1,114 @@
+@layer components {
+  html:not([data-js]) .js-only {
+    display: none !important;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: 100;
+    padding: var(--space-3) var(--space-4);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-btn);
+    font-weight: 700;
+  }
+  .skip-link:focus {
+    top: var(--space-3);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 14px 22px;
+    border-radius: var(--radius-btn);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-hover) var(--ease),
+      transform var(--dur-hover) var(--ease);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 1px solid var(--accent);
+  }
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-outline:hover {
+    border-color: var(--ink);
+  }
+  .btn-small {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
+  /* Toggle */
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    background: none;
+    border: 0;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: var(--step--1);
+  }
+  .toggle-track {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    flex: none;
+    transition: background-color var(--dur-hover) var(--ease);
+  }
+  .toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    transition: transform var(--dur-hover) var(--ease);
+  }
+  .toggle[aria-pressed='true'] .toggle-track {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .toggle[aria-pressed='true'] .toggle-knob {
+    background: var(--on-accent);
+    transform: translateX(18px);
+  }
+
+  .menu-button {
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--space-2);
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
