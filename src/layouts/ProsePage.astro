@@ -14,7 +14,12 @@ const { Content } = await render(entry);
 const { title, description, photo } = entry.data;
 ---
 
-<BaseLayout title={`${title} — Max Daniels`} {description} {noIndex}>
+<BaseLayout
+  title={`${title} — Max Daniels`}
+  {description}
+  {noIndex}
+  ogImage={id === 'about' ? '/og/about.png' : undefined}
+>
   <article class={`prose-page case-grid page-${id}`}>
     <h1>{title}</h1>
     {photo && (

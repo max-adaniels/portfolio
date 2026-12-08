@@ -33,6 +33,10 @@ for (const file of files('src/content')) {
     hits.push(...scanTextForTbd(text, file));
   }
 }
+// The live domain feeds canonicals, the sitemap and robots.txt.
+for (const file of ['astro.config.mjs', 'public/robots.txt']) {
+  hits.push(...scanTextForTbd(readFileSync(file, 'utf8'), file));
+}
 
 let failed = false;
 for (const h of hits) {

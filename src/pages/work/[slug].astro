@@ -32,7 +32,11 @@ const usableLink = link && link.url !== 'TBD' ? link : null;
 const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo project';
 ---
 
-<BaseLayout title={`${project.title} — Max Daniels`} description={project.outcome}>
+<BaseLayout
+  title={`${project.title} — Max Daniels`}
+  description={project.outcome}
+  ogImage={`/og/${project.slug}.png`}
+>
   <article class="case">
     <header class="case-header case-grid">
       <a class="back-link" href="/#work">
