@@ -63,6 +63,7 @@ const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo proj
         fetchpriority="high"
         style={`view-transition-name: thumb-${project.slug}`}
       />
+      <figcaption class="simple-only image-caption">Image: {project.hero.alt}</figcaption>
     </figure>
 
     <div class="case-body case-grid">
