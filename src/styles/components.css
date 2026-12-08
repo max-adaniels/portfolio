@@ -206,24 +206,47 @@
     margin-bottom: var(--space-7);
   }
   .route {
+    --track: 24px;
+    --track-gap: var(--space-4);
     position: relative;
+    view-timeline: --route block;
   }
+  /* Equal-height rows with no gap, so waypoint n's centre is at (n - 0.5) / count of the
+     track: the same place the static route path puts it. */
   .waypoints {
     list-style: none;
     padding: 0;
     display: grid;
-    gap: var(--space-9);
+    grid-auto-rows: 1fr;
   }
   .waypoint-row {
     position: relative;
     display: grid;
-    grid-template-columns: 24px 1fr;
-    column-gap: var(--space-4);
+    grid-template-columns: var(--track) 1fr;
+    column-gap: var(--track-gap);
+    align-items: center;
+    padding-block: var(--space-7);
+  }
+  .route-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--track);
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .route-line path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 0;
   }
   .waypoint-dot {
     grid-column: 1;
     justify-self: center;
-    margin-top: var(--space-2);
     position: relative;
     z-index: 1;
     width: 12px;
@@ -298,13 +321,13 @@
     }
   }
   @media (min-width: 1024px) {
-    .waypoint-row {
-      grid-template-columns: 2fr 10fr;
-      column-gap: var(--space-5);
+    .route {
+      /* columns 1–2 of 12 */
+      --track-gap: var(--space-5);
+      --track: calc((100% - var(--track-gap)) / 6);
     }
-    .waypoint-dot {
-      align-self: center;
-      margin-top: 0;
+    .waypoint-row {
+      padding-block: var(--space-8);
     }
   }
 
@@ -347,5 +370,54 @@
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+  }
+}
+
+/* ---------- Route line motion (F2) ----------
+   Static by default: full line, filled dots. The script sets data-route-animate only when
+   motion is allowed and Simple view is off. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-route-animate] .waypoint-dot {
+      background: transparent;
+    }
+    html[data-route-animate='fallback'] .route-line path {
+      stroke-dashoffset: calc(1000 - 1000 * var(--route-progress, 0));
+      transition: stroke-dashoffset var(--dur-page) var(--ease);
+    }
+    html[data-route-animate='fallback'] .waypoint-dot.is-reached {
+      background: var(--accent);
+    }
+    @supports (animation-timeline: view()) {
+      html[data-route-animate='css'] .route-line path {
+        animation: route-draw linear both;
+        animation-timeline: --route;
+        animation-range: cover 40vh cover calc(100% - 60vh);
+      }
+      html[data-route-animate='css'] .waypoint-dot {
+        animation: dot-fill linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 40vh;
+      }
+    }
+  }
+  @keyframes route-draw {
+    from {
+      stroke-dashoffset: 1000;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes dot-fill {
+    from {
+      background-color: transparent;
+    }
+    99% {
+      background-color: transparent;
+    }
+    to {
+      background-color: var(--accent);
+    }
   }
 }

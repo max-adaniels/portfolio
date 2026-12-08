@@ -38,3 +38,5 @@ if (header && menuButton) {
     .querySelectorAll('.header-nav a')
     .forEach((a) => a.addEventListener('click', () => setOpen(false)));
 }
+
+export {};

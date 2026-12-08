@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Principles from '../components/Principles.astro';
+import RouteLine from '../components/RouteLine.astro';
 import WaypointCard from '../components/WaypointCard.astro';
 import { getProjects, getSite } from '../lib/content';
 
@@ -16,6 +17,7 @@ const projects = await getProjects();
   <section id="work" class="work container" aria-labelledby="work-title">
     <h2 id="work-title">The work</h2>
     <div class="route">
+      <RouteLine count={projects.length} />
       <ol class="waypoints">
         {projects.map((p, i) => (
           <WaypointCard project={p} index={i} />
