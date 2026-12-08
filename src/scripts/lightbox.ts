@@ -1,0 +1,163 @@
+// Project lightbox (F22). Opening pushes /work/<slug>; browsing replaces it; Back closes.
+// Without <dialog>, without JS, in Simple view or on a modified click, cards stay plain links.
+import type { LightboxItem } from '../lib/lightbox-data';
+
+type State = { lightbox?: string } | null;
+
+const dialog = document.querySelector<HTMLDialogElement>('#project-lightbox');
+const dataEl = document.getElementById('lightbox-data');
+const root = document.documentElement;
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'function') {
+  const items: LightboxItem[] = JSON.parse(dataEl.textContent ?? '[]');
+  const $ = <T extends HTMLElement>(sel: string) => dialog.querySelector<T>(sel)!;
+  const img = $<HTMLImageElement>('.lb-img');
+  const fallback = $('.lb-image-fallback');
+  const main = $<HTMLAnchorElement>('.lb-main');
+  const story = $<HTMLAnchorElement>('.lb-story');
+  const note = $('.lb-note');
+  const prev = $<HTMLButtonElement>('.lb-prev');
+  const next = $<HTMLButtonElement>('.lb-next');
+  const content = $('.lb-content');
+
+  let index = 0;
+  let savedY = 0;
+  const motionOK = () => !reduce.matches && root.dataset.view !== 'simple';
+  const at = (i: number) => items[(i + items.length) % items.length];
+  const pathFor = (item: LightboxItem) => item.href;
+
+  function render(i: number): void {
+    index = (i + items.length) % items.length;
+    const item = items[index];
+    img.hidden = false;
+    fallback.hidden = true;
+    img.alt = item.image.alt;
+    img.width = item.image.width;
+    img.height = item.image.height;
+    img.sizes = item.image.sizes;
+    img.srcset = item.image.srcset;
+    img.src = item.image.src;
+    fallback.textContent = `Image: ${item.image.alt}`;
+    $('.lb-tags').textContent = item.tags.join(' · ');
+    $('#lb-title').textContent = item.title;
+    $('.lb-summary').textContent = item.summary;
+    story.href = item.href;
+    if (item.mainLink) {
+      main.hidden = false;
+      main.href = item.mainLink.url;
+      main.textContent = item.mainLink.label;
+      story.classList.remove('btn', 'btn-primary');
+    } else {
+      main.hidden = true;
+      story.classList.add('btn', 'btn-primary');
+    }
+    note.textContent = item.note ?? '';
+    note.hidden = !item.note || Boolean(item.mainLink);
+    const p = at(index - 1);
+    const n = at(index + 1);
+    prev.setAttribute('aria-label', `Previous project: ${p.title}`);
+    next.setAttribute('aria-label', `Next project: ${n.title}`);
+    $('.lb-prev-name').textContent = p.title;
+    $('.lb-next-name').textContent = n.title;
+    $('.lb-pos').textContent = `${index + 1} / ${items.length}`;
+    // Warm the cache for the next image so browsing feels instant.
+    const warm = new Image();
+    warm.sizes = n.image.sizes;
+    warm.srcset = n.image.srcset;
+  }
+
+  img.addEventListener('error', () => {
+    img.hidden = true;
+    fallback.hidden = false;
+  });
+
+  function openAt(i: number): void {
+    savedY = window.scrollY;
+    render(i);
+    history.pushState({ lightbox: items[index].slug } satisfies State, '', pathFor(items[index]));
+    const show = () => {
+      root.classList.add('lb-open');
+      dialog!.showModal();
+    };
+    const thumb = document.querySelector<HTMLImageElement>(
+      `.waypoint[data-slug="${items[index].slug}"] img`,
+    );
+    const vt = (
+      document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+    if (vt && motionOK() && thumb) {
+      const name = `thumb-${items[index].slug}`;
+      img.style.viewTransitionName = name;
+      const t = vt.call(document, () => {
+        thumb.style.viewTransitionName = 'none';
+        show();
+      });
+      t.finished.finally(() => {
+        img.style.viewTransitionName = '';
+        thumb.style.viewTransitionName = name;
+      });
+    } else {
+      show();
+    }
+  }
+
+  function go(step: number): void {
+    render(index + step);
+    history.replaceState(
+      { lightbox: items[index].slug } satisfies State,
+      '',
+      pathFor(items[index]),
+    );
+    if (motionOK()) {
+      content.classList.remove('is-fading');
+      void content.offsetWidth;
+      content.classList.add('is-fading');
+    }
+  }
+
+  /** Close for real: called by popstate, or directly when we have no history entry to pop. */
+  function finishClose(): void {
+    if (!dialog!.open) return;
+    dialog!.close();
+    root.classList.remove('lb-open');
+    window.scrollTo(0, savedY);
+    document
+      .querySelector<HTMLElement>(`.waypoint[data-slug="${items[index].slug}"]`)
+      ?.focus({ preventScroll: true });
+  }
+
+  function requestClose(): void {
+    if ((history.state as State)?.lightbox) history.back();
+    else finishClose();
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('.waypoint[data-slug]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (root.dataset.view === 'simple') return;
+      const i = items.findIndex((it) => it.slug === a.dataset.slug);
+      if (i === -1) return;
+      e.preventDefault();
+      openAt(i);
+    });
+  });
+
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    requestClose();
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) requestClose();
+  });
+  $('.lb-close').addEventListener('click', requestClose);
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') go(1);
+    else if (e.key === 'ArrowLeft') go(-1);
+  });
+  window.addEventListener('popstate', finishClose);
+}

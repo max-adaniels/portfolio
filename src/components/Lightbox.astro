@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import type { LightboxItem } from '../lib/lightbox-data';
+
+interface Props {
+  items: LightboxItem[];
+}
+const { items } = Astro.props;
+---
+
+<script type="application/json" id="lightbox-data" set:html={JSON.stringify(items)} />
+<dialog id="project-lightbox" class="lightbox" aria-labelledby="lb-title">
+  <div class="lb-panel">
+    <button type="button" class="lb-close">
+      <span>Close</span>
+      <Icon name="close" />
+    </button>
+    <div class="lb-content">
+      <div class="lb-media">
+        <img class="lb-img" alt="" decoding="async" />
+        <p class="lb-image-fallback" hidden></p>
+      </div>
+      <div class="lb-text">
+        <p class="lb-tags mono"></p>
+        <h2 id="lb-title"></h2>
+        <p class="lb-summary"></p>
+        <div class="lb-actions">
+          <a class="btn btn-primary lb-main" href="/"></a>
+          <a class="lb-story" href="/">
+            Read the full story →
+          </a>
+          <p class="lb-note"></p>
+        </div>
+      </div>
+    </div>
+    <nav class="lb-nav" aria-label="Browse projects">
+      <button type="button" class="lb-prev">
+        <span class="lb-arrow lb-arrow-back">
+          <Icon name="arrow" />
+        </span>
+        <span class="lb-prev-name"></span>
+      </button>
+      <p class="lb-pos mono"></p>
+      <button type="button" class="lb-next">
+        <span class="lb-next-name"></span>
+        <span class="lb-arrow">
+          <Icon name="arrow" />
+        </span>
+      </button>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/lightbox';
+</script>

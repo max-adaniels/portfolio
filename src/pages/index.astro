@@ -1,13 +1,37 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Principles from '../components/Principles.astro';
 import RouteLine from '../components/RouteLine.astro';
 import WaypointCard from '../components/WaypointCard.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { getProjects, getSite } from '../lib/content';
+import { toLightboxItems } from '../lib/lightbox-data';
 
 const site = await getSite();
 const projects = await getProjects();
+
+const LB_SIZES = '(min-width: 1100px) 640px, (min-width: 768px) 58vw, 100vw';
+const lightboxItems = toLightboxItems(
+  await Promise.all(
+    projects.map(async (p) => {
+      const meta = p.hero.src as ImageMetadata;
+      const img = await getImage({ src: meta, widths: [640, 1000, 1400], sizes: LB_SIZES });
+      return {
+        ...p,
+        heroImage: {
+          src: img.src,
+          srcset: img.srcSet.attribute,
+          sizes: LB_SIZES,
+          width: meta.width,
+          height: meta.height,
+          alt: p.hero.alt,
+        },
+      };
+    }),
+  ),
+);
 ---
 
 <BaseLayout title="Max Daniels — software engineer" description={site.whatIDo}>
@@ -34,4 +58,6 @@ const projects = await getProjects();
     </p>
     <a href="/about">How I work →</a>
   </section>
+
+  <Lightbox items={lightboxItems} />
 </BaseLayout>

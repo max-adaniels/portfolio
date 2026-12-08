@@ -1,0 +1,169 @@
+import { expect, test, type Page } from '@playwright/test';
+import { gotoClean } from './helpers';
+
+const dialog = (page: Page) => page.locator('dialog#project-lightbox');
+const card = (page: Page, slug: string) => page.locator(`.waypoint[data-slug="${slug}"]`);
+const pathOf = (page: Page) => new URL(page.url()).pathname;
+
+async function open(page: Page, slug: string) {
+  await card(page, slug).click();
+  await expect(dialog(page)).toHaveAttribute('open', '');
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+test('click opens lightbox and sets URL', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'smart-hydro');
+  expect(pathOf(page)).toBe('/work/smart-hydro');
+  await expect(dialog(page).locator('h2#lb-title')).toHaveText('SmartHydro');
+  await expect(dialog(page).locator('.lb-summary')).toContainText('hydroponic tower');
+  await expect(dialog(page).locator('.lb-pos')).toHaveText('1 / 5');
+});
+
+test('Back closes and restores focus', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'smart-hydro');
+  await page.goBack();
+  await expect(dialog(page)).not.toHaveAttribute('open', '');
+  expect(pathOf(page)).toBe('/');
+  await expect(card(page, 'smart-hydro')).toBeFocused();
+});
+
+test('Back after browsing closes in one step', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'smart-hydro');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await expect(dialog(page).locator('h2#lb-title')).toHaveText('Wishwreath');
+  expect(pathOf(page)).toBe('/work/wishwreath');
+  await page.goBack();
+  await expect(dialog(page)).not.toHaveAttribute('open', '');
+  expect(pathOf(page)).toBe('/');
+  await expect(card(page, 'wishwreath')).toBeFocused();
+});
+
+test('Esc closes', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'odyssey');
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).not.toHaveAttribute('open', '');
+  await expect.poll(() => pathOf(page)).toBe('/');
+});
+
+test('backdrop click closes', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'odyssey');
+  await page.mouse.click(5, 5);
+  await expect(dialog(page)).not.toHaveAttribute('open', '');
+  await expect.poll(() => pathOf(page)).toBe('/');
+});
+
+test('close button closes', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'odyssey');
+  await dialog(page)
+    .getByRole('button', { name: /^Close/ })
+    .click();
+  await expect(dialog(page)).not.toHaveAttribute('open', '');
+  await expect.poll(() => pathOf(page)).toBe('/');
+});
+
+test('wraps around', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'stride');
+  await expect(dialog(page).locator('.lb-next')).toHaveAttribute(
+    'aria-label',
+    'Next project: SmartHydro',
+  );
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog(page).locator('h2#lb-title')).toHaveText('SmartHydro');
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog(page).locator('h2#lb-title')).toHaveText('Stride');
+  await dialog(page).locator('.lb-prev').click();
+  await expect(dialog(page).locator('h2#lb-title')).toHaveText('Wishwreath');
+});
+
+test('scroll position kept', async ({ page }) => {
+  await gotoClean(page, '/');
+  await card(page, 'stride').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 200);
+  await page.waitForTimeout(200);
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(200);
+  // Click without Playwright's scroll-into-view, so only the lightbox can move the page.
+  await card(page, 'stride').evaluate((a: HTMLElement) => a.click());
+  await expect(dialog(page)).toHaveAttribute('open', '');
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(2);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(2);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).not.toHaveAttribute('open', '');
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before))
+    .toBeLessThanOrEqual(2);
+});
+
+test('refresh shows full page', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'smart-hydro');
+  await page.reload();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('main h1')).toHaveText('SmartHydro');
+});
+
+test('modified click opens the page, not the lightbox', async ({ page, context }) => {
+  await gotoClean(page, '/');
+  const popup = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
+  await card(page, 'odyssey').click({ modifiers: ['ControlOrMeta'] });
+  const opened = await popup;
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  if (opened) {
+    await opened.waitForLoadState();
+    expect(new URL(opened.url()).pathname).toBe('/work/odyssey');
+  } else {
+    await expect.poll(() => pathOf(page)).toBe('/work/odyssey');
+  }
+});
+
+test('Simple view goes straight to the page', async ({ page }) => {
+  await gotoClean(page, '/?simple=1');
+  await card(page, 'smart-hydro').click();
+  await expect.poll(() => pathOf(page)).toBe('/work/smart-hydro');
+  await expect(page.locator('main h1')).toHaveText('SmartHydro');
+});
+
+test('no main link state', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'beautiful-you');
+  const story = dialog(page).getByRole('link', { name: 'Read the full story →' });
+  await expect(story).toHaveClass(/btn-primary/);
+  await expect(story).toHaveAttribute('href', '/work/beautiful-you');
+  await expect(dialog(page).locator('.lb-main')).toBeHidden();
+  await expect(dialog(page).locator('.lb-note')).toHaveText('Live site coming soon');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog(page).locator('h2#lb-title')).toHaveText('Stride');
+  await expect(dialog(page).locator('.lb-note')).toHaveText('Repo public when finished');
+});
+
+test('main link label', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'smart-hydro');
+  await expect(dialog(page).locator('.lb-main')).toHaveText('Watch the demo ↗');
+  await expect(dialog(page).locator('.lb-main')).toHaveClass(/btn-primary/);
+  await expect(dialog(page).locator('.lb-story')).not.toHaveClass(/btn-primary/);
+  await expect(dialog(page).locator('.btn-primary:visible')).toHaveCount(1);
+});
+
+test('image error fallback', async ({ page }) => {
+  await page.route(/\/_astro\/.+\.(webp|png|avif|jpe?g)/, (r) => r.fulfill({ status: 404 }));
+  await gotoClean(page, '/');
+  await open(page, 'odyssey');
+  const fallback = dialog(page).locator('.lb-image-fallback');
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toContainText('Odyssey');
+  await expect(dialog(page).locator('.lb-img')).toBeHidden();
+});
