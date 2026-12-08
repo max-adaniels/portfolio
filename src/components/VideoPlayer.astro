@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  mp4: string;
+  webm?: string;
+  poster: ImageMetadata;
+  captions?: string;
+  durationSec: number;
+  title: string;
+  linkedin?: string;
+}
+const { mp4, webm, poster, captions, durationSec, title, linkedin } = Astro.props;
+const duration = `${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, '0')}`;
+const watchUrl = linkedin && linkedin !== 'TBD' ? linkedin : undefined;
+---
+
+<figure
+  class="video-player breakout"
+  data-mp4={mp4}
+  data-webm={webm}
+  data-captions={captions}
+  data-title={title}
+>
+  <div class="video-frame">
+    <Image
+      src={poster}
+      alt=""
+      widths={[640, 1000, 1400]}
+      sizes="(min-width: 1200px) 1000px, 100vw"
+      loading="lazy"
+    />
+    <button
+      type="button"
+      class="video-play js-only"
+      aria-label={`Play video: ${title} (${duration})`}
+    >
+      <span class="video-play-icon">
+        <Icon name="play" />
+      </span>
+      <span class="video-duration mono" aria-hidden="true">
+        {duration}
+      </span>
+    </button>
+    <a class="video-nojs" href={mp4}>
+      Watch the video ({duration})
+    </a>
+  </div>
+  <figcaption>{title}</figcaption>
+  <p class="video-error" role="status" hidden>
+    Video didn't load
+    {watchUrl && (
+      <>
+        {' '}
+        — <a href={watchUrl}>watch it on LinkedIn</a>
+      </>
+    )}
+    .
+  </p>
+</figure>
+
+<script>
+  import '../scripts/video';
+</script>

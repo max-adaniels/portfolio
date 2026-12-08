@@ -611,3 +611,85 @@
     text-decoration-thickness: 2px;
   }
 }
+
+/* ---------- Video (F9) ---------- */
+@layer components {
+  .case-videos {
+    padding-top: var(--space-8);
+    row-gap: var(--space-7);
+  }
+  .video-frame {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--paper-raised);
+  }
+  .video-frame img,
+  .video-frame video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .video-frame video {
+    object-fit: contain;
+    background: #000;
+  }
+  .video-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-2);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: var(--on-accent);
+  }
+  .video-play-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: transform var(--dur-hover) var(--ease);
+  }
+  .video-play:hover .video-play-icon {
+    transform: scale(1.06);
+  }
+  .video-play:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .video-duration {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .video-nojs {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    background: var(--paper);
+    border-radius: var(--radius-btn);
+    font-weight: 700;
+  }
+  html[data-js] .video-nojs {
+    display: none;
+  }
+  .video-player figcaption {
+    margin-top: var(--space-2);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+  .video-error {
+    margin-top: var(--space-2);
+  }
+}

@@ -6,6 +6,7 @@ import StatusTag from '../../components/StatusTag.astro';
 import SectionH2 from '../../components/SectionH2.astro';
 import UnderTheHood from '../../components/UnderTheHood.astro';
 import MyPart from '../../components/MyPart.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
 import { getProjects } from '../../lib/content';
 import { mainLink, neighbours } from '../../lib/projects';
 
@@ -67,6 +68,14 @@ const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo proj
     <div class="case-body case-grid">
       <Content components={{ h2: SectionH2 }} />
     </div>
+
+    {project.videos && project.videos.length > 0 && (
+      <div class="case-videos case-grid">
+        {project.videos.map((v) => (
+          <VideoPlayer {...v} poster={v.poster} linkedin={project.links.video} />
+        ))}
+      </div>
+    )}
 
     <div class="case-extras case-grid">
       <UnderTheHood project={project} />
