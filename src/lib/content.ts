@@ -30,15 +30,4 @@ export async function getSite() {
   return site.data;
 }
 
-export const KIND_LABELS: Record<string, string> = {
-  web: 'Web',
-  mobile: 'Android',
-  iot: 'IoT',
-  hardware: 'Hardware',
-  ai: 'AI',
-};
-
-export const STATUS_LABELS: Record<string, string | undefined> = {
-  'in-progress': 'In the works',
-  launching: 'Launching soon',
-};
+export { KIND_LABELS, STATUS_LABELS } from './labels';
