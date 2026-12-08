@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.superpowers/
+test-results/
+playwright-report/
+.lighthouseci/
+.vercel/
+.env*
