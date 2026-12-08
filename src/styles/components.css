@@ -1204,3 +1204,17 @@
     font-weight: 700;
   }
 }
+
+/* ---------- Footer easter egg (F15) ---------- */
+@layer components {
+  .toggle-tip.tip-above {
+    top: auto;
+    bottom: calc(100% + var(--space-2));
+  }
+  .footer-copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: help;
+  }
+}

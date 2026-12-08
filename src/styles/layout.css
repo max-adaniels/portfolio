@@ -135,7 +135,15 @@
     align-items: center;
   }
   .footer-line {
-    min-height: 1lh;
+    display: grid;
+    margin: 0;
+  }
+  .footer-line-option {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .footer-line-option.is-active {
+    visibility: visible;
   }
   .footer-links {
     display: flex;
