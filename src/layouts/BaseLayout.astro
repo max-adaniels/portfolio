@@ -23,6 +23,8 @@ interface Props {
 const { title, description, ogImage = '/og/home.png', noIndex = false, jsonLd } = Astro.props;
 // build.format 'file' gives /about.html; Vercel serves it as /about (cleanUrls).
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
+// The analytics script only exists on Vercel; elsewhere (preview, LHCI) it would 404.
+const onVercel = import.meta.env.PROD && process.env.VERCEL === '1';
 ---
 
 <!doctype html>
@@ -32,7 +34,8 @@ const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={bootSrc} />
     <Seo {title} {description} {path} {ogImage} {noIndex} {jsonLd} />
-    {import.meta.env.PROD && <script is:inline defer src="/_vercel/insights/script.js" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {onVercel && <script is:inline defer src="/_vercel/insights/script.js" />}
     <link
       rel="preload"
       href="/fonts/AtkinsonNext-400-normal.woff2"

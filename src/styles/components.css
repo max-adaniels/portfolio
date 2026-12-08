@@ -1174,6 +1174,7 @@
     font-size: var(--step-0);
     text-transform: none;
     min-height: 44px;
+    min-width: 44px;
     display: inline-flex;
     align-items: center;
     overflow-wrap: anywhere;
