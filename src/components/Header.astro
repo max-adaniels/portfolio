@@ -1,6 +1,11 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
 import SimpleViewToggle from './SimpleViewToggle.astro';
+import { getSite } from '../lib/content';
+import { cvExists } from '../lib/cv';
+
+const site = await getSite();
+const showCv = cvExists(site.cvPath);
 ---
 
 <header class="site-header">
@@ -17,7 +22,13 @@ import SimpleViewToggle from './SimpleViewToggle.astro';
           <li>
             <a href="/about">About</a>
           </li>
-          <slot name="cv" />
+          {showCv && (
+            <li>
+              <a href={site.cvPath} download>
+                CV
+              </a>
+            </li>
+          )}
         </ul>
       </nav>
       <div class="header-toggles">

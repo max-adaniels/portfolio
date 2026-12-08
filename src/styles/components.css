@@ -1144,3 +1144,63 @@
     margin-top: var(--space-4);
   }
 }
+
+/* ---------- Contact (F12, F13) ---------- */
+@layer components {
+  .contact {
+    border-top: 1px solid var(--rule);
+    background: var(--paper-raised);
+  }
+  .contact-inner {
+    padding-block: var(--space-9);
+    row-gap: var(--space-4);
+  }
+  .contact h2 {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    margin: 0;
+  }
+  .contact-microcopy {
+    font-size: var(--step-1);
+    max-width: 36ch;
+  }
+  .contact-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+  .contact-address {
+    font-size: var(--step-0);
+    text-transform: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .contact-email .is-copied {
+    color: var(--success);
+    border-color: var(--success);
+  }
+  .copy-status {
+    flex-basis: 100%;
+    min-height: 1.5em;
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .contact-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+  }
+}

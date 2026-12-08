@@ -4,6 +4,7 @@ import DraftRibbon from '../components/DraftRibbon.astro';
 import SkipLink from '../components/SkipLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ContactBlock from '../components/ContactBlock.astro';
 import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/base.css';
@@ -51,7 +52,7 @@ const { title, description, noIndex = false } = Astro.props;
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <section id="contact" aria-label="Contact"></section>
+    <ContactBlock />
     <Footer />
   </body>
 </html>
