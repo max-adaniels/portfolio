@@ -1,0 +1,19 @@
+---
+// Replaces MDX h2s in case studies so the four required sections get stable ids (03).
+interface Props {
+  id?: string;
+}
+const SECTION_IDS: Record<string, string> = {
+  'the-person-and-the-problem': 'the-problem',
+  'what-i-built': 'what-i-built',
+  'what-changed': 'what-changed',
+  'the-detail-im-proud-of': 'the-detail',
+};
+const autoId = Astro.props.id ?? '';
+const id = SECTION_IDS[autoId] ?? autoId;
+const isSection = Object.values(SECTION_IDS).includes(id);
+---
+
+<h2 id={id} data-section={isSection ? '' : undefined}>
+  <slot />
+</h2>

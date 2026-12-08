@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import SectionH2 from '../../components/SectionH2.astro';
+import UnderTheHood from '../../components/UnderTheHood.astro';
+import MyPart from '../../components/MyPart.astro';
+import { getProjects } from '../../lib/content';
+import { mainLink, neighbours } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  const studies = await getCollection('case-studies');
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      study: studies.find((s) => s.data.project.id === project.slug)!,
+      next: neighbours(projects, project.slug).next,
+    },
+  }));
+}
+
+const { project, study, next } = Astro.props;
+const { Content } = await render(study);
+const { link, note } = mainLink(project);
+const usableLink = link && link.url !== 'TBD' ? link : null;
+const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo project';
+---
+
+<BaseLayout title={`${project.title} — Max Daniels`} description={project.outcome}>
+  <article class="case">
+    <header class="case-header case-grid">
+      <a class="back-link" href="/#work">
+        Back to work
+      </a>
+      <h1>{project.title}</h1>
+      <p class="case-outcome">{project.outcome}</p>
+      <div class="case-meta">
+        <StatusTag status={project.status} kinds={project.kind} year={project.year} />
+        <p class="mono case-role">{role}</p>
+        {project.client?.permission && (
+          <p class="mono case-client">Client: {project.client.name}</p>
+        )}
+      </div>
+      {(usableLink || note) && (
+        <p class="case-link">
+          {usableLink && <a href={usableLink.url}>{usableLink.label}</a>}
+          {note && <span class="muted">{note}</span>}
+        </p>
+      )}
+    </header>
+
+    <figure class="case-hero case-grid">
+      <Image
+        src={project.hero.src}
+        alt={project.hero.alt}
+        widths={[640, 1000, 1400]}
+        sizes="(min-width: 1200px) 1000px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        style={`view-transition-name: thumb-${project.slug}`}
+      />
+    </figure>
+
+    <div class="case-body case-grid">
+      <Content components={{ h2: SectionH2 }} />
+    </div>
+
+    <div class="case-extras case-grid">
+      <UnderTheHood project={project} />
+      <MyPart team={project.team} />
+      <nav class="next-project" id="next-project" data-section aria-label="Next project">
+        <a href={`/work/${next.slug}`}>
+          <span class="mono">Next project</span>
+          <span class="next-title">{next.title} →</span>
+        </a>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

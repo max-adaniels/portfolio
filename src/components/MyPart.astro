@@ -1,0 +1,23 @@
+---
+import type { ProjectEntry } from '../lib/content';
+
+interface Props {
+  team: ProjectEntry['data']['team'];
+}
+const { team } = Astro.props;
+---
+
+{team.size > 1 && (
+  <section class="my-part" id="my-part" data-section aria-labelledby="my-part-title">
+    <h2 id="my-part-title">My part</h2>
+    <p>
+      A team of {team.size}
+      {team.context && <span class="muted"> ({team.context})</span>}. I worked on:
+    </p>
+    <ul>
+      {team.myPart.map((part) => (
+        <li>{part}</li>
+      ))}
+    </ul>
+  </section>
+)}
