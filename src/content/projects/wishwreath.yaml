@@ -1,0 +1,27 @@
+slug: wishwreath
+title: Wishwreath
+order: 4
+outcome: Families stop buying the same gift twice, and the surprise stays a surprise.
+summary: A gift-list app for families. Everyone lists what they'd like; when someone buys a gift, the rest of the family sees it's taken but the person receiving it doesn't. Two families use it.
+kind: [web]
+year: 2026
+status: in-progress
+team:
+  size: 1
+links:
+  repoNote: Repo public when finished
+thumbnail:
+  src: ../../assets/projects/wishwreath/demo/thumb.png
+  alt: Placeholder for a Wishwreath screenshot with demo data (TBD)
+hero:
+  src: ../../assets/projects/wishwreath/demo/hero.png
+  alt: Placeholder for a Wishwreath screenshot with demo data (TBD)
+stack:
+  - Next.js
+  - TypeScript
+  - Supabase (Postgres, Auth, Realtime)
+  - Tailwind
+  - Vercel
+decisions:
+  - The "hidden from the recipient" rule lives in the database's row-level security, with tests, not just in the UI.
+  - An installable web app instead of native apps, so a whole family can join from one link.

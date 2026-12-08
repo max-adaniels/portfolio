@@ -1,0 +1,35 @@
+slug: odyssey
+title: Odyssey
+order: 2
+outcome: A group of friends can plan one trip together without the forty-message group chat.
+summary: An Android app for planning group trips. Build a trip by hand or let AI draft the itinerary, share photos, split costs, and watch the countries you've visited fill in on a detailed world map. Available in four languages.
+kind: [mobile, ai]
+year: 2026
+status: complete
+team:
+  size: 4
+  context: PROG7314
+  myPart:
+    - design system + UI
+    - login, settings, language and notifications
+    - backend / API work
+links:
+  video: TBD
+  repoNote: Available on request
+thumbnail:
+  src: ../../assets/projects/odyssey/thumb.png
+  alt: Placeholder for the Odyssey app screenshot (TBD)
+hero:
+  src: ../../assets/projects/odyssey/hero.png
+  alt: Placeholder for the Odyssey app screenshot (TBD)
+stack:
+  - Kotlin + Jetpack Compose
+  - Room + WorkManager
+  - Mapbox
+  - Firebase
+  - Gemini (AI itineraries)
+  - ASP.NET Core API
+  - Azure App Service
+decisions:
+  - Offline changes queue in Room and sync when the phone is back online.
+  - Four languages from the start (English, Afrikaans, isiXhosa, Spanish), so strings never got hard-coded.

@@ -1,0 +1,28 @@
+slug: stride
+title: Stride
+order: 5
+outcome: A runner gets the map and the honest feedback, without the bloat or the paywall.
+summary: A personal running log. Import runs from a Garmin watch, see the route on a map, and compare each run with earlier ones. Built because Garmin Connect is cluttered and Strava keeps the useful bits behind a paywall. The analysis engine is in progress.
+kind: [web]
+year: 2026
+status: in-progress
+team:
+  size: 1
+links:
+  repoNote: Repo public when finished
+thumbnail:
+  src: ../../assets/projects/stride/thumb.png
+  alt: Placeholder for the Stride run map screenshot (TBD)
+hero:
+  src: ../../assets/projects/stride/hero.png
+  alt: Placeholder for the Stride run map screenshot (TBD)
+stack:
+  - Next.js
+  - TypeScript
+  - Supabase (Postgres)
+  - MapLibre
+  - Garmin FIT SDK
+  - Vercel
+decisions:
+  - Watch files are parsed in the browser in a Web Worker, so raw GPS data never has to leave the device to be read.
+  - Coaching is rules-based and every finding shows its evidence; no black-box scores.
