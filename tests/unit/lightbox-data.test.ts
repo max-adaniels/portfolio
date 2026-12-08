@@ -80,10 +80,11 @@ describe('toLightboxItems', () => {
   test('image passes through', () => {
     expect(items[0].image).toEqual(image);
   });
-  test('a TBD URL passes through in draft (build:launch blocks it)', () => {
+  test('a TBD URL is no link in draft, so the note shows instead', () => {
     const tbd = toLightboxItems([
-      { ...projects[1], links: { video: 'TBD' } },
+      { ...projects[1], links: { video: 'TBD', repoNote: 'Available on request' } },
     ] as unknown as Parameters<typeof toLightboxItems>[0]);
-    expect(tbd[0].mainLink).toEqual({ kind: 'video', url: 'TBD', label: 'Watch the demo ↗' });
+    expect(tbd[0].mainLink).toBeNull();
+    expect(tbd[0].note).toBe('Available on request');
   });
 });

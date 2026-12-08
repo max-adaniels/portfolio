@@ -55,3 +55,56 @@ test('no slider on other projects', async ({ page }) => {
   await gotoClean(page, '/work/stride');
   await expect(page.locator('.before-after')).toHaveCount(0);
 });
+
+test('a touch that starts on the image and scrolls does not move the handle', async ({ page }) => {
+  await gotoClean(page, '/work/beautiful-you');
+  const handle = page.getByRole('slider', { name: 'Compare old and new site' });
+  await expect(handle).toHaveAttribute('aria-valuenow', '50');
+  await page.locator('.ba-stage').evaluate((stage) => {
+    const r = stage.getBoundingClientRect();
+    const at = (type: string, x: number, y: number) =>
+      stage.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 7,
+          pointerType: 'touch',
+          isPrimary: true,
+          button: 0,
+          clientX: r.left + r.width * x,
+          clientY: r.top + r.height * y,
+        }),
+      );
+    // A vertical swipe: the browser takes over scrolling and cancels the pointer.
+    at('pointerdown', 0.2, 0.5);
+    at('pointermove', 0.21, 0.3);
+    at('pointercancel', 0.21, 0.3);
+  });
+  await expect(handle).toHaveAttribute('aria-valuenow', '50');
+});
+
+test('a horizontal touch drag still moves the handle', async ({ page }) => {
+  await gotoClean(page, '/work/beautiful-you');
+  const handle = page.getByRole('slider', { name: 'Compare old and new site' });
+  await page.locator('.ba-stage').evaluate((stage) => {
+    const r = stage.getBoundingClientRect();
+    const at = (type: string, x: number) =>
+      stage.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 8,
+          pointerType: 'touch',
+          isPrimary: true,
+          button: 0,
+          clientX: r.left + r.width * x,
+          clientY: r.top + r.height / 2,
+        }),
+      );
+    at('pointerdown', 0.5);
+    at('pointermove', 0.6);
+    at('pointermove', 0.8);
+    at('pointerup', 0.8);
+  });
+  await expect(handle).toHaveAttribute('aria-valuenow', '80');
+});

@@ -63,14 +63,25 @@ describe('mainLink', () => {
     const r = mainLink({ status: 'in-progress', links: { repoNote: 'Repo public when finished' } });
     expect(r).toEqual({ link: null, note: 'Repo public when finished' });
   });
+  test('a TBD url counts as no link (draft content never links to /TBD)', () => {
+    const r = mainLink({
+      status: 'complete',
+      links: { video: 'TBD', repoNote: 'Available on request' },
+    });
+    expect(r).toEqual({ link: null, note: 'Available on request' });
+    expect(mainLink({ status: 'live', links: { live: 'TBD', repo: 'https://r' } }).link?.url).toBe(
+      'https://r',
+    );
+  });
   test('nothing at all → null link and null note', () => {
     expect(mainLink({ status: 'complete' })).toEqual({ link: null, note: null });
   });
 });
 
 test.each([
-  ['smart-hydro', 'video', null],
-  ['odyssey', 'video', null],
+  // Draft content: their demo videos are still TBD, so the note shows until Max adds the URLs.
+  ['smart-hydro', null, 'Available on request'],
+  ['odyssey', null, 'Available on request'],
   ['beautiful-you', null, 'Live site coming soon'],
   ['wishwreath', null, 'Repo public when finished'],
   ['stride', null, 'Repo public when finished'],

@@ -118,20 +118,37 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
     }
   }
 
-  /** Close for real: called by popstate, or directly when we have no history entry to pop. */
+  /** Close for real (popstate, or no history entry to pop); cleanup is in the close listener. */
+  // One history.back() per close, however many close requests arrive meanwhile.
+  let backPending = false;
+
   function finishClose(): void {
-    if (!dialog!.open) return;
-    dialog!.close();
+    if (dialog!.open) dialog!.close();
+  }
+
+  // Cleanup runs on the dialog's own close event, so it also happens when the browser closes
+  // the dialog natively (Chrome does this on a repeated Esc or Android Back).
+  dialog.addEventListener('close', () => {
+    if (!root.classList.contains('lb-open')) return;
     root.classList.remove('lb-open');
     window.scrollTo(0, savedY);
     document
       .querySelector<HTMLElement>(`.waypoint[data-slug="${items[index].slug}"]`)
       ?.focus({ preventScroll: true });
-  }
+    // Closed without our Back: drop the lightbox entry so the URL matches the page again.
+    if (!backPending && (history.state as State)?.lightbox) {
+      backPending = true;
+      history.back();
+    }
+  });
+  window.addEventListener('popstate', () => (backPending = false));
 
   function requestClose(): void {
-    if ((history.state as State)?.lightbox) history.back();
-    else finishClose();
+    if (backPending) return;
+    if ((history.state as State)?.lightbox) {
+      backPending = true;
+      history.back();
+    } else finishClose();
   }
 
   document.querySelectorAll<HTMLAnchorElement>('.waypoint[data-slug]').forEach((a) => {

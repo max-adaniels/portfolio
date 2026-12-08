@@ -42,3 +42,10 @@ test('404 is offside, with ways back', async ({ page }) => {
   await expect(page.locator('main svg[aria-hidden="true"]')).toHaveCount(1);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
+
+test('privacy is honest about IP addresses and on-device preferences', async ({ page }) => {
+  await gotoClean(page, '/privacy');
+  const main = page.locator('main');
+  await expect(main).toContainText('IP address');
+  await expect(main).toContainText('on your device');
+});

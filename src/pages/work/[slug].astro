@@ -28,7 +28,6 @@ export async function getStaticPaths() {
 const { project, study, next } = Astro.props;
 const { Content } = await render(study);
 const { link, note } = mainLink(project);
-const usableLink = link && link.url !== 'TBD' ? link : null;
 const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo project';
 ---
 
@@ -51,9 +50,9 @@ const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo proj
           <p class="mono case-client">Client: {project.client.name}</p>
         )}
       </div>
-      {(usableLink || note) && (
+      {(link || note) && (
         <p class="case-link">
-          {usableLink && <a href={usableLink.url}>{usableLink.label}</a>}
+          {link && <a href={link.url}>{link.label}</a>}
           {note && <span class="muted">{note}</span>}
         </p>
       )}

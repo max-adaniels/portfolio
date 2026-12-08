@@ -149,13 +149,17 @@ test('no main link state', async ({ page }) => {
   await expect(dialog(page).locator('.lb-note')).toHaveText('Repo public when finished');
 });
 
-test('main link label', async ({ page }) => {
+test('a TBD link is never offered', async ({ page }) => {
+  // SmartHydro's demo URL is still TBD in draft content.
   await gotoClean(page, '/');
   await open(page, 'smart-hydro');
-  await expect(dialog(page).locator('.lb-main')).toHaveText('Watch the demo ↗');
-  await expect(dialog(page).locator('.lb-main')).toHaveClass(/btn-primary/);
-  await expect(dialog(page).locator('.lb-story')).not.toHaveClass(/btn-primary/);
+  await expect(dialog(page).locator('.lb-main')).toBeHidden();
+  await expect(dialog(page).locator('.lb-story')).toHaveClass(/btn-primary/);
+  await expect(dialog(page).locator('.lb-note')).toHaveText('Available on request');
   await expect(dialog(page).locator('.btn-primary:visible')).toHaveCount(1);
+  await expect(page.locator('a[href="TBD"], a[href="/TBD"]')).toHaveCount(0);
+  await gotoClean(page, '/work/smart-hydro');
+  await expect(page.locator('.case-header')).toContainText('Available on request');
 });
 
 test('image error fallback', async ({ page }) => {
@@ -166,4 +170,21 @@ test('image error fallback', async ({ page }) => {
   await expect(fallback).toBeVisible();
   await expect(fallback).toContainText('Odyssey');
   await expect(dialog(page).locator('.lb-img')).toBeHidden();
+});
+
+test('a second close while closing does not lock scroll or leave the site', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'odyssey');
+  // Simulates Chrome closing the dialog natively on a repeated Esc (non-cancelable cancel).
+  await page.evaluate(() => {
+    const d = document.querySelector<HTMLDialogElement>('dialog#project-lightbox')!;
+    d.dispatchEvent(new Event('cancel', { cancelable: true }));
+    d.close();
+    d.dispatchEvent(new Event('cancel', { cancelable: true }));
+  });
+  await expect(dialog(page)).not.toHaveAttribute('open', '');
+  await expect.poll(() => pathOf(page)).toBe('/');
+  await expect(page.locator('html')).not.toHaveClass(/lb-open/);
+  await page.waitForTimeout(300);
+  expect(pathOf(page)).toBe('/');
 });

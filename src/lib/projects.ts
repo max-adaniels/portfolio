@@ -25,7 +25,14 @@ interface LinkSource {
 
 /** The one main action for a project (F22, rule in docs/05). */
 export function mainLink(p: LinkSource): { link: MainLink | null; note: string | null } {
-  const links = p.links ?? {};
+  // Draft content may say TBD; never turn that into a link to /TBD.
+  const real = (url?: string) => (url && url !== 'TBD' ? url : undefined);
+  const links = {
+    ...p.links,
+    live: real(p.links?.live),
+    repo: real(p.links?.repo),
+    video: real(p.links?.video),
+  };
   let link: MainLink | null = null;
   if (p.status === 'live' && links.live) {
     link = { kind: 'live', url: links.live, label: 'Visit the live site ↗' };
