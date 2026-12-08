@@ -1,0 +1,22 @@
+---
+interface Props {
+  name: string;
+  positioning: string;
+  whatIDo: string;
+}
+const { name, positioning, whatIDo } = Astro.props;
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <h1 id="hero-title">{name}</h1>
+  <p class="positioning">{positioning}</p>
+  <p class="what-i-do">{whatIDo}</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="#contact">
+      Let's talk
+    </a>
+    <a class="hero-link" href="#work">
+      See the work ↓
+    </a>
+  </div>
+</section>

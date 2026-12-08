@@ -49,3 +49,7 @@ test('plugin ignores files outside case-studies', () => {
   const run = remarkHeadingOrder();
   expect(() => run(tree(['Anything']), { path: 'C:/x/src/content/pages/about.mdx' })).not.toThrow();
 });
+
+test('curly apostrophes from smart quotes still match', () => {
+  expect(checkHeadingOrder([problem, built, changed, 'The detail I’m proud of'])).toEqual([]);
+});

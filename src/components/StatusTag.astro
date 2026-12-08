@@ -1,0 +1,23 @@
+---
+import { KIND_LABELS, STATUS_LABELS } from '../lib/content';
+import type { ProjectStatus } from '../lib/schemas';
+
+interface Props {
+  status: ProjectStatus;
+  kinds: string[];
+  year: number;
+}
+const { status, kinds, year } = Astro.props;
+const statusLabel = STATUS_LABELS[status];
+---
+
+<p class="tags mono">
+  <span>{kinds.map((k) => KIND_LABELS[k] ?? k).join(' · ')}</span>
+  <span>{year}</span>
+  {statusLabel && (
+    <span class="status-tag">
+      <span class="status-dot" aria-hidden="true" />
+      {statusLabel}
+    </span>
+  )}
+</p>

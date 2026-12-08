@@ -12,7 +12,8 @@ export const REQUIRED_H2 = [
 /** Errors for missing or out-of-order required H2s. Extra H2s between them are allowed. */
 export function checkHeadingOrder(h2s: string[]): string[] {
   const errors: string[] = [];
-  const positions = REQUIRED_H2.map((title) => h2s.indexOf(title));
+  const normal = h2s.map((h) => h.replace(/[‘’]/g, "'"));
+  const positions = REQUIRED_H2.map((title) => normal.indexOf(title));
   REQUIRED_H2.forEach((title, i) => {
     if (positions[i] === -1) errors.push(`Missing required section "${title}"`);
   });

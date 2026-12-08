@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import StatusTag from './StatusTag.astro';
+import type { ProjectEntry } from '../lib/content';
+
+interface Props {
+  project: ProjectEntry['data'];
+  index: number;
+}
+const { project, index } = Astro.props;
+---
+
+<li class:list={['waypoint-row', index % 2 === 1 && 'is-flipped']}>
+  <span class="waypoint-dot" aria-hidden="true"></span>
+  <a class="waypoint" href={`/work/${project.slug}`} data-slug={project.slug}>
+    <span class="waypoint-thumb">
+      <Image
+        src={project.thumbnail.src}
+        alt={project.thumbnail.alt}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 640px, (min-width: 640px) 55vw, 100vw"
+        loading="lazy"
+        decoding="async"
+        style={`view-transition-name: thumb-${project.slug}`}
+      />
+    </span>
+    <span class="waypoint-text">
+      <span class="waypoint-title">{project.title}</span>
+      <span class="waypoint-outcome">{project.outcome}</span>
+      <StatusTag status={project.status} kinds={project.kind} year={project.year} />
+    </span>
+  </a>
+</li>
