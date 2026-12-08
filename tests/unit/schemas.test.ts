@@ -70,7 +70,15 @@ describe('projectSchema', () => {
     const ok = parse({
       decisions: ['Bluetooth fallback when offline'],
       argument: [{ topic: 'Icon', mine: 'TBD', theirs: 'TBD', final: 'TBD', verdict: 'Conceded' }],
-      beforeAfter: [{ before: 'b.png', after: 'a.png', alt: 'Home page', viewport: 'desktop' }],
+      beforeAfter: [
+        {
+          before: 'b.png',
+          after: 'a.png',
+          alt: 'Home page',
+          viewport: 'desktop',
+          url: 'example.com',
+        },
+      ],
     });
     expect(ok.success).toBe(true);
   });

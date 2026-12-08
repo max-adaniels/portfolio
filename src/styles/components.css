@@ -914,3 +914,129 @@
     }
   }
 }
+
+/* ---------- Before/after (F10) ---------- */
+@layer components {
+  .case-before-after {
+    padding-top: var(--space-8);
+    row-gap: var(--space-7);
+  }
+  .before-after {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--paper-raised);
+  }
+  .ba-chrome {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+  .ba-dots {
+    display: flex;
+    gap: var(--space-1);
+  }
+  .ba-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .ba-url {
+    flex: 1;
+    max-width: 32ch;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-btn);
+    background: var(--paper);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    text-transform: none;
+    letter-spacing: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ba-stage figure {
+    margin: 0;
+  }
+  .ba-stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .ba-stage figcaption {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  /* Overlay mode: only once the script is ready, never in Simple view. */
+  html:not([data-view='simple']) .before-after[data-ready] .ba-stage {
+    position: relative;
+    display: grid;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    user-select: none;
+  }
+  html:not([data-view='simple']) .before-after[data-ready] .ba-stage figure {
+    grid-area: 1 / 1;
+    position: relative;
+  }
+  html:not([data-view='simple']) .before-after[data-ready] .ba-after {
+    clip-path: inset(0 calc(100% - var(--ba-pos)) 0 0);
+  }
+  html:not([data-view='simple']) .before-after[data-ready] figcaption {
+    position: absolute;
+    top: var(--space-3);
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-btn);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  html:not([data-view='simple']) .before-after[data-ready] .ba-before figcaption {
+    right: var(--space-3);
+  }
+  html:not([data-view='simple']) .before-after[data-ready] .ba-after figcaption {
+    left: var(--space-3);
+  }
+  .ba-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--ba-pos);
+    width: 44px;
+    margin-left: -22px;
+    display: grid;
+    place-items: center;
+    cursor: ew-resize;
+  }
+  .ba-handle[hidden] {
+    display: none;
+  }
+  .ba-handle::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .ba-grip {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+  }
+  .ba-handle:focus-visible {
+    outline: none;
+  }
+  .ba-handle:focus-visible .ba-grip {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}

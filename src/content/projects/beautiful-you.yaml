@@ -25,3 +25,9 @@ stack:
 decisions:
   - One landing page replaces a five-page site; old URLs redirect to the matching section.
   - Phone and WhatsApp buttons instead of a form, because that's how the clinic's customers already get in touch.
+beforeAfter:
+  - before: ../../assets/projects/beautiful-you/before.png
+    after: ../../assets/projects/beautiful-you/after.png
+    alt: Placeholder for the old and new Beautiful You home page (TBD)
+    viewport: desktop
+    url: beautifulyou.co.za

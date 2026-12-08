@@ -109,6 +109,7 @@ export const projectSchema = (image: ImageFn) =>
             after: image(),
             alt,
             viewport: z.enum(['desktop', 'mobile']),
+            url: z.string().min(1),
           }),
         )
         .optional(),
