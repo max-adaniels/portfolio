@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build && tsx scripts/check-inline-scripts.ts",
-    "build:launch": "tsx scripts/check-launch.ts && npm run build",
+    "build:launch": "tsx scripts/check-launch.ts && astro check && astro build && tsx scripts/check-inline-scripts.ts",
     "preview": "astro preview --port 5199",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -19,7 +19,8 @@
   "dependencies": {
     "@astrojs/check": "0.9.12",
     "astro": "5.18.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

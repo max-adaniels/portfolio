@@ -1,0 +1,22 @@
+---
+const draft = import.meta.env.PUBLIC_DRAFT;
+---
+
+{draft && (
+  <p class="draft-ribbon" role="note">
+    Draft — not for sharing
+  </p>
+)}
+
+<style>
+  .draft-ribbon {
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: var(--space-1) var(--space-4);
+  }
+</style>
