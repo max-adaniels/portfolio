@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && tsx scripts/check-inline-scripts.ts",
     "build:launch": "tsx scripts/check-launch.ts && npm run build",
     "preview": "astro preview --port 5199",
     "test": "vitest run",
