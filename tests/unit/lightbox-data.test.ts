@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { toLightboxItems, type LightboxItem } from '../../src/lib/lightbox-data';
+import { lightboxJson, toLightboxItems, type LightboxItem } from '../../src/lib/lightbox-data';
 
 const image: LightboxItem['image'] = {
   src: '/a.webp',
@@ -87,4 +87,11 @@ describe('toLightboxItems', () => {
     expect(tbd[0].mainLink).toBeNull();
     expect(tbd[0].note).toBe('Available on request');
   });
+});
+
+test('lightboxJson cannot close its <script> tag early and round-trips exactly', () => {
+  const data = [{ title: 'A </script><script>alert(1)</script> <!-- &  ' }];
+  const json = lightboxJson(data);
+  expect(json).not.toMatch(/<\/?script|<!--/i);
+  expect(JSON.parse(json)).toEqual(data);
 });

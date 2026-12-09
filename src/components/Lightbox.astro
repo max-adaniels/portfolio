@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import type { LightboxItem } from '../lib/lightbox-data';
+import { lightboxJson, type LightboxItem } from '../lib/lightbox-data';
 
 interface Props {
   items: LightboxItem[];
@@ -8,7 +8,7 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<script type="application/json" id="lightbox-data" set:html={JSON.stringify(items)} />
+<script type="application/json" id="lightbox-data" set:html={lightboxJson(items)} />
 <dialog id="project-lightbox" class="lightbox" aria-labelledby="lb-title">
   <div class="lb-panel">
     <button type="button" class="lb-close">

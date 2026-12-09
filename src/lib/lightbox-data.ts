@@ -36,3 +36,11 @@ export function toLightboxItems(
     };
   });
 }
+
+/**
+ * JSON safe to embed in a <script> element: "<" is escaped so no text in the data can
+ * close the tag or open a comment. JSON.parse reads it back unchanged.
+ */
+export function lightboxJson(items: unknown): string {
+  return JSON.stringify(items).replace(/</g, '\\u003c');
+}
