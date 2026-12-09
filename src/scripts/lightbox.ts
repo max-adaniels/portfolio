@@ -157,15 +157,16 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       const i = items.findIndex((it) => it.slug === a.dataset.slug);
       if (i === -1) return;
       e.preventDefault();
-      // A close is still popping its history entry: open once that popstate has landed and
-      // the dialog's (async) close event has run its cleanup, or either would undo the open.
+      // A close may still be going: open once its popstate has landed and the dialog's
+      // (async) close event has run its cleanup, or either would undo the open. The cleanup
+      // can still be queued after the popstate, so this is checked on every click.
       const openWhenClosed = () => {
-        if (root.classList.contains('lb-open'))
+        if (root.classList.contains('lb-open') && !dialog!.open)
           dialog!.addEventListener('close', () => openAt(i), { once: true });
         else openAt(i);
       };
       if (backPending) window.addEventListener('popstate', openWhenClosed, { once: true });
-      else openAt(i);
+      else openWhenClosed();
     });
   });
 

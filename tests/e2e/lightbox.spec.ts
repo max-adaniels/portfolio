@@ -198,3 +198,25 @@ test('a card clicked while a close is still going opens and stays open', async (
   await expect(dialog(page).locator('#lb-title')).toHaveText('Stride');
   expect(pathOf(page)).toBe('/work/stride');
 });
+
+test('a card clicked after the popstate but before the close cleanup stays open', async ({
+  page,
+}) => {
+  await gotoClean(page, '/');
+  await open(page, 'odyssey');
+  // The popstate has closed the dialog, but its close event (which runs the cleanup) is
+  // still queued: a slow machine lands a click right here.
+  await page.evaluate(() =>
+    addEventListener(
+      'popstate',
+      () => document.querySelector<HTMLElement>('.waypoint[data-slug="stride"]')!.click(),
+      { once: true },
+    ),
+  );
+  await page.keyboard.press('Escape');
+  await expect.poll(() => pathOf(page)).toBe('/work/stride');
+  await page.waitForTimeout(300);
+  await expect(dialog(page)).toHaveAttribute('open', '');
+  await expect(dialog(page).locator('#lb-title')).toHaveText('Stride');
+  expect(pathOf(page)).toBe('/work/stride');
+});

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { cvExists } from '../../src/lib/cv';
 import { gotoClean } from './helpers';
 
 const emailOf = async (page: import('@playwright/test').Page) =>
@@ -42,9 +43,10 @@ test('mailto works without JS', async ({ browser }) => {
   await ctx.close();
 });
 
-test('CV link hidden without the file', async ({ page }) => {
+test('CV links (header and contact) appear exactly when the file exists', async ({ page }) => {
   await gotoClean(page, '/');
-  await expect(page.locator('a[href="/max-daniels-cv.pdf"]')).toHaveCount(0);
+  const expected = cvExists('/max-daniels-cv.pdf') ? 2 : 0;
+  await expect(page.locator('a[href="/max-daniels-cv.pdf"]')).toHaveCount(expected);
 });
 
 for (const path of ['/', '/about', '/privacy', '/work/odyssey', '/does-not-exist']) {
