@@ -12,10 +12,10 @@ links:
   repoNote: Repo public when finished
 thumbnail:
   src: ../../assets/projects/stride/thumb.png
-  alt: Placeholder for the Stride run map screenshot (TBD)
+  alt: Stride run map screenshot, coming soon
 hero:
   src: ../../assets/projects/stride/hero.png
-  alt: Placeholder for the Stride run map screenshot (TBD)
+  alt: Stride run map screenshot, coming soon
 stack:
   - Next.js
   - TypeScript

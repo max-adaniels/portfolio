@@ -13,21 +13,21 @@ client:
   permission: false
 thumbnail:
   src: ../../assets/projects/beautiful-you/thumb.png
-  alt: Placeholder for the new Beautiful You website screenshot (TBD)
+  alt: New Beautiful You website screenshot, coming soon
 hero:
   src: ../../assets/projects/beautiful-you/hero.png
-  alt: Placeholder for the new Beautiful You website screenshot (TBD)
+  alt: New Beautiful You website screenshot, coming soon
 stack:
   - Astro
   - TypeScript
   - CSS
-  - Analytics (tool TBD)
+  - Google Analytics
 decisions:
   - One landing page replaces a five-page site; old URLs redirect to the matching section.
   - Phone and WhatsApp buttons instead of a form, because that's how the clinic's customers already get in touch.
 beforeAfter:
   - before: ../../assets/projects/beautiful-you/before.png
     after: ../../assets/projects/beautiful-you/after.png
-    alt: Placeholder for the old and new Beautiful You home page (TBD)
+    alt: Old and new Beautiful You home page, coming soon
     viewport: desktop
     url: beautifulyou.co.za

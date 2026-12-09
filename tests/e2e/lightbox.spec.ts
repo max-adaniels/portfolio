@@ -142,17 +142,20 @@ test('no main link state', async ({ page }) => {
   await expect(dialog(page).locator('.lb-note')).toHaveText('Repo public when finished');
 });
 
-test('a TBD link is never offered', async ({ page }) => {
-  // SmartHydro's demo URL is still TBD in draft content.
+test('a demo video link is the main link, and no TBD link is ever offered', async ({ page }) => {
+  // SmartHydro's demo is a LinkedIn post. (Draft TBD URLs are filtered out by mainLink, unit-tested.)
   await gotoClean(page, '/');
   await open(page, 'smart-hydro');
-  await expect(dialog(page).locator('.lb-main')).toBeHidden();
-  await expect(dialog(page).locator('.lb-story')).toHaveClass(/btn-primary/);
-  await expect(dialog(page).locator('.lb-note')).toHaveText('Available on request');
+  const main = dialog(page).locator('.lb-main');
+  await expect(main).toBeVisible();
+  await expect(main).toHaveText('Watch the demo ↗');
+  await expect(main).toHaveAttribute('href', /^https:\/\/lnkd\.in\//);
+  await expect(dialog(page).locator('.lb-note')).toBeHidden();
   await expect(dialog(page).locator('.btn-primary:visible')).toHaveCount(1);
-  await expect(page.locator('a[href="TBD"], a[href="/TBD"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="TBD"]')).toHaveCount(0);
   await gotoClean(page, '/work/smart-hydro');
-  await expect(page.locator('.case-header')).toContainText('Available on request');
+  await expect(page.locator('.case-header a', { hasText: 'Watch the demo' })).toHaveCount(1);
+  await expect(page.locator('a[href*="TBD"]')).toHaveCount(0);
 });
 
 test('image error fallback', async ({ page }) => {

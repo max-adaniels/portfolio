@@ -8,3 +8,6 @@ playwright-report/
 .vercel/
 .env*
 .claude/
+
+# Raw screenshots waiting to be checked and cropped (may show keys or real names)
+screenshots-inbox/
