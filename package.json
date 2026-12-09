@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "astro check",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun",
+    "cv": "tsx scripts/build-cv.ts"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
