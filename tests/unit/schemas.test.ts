@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import type { ImageFunction } from 'astro/content/config';
 import { z } from 'astro/zod';
 import {
   PROJECT_SLUGS,
@@ -8,7 +9,8 @@ import {
   siteSchema,
 } from '../../src/lib/schemas';
 
-const image = () => z.string();
+// A plain string stands in for Astro's image() so the schema can be tested without files.
+const image = (() => z.string()) as unknown as ImageFunction;
 const schema = projectSchema(image);
 
 const smartHydro = {

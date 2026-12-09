@@ -23,7 +23,7 @@ A personal portfolio that gets Max hired (by tech companies or freelance clients
 
 ## Assumptions and decisions made for you
 
-- **Stack:** Astro 5 static + TypeScript + plain CSS, on Vercel. Next.js and hand-written HTML were considered and rejected (02).
+- **Stack:** Astro 7 static + TypeScript + plain CSS, on Vercel. Next.js and hand-written HTML were considered and rejected (02).
 - **No contact form:** email + copy button + LinkedIn/GitHub, so there's no personal data to store.
 - **Analytics:** Vercel Web Analytics (cookieless), not Google Analytics.
 - **Fonts and palette (changed 2026-12-09, "Blueprint"):** Archivo Expanded (display) + Atkinson Hyperlegible Next/Mono (body/labels). Palette: cool grey paper `#f2f4f7`, navy ink `#141c2b`, one cobalt accent `#2442c9` (dark theme: `#0e1522` / `#e6ebf3` / `#8fa8ff`). All text pairs pass WCAG AA; the lowest is 5.76:1 (light-theme success green). `src/styles/tokens.css` is the source of truth; the original Zodiak/rust values in 04 are historical.

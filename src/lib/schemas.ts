@@ -1,3 +1,4 @@
+import type { ImageFunction } from 'astro/content/config';
 import { z } from 'astro/zod';
 
 export const PROJECT_SLUGS = [
@@ -12,12 +13,13 @@ export type ProjectSlug = (typeof PROJECT_SLUGS)[number];
 export const PROJECT_STATUSES = ['live', 'launching', 'in-progress', 'complete'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
-type ImageFn = () => z.ZodTypeAny;
+// Astro's image() helper; its output is the image's metadata (src, width, height, format).
+type ImageFn = ImageFunction;
 
 /** Draft placeholder accepted wherever a fact is still missing (F19 blocks it at launch). */
 const TBD = z.literal('TBD');
-const urlOrTbd = z.union([z.string().url(), TBD]);
-const emailOrTbd = z.union([z.string().email(), TBD]);
+const urlOrTbd = z.union([z.url(), TBD]);
+const emailOrTbd = z.union([z.email(), TBD]);
 const alt = z.string().trim().min(1, 'Alt text is required');
 
 const imageWithAlt = (image: ImageFn) => z.object({ src: image(), alt });
@@ -29,8 +31,8 @@ export const siteSchema = z.object({
   principles: z.array(z.object({ title: z.string().max(40), body: z.string().max(140) })).length(3),
   email: emailOrTbd,
   linkedin: urlOrTbd,
-  github: z.string().url(),
-  siteRepo: z.string().url(),
+  github: z.url(),
+  siteRepo: z.url(),
   location: z.string().min(1),
   cvPath: z.string().startsWith('/'),
   contactMicrocopy: z.string().min(1),
@@ -126,7 +128,7 @@ export const projectSchema = (image: ImageFn) =>
         .optional(),
     })
     .refine((p) => p.status !== 'live' || Boolean(p.links.live), {
-      message: 'status "live" requires links.live',
+      error: 'status "live" requires links.live',
       path: ['links', 'live'],
     });
 
@@ -145,7 +147,7 @@ export function projectCollectionRefinement(projects: { slug: string; order: num
   return errors;
 }
 
-type Stubbed<T extends (image: ImageFn) => z.ZodTypeAny> = z.infer<ReturnType<T>>;
+type Stubbed<T extends (image: ImageFn) => z.ZodType> = z.infer<ReturnType<T>>;
 export type Site = z.infer<typeof siteSchema>;
 export type Project = Stubbed<typeof projectSchema>;
 export type Page = Stubbed<typeof pageSchema>;
