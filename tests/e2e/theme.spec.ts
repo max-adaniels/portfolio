@@ -68,6 +68,14 @@ test('header hides on scroll down and returns on scroll up', async ({ page }) =>
   const header = page.locator('.site-header');
   await page.mouse.wheel(0, 800);
   await expect(header).toHaveClass(/is-hidden/);
+  // WebKit applies a wheel scroll over several frames: let it settle, or the next wheel
+  // lands mid-scroll and the page never sees an upward move (seen on GitHub's runners).
+  const settled = async () => {
+    const a = await page.evaluate(() => scrollY);
+    await page.waitForTimeout(100);
+    return a === (await page.evaluate(() => scrollY));
+  };
+  await expect.poll(settled).toBe(true);
   await page.mouse.wheel(0, -300);
   await expect(header).not.toHaveClass(/is-hidden/);
   await expect(header).toHaveClass(/is-scrolled/);

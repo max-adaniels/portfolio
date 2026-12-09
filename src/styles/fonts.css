@@ -47,11 +47,14 @@
   font-display: swap;
 }
 
-/* Metric-matched fallbacks (values from @capsizecss metrics) to avoid layout shift. */
+/* Metric-matched fallbacks (values from @capsizecss metrics) to avoid layout shift. Arial and
+   Helvetica cover Windows and Mac; Liberation Sans and Arimo have Arial's metrics and cover
+   Linux and ChromeOS; Roboto (close, not exact) covers Android. */
 @font-face {
   /* Midpoint of Archivo Expanded 400 and 800 against Arial (measured with @capsizecss/unpack). */
   font-family: 'Archivo Fallback';
-  src: local('Arial'), local('Helvetica');
+  src:
+    local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo'), local('Roboto');
   size-adjust: 132%;
   ascent-override: 66.4%;
   descent-override: 15.9%;
@@ -59,7 +62,8 @@
 }
 @font-face {
   font-family: 'Atkinson Fallback';
-  src: local('Arial'), local('Helvetica');
+  src:
+    local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo'), local('Roboto');
   size-adjust: 99.59%;
   ascent-override: 98.81%;
   descent-override: 31.73%;
