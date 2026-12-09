@@ -30,8 +30,8 @@ merge ──► main ──► CI runs again
 | First pull request  | `feat/portfolio-v1` → `main`, titled "Portfolio v1"                     |
 | Ruleset             | `Protect main`                                                          |
 | Required checks     | `Quality`, `E2E`, `Lighthouse`                                          |
-| Vercel project      | `max-daniels`, so the address is `max-daniels.vercel.app`                |
-| Vercel fallback     | `max-daniels-portfolio`, if `max-daniels` is taken                      |
+| Vercel project      | `portfolio`, in the `max-daniels` scope (Vercel lists the address under Domains) |
+| Nicer address       | rename the project to `max-daniels` (Settings → General) for `max-daniels.vercel.app`, if free |
 | Later branches      | `content/<what>`, `fix/<what>`, `feat/<what>` (e.g. `content/screenshots`) |
 
 ## Steps
@@ -57,9 +57,9 @@ The first push opens a browser window to sign in to GitHub (Git Credential Manag
 
 ### 3. Repository settings (github.com → the repo → Settings)
 
-1. **General → Pull Requests:** keep **Allow merge commits**, untick squash and rebase, and tick **Automatically delete head branches**. A merge commit keeps the one-commit-per-task history.
-2. **Actions → General → Workflow permissions:** **Read repository contents** (the default).
-3. **Advanced Security:** turn on **Dependabot alerts**, **Dependabot security updates** and **Secret scanning** (with push protection).
+1. **General:** description `My portfolio: an Astro static site on Vercel.` and topics (gear icon next to About on the repo page). Under **Pull Requests**, keep **Allow merge commits**, untick squash and rebase, and tick **Always suggest updating pull request branches** and **Automatically delete head branches**. A merge commit keeps the one-commit-per-task history.
+2. **Actions → General:** **Allow actions created by GitHub** only (the workflows use `actions/*` alone), and **Workflow permissions: Read repository contents** (the default).
+3. **Advanced Security:** turn on **Dependabot alerts**, **Malware alerts**, **Dependabot security updates** and **Secret scanning** (with push protection).
 
 ### 4. Open the first pull request
 
@@ -85,7 +85,7 @@ The first push opens a browser window to sign in to GitHub (Git Credential Manag
 1. **Sign up with GitHub** (the Hobby plan is free for a personal site).
 2. **Add New → Project → Import Git Repository.** When asked to install the Vercel GitHub app, choose **Only select repositories → `portfolio`**.
 3. Configure:
-   - **Project name:** `max-daniels`
+   - **Project name:** `portfolio` (what was used). Renaming it to `max-daniels` later gives the shorter `max-daniels.vercel.app`.
    - **Framework preset:** Astro. Vercel looks at `main`, which only holds the docs until step 7, so it may show "Other": pick Astro by hand.
    - **Root directory:** `./`
    - **Build command, output directory, install command:** leave the defaults. `vercel.json` sets the build command, and the output is `dist`.
@@ -101,7 +101,7 @@ Back on the pull request: once Quality, E2E and Lighthouse are green and Vercel 
 
 ### 8. Going live (once every TBD is filled)
 
-1. Fill the content on a branch (`content/...`), push it and open a pull request. When it merges, Vercel's production build passes the launch check and the site goes live at `max-daniels.vercel.app`.
+1. Fill the content on a branch (`content/...`), push it and open a pull request. When it merges, Vercel's production build passes the launch check and the site goes live at the address Vercel lists under **Domains**.
 2. Tell Claude the final address. It goes in `astro.config.mjs` (`site:`) and `public/robots.txt`. Both are checked by the launch build.
 3. Custom domain, optional: buy one, then **Vercel → Settings → Domains → Add**, and follow the DNS records it shows. Then update the same two files.
 

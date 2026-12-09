@@ -1,6 +1,7 @@
 import { cspHash } from './csp';
 
-const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+// The end tag matches the way browsers read it: "</script" then whitespace, "/" or ">".
+const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 const DATA_TYPES = new Set(['application/json', 'application/ld+json']);
 
 /** Returns the bodies of executable inline scripts whose CSP hash is not in `allowed`. */

@@ -19,3 +19,9 @@ test('reports an inline script whose hash is not allowed', () => {
   const html = `<script type="module">evil()</script>`;
   expect(unhashedInlineScripts(html, allowed)).toEqual(['evil()']);
 });
+
+test('reads end tags with whitespace or attributes the way browsers do (CodeQL js/bad-tag-filter)', () => {
+  // Browsers end a script at "</script" followed by whitespace, "/" or ">", in any case.
+  const html = `<script>${ok}</script ><script>evil()</SCRIPT\n><script>more()</script foo>`;
+  expect(unhashedInlineScripts(html, allowed)).toEqual(['evil()', 'more()']);
+});
