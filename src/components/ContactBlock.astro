@@ -1,0 +1,50 @@
+---
+import { getSite } from '../lib/content';
+import { cvExists } from '../lib/cv';
+
+const site = await getSite();
+const showCv = cvExists(site.cvPath);
+const linkedin = site.linkedin !== 'TBD' ? site.linkedin : undefined;
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="contact-inner case-grid">
+    <h2 id="contact-title">Let's talk.</h2>
+    <p class="contact-microcopy">{site.contactMicrocopy}</p>
+    <div class="contact-email">
+      <a class="mono contact-address" href={`mailto:${site.email}`}>
+        {site.email}
+      </a>
+      <button type="button" class="btn btn-outline btn-small js-only" data-copy={site.email}>
+        Copy
+      </button>
+      <p class="copy-status" aria-live="polite"></p>
+    </div>
+    <ul class="contact-links">
+      {linkedin && (
+        <li>
+          <a href={linkedin} rel="me noopener" target="_blank">
+            LinkedIn ↗
+          </a>
+        </li>
+      )}
+      <li>
+        <a href={site.github} rel="me noopener" target="_blank">
+          GitHub ↗
+        </a>
+      </li>
+      {showCv && (
+        <li>
+          <a href={site.cvPath} download>
+            Download CV (PDF)
+          </a>
+        </li>
+      )}
+    </ul>
+    <p class="contact-location muted">{site.location}</p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/copy-email';
+</script>

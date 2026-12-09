@@ -1,0 +1,67 @@
+/* Archivo © The Archivo Project Authors (OFL, see /fonts/Archivo-OFL.txt).
+   Atkinson Hyperlegible Next/Mono © Braille Institute (OFL, see /fonts/Atkinson-OFL.txt). */
+
+/* One variable file (latin subset). The single font-stretch value pins the width axis
+   at 125%, so every heading is the expanded cut without setting font-stretch anywhere. */
+@font-face {
+  font-family: 'Archivo Expanded';
+  src: url('/fonts/Archivo-Expanded.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 125%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/AtkinsonNext-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/AtkinsonNext-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/AtkinsonNext-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/AtkinsonNext-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  src: url('/fonts/AtkinsonMono-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Metric-matched fallbacks (values from @capsizecss metrics) to avoid layout shift. */
+@font-face {
+  /* Midpoint of Archivo Expanded 400 and 800 against Arial (measured with @capsizecss/unpack). */
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 132%;
+  ascent-override: 66.4%;
+  descent-override: 15.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 99.59%;
+  ascent-override: 98.81%;
+  descent-override: 31.73%;
+  line-gap-override: 0%;
+}

@@ -1,0 +1,292 @@
+<!doctype html>
+<!--
+  Source of the public CV. Build the PDF with `npm run cv` (writes public/max-daniels-cv.pdf).
+  Safe to publish: no phone number, and the SmartHydro client site is not named.
+  Single column with real text, so applicant tracking systems can read it.
+-->
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <title>Max Daniels — CV</title>
+    <style>
+      @font-face {
+        font-family: 'Archivo Expanded';
+        src: url('../public/fonts/Archivo-Expanded.woff2') format('woff2');
+        font-weight: 400 800;
+        font-stretch: 125%;
+      }
+      @font-face {
+        font-family: 'Atkinson Hyperlegible Next';
+        src: url('../public/fonts/AtkinsonNext-400-normal.woff2') format('woff2');
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: 'Atkinson Hyperlegible Next';
+        src: url('../public/fonts/AtkinsonNext-400-italic.woff2') format('woff2');
+        font-weight: 400;
+        font-style: italic;
+      }
+      @font-face {
+        font-family: 'Atkinson Hyperlegible Next';
+        src: url('../public/fonts/AtkinsonNext-700-normal.woff2') format('woff2');
+        font-weight: 700;
+      }
+      @page {
+        size: A4;
+        margin: 11mm 13mm;
+      }
+      :root {
+        --ink: #141c2b;
+        --muted: #4b5568;
+        --accent: #2442c9;
+        --rule: #d5dae2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          8.9pt/1.33 'Atkinson Hyperlegible Next',
+          Arial,
+          sans-serif;
+        color: var(--ink);
+      }
+      a {
+        color: inherit;
+        text-decoration-color: var(--rule);
+        text-underline-offset: 2px;
+      }
+      h1,
+      h2 {
+        font-family: 'Archivo Expanded', Arial, sans-serif;
+        margin: 0;
+      }
+      h1 {
+        font-size: 19pt;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .contact {
+        margin: 3pt 0 0;
+        color: var(--muted);
+      }
+      .contact span + span::before {
+        content: '|';
+        margin: 0 5pt;
+        color: var(--rule);
+      }
+      h2 {
+        font-size: 9.5pt;
+        font-weight: 800;
+        color: var(--accent);
+        margin: 9pt 0 4pt;
+        padding-bottom: 2pt;
+        border-bottom: 1.2pt solid var(--accent);
+      }
+      p {
+        margin: 0;
+      }
+      .skills p + p {
+        margin-top: 1pt;
+      }
+      .entry + .entry {
+        margin-top: 5pt;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12pt;
+      }
+      .head b a {
+        font-weight: 400;
+        color: var(--accent);
+      }
+      .when {
+        white-space: nowrap;
+        color: var(--muted);
+      }
+      .sub {
+        font-style: italic;
+        color: var(--muted);
+      }
+      ul {
+        margin: 1.5pt 0 0;
+        padding-left: 11pt;
+      }
+      li + li {
+        margin-top: 1pt;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Max Daniels</h1>
+      <p class="contact">
+        <span><a href="mailto:maxadaniels@icloud.com">maxadaniels@icloud.com</a></span>
+        <span
+          ><a href="https://www.linkedin.com/in/max-daniels-934231320/"
+            >linkedin.com/in/max-daniels-934231320</a
+          ></span
+        >
+        <span><a href="https://github.com/max-adaniels">github.com/max-adaniels</a></span>
+        <span>Gqeberha, South Africa</span>
+      </p>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p>
+        .NET developer who builds connected systems end to end: ESP32 sensors streaming over MQTT
+        into C# APIs, live updates over SignalR, and Android and React clients on top. Builds for
+        real constraints, such as offline-first tools for rural farmers with no internet. Graduating
+        Dec. 2026 cum laude; available immediately.
+      </p>
+    </section>
+
+    <section class="skills">
+      <h2>Technical skills</h2>
+      <p>
+        <b>Backend:</b> C#, .NET 10, ASP.NET Core Web API, REST APIs, Swagger/OpenAPI,
+        BackgroundService, SignalR, MQTT (MQTTnet, HiveMQ), JWT and BCrypt auth, Docker Compose,
+        Azure
+      </p>
+      <p>
+        <b>Data:</b> SQL, SQL Server, Entity Framework Core, MongoDB, Firebase Realtime Database,
+        Room (SQLite)
+      </p>
+      <p>
+        <b>Mobile &amp; Web:</b> Kotlin, Jetpack Compose, Retrofit, React, TypeScript, JavaScript
+      </p>
+      <p>
+        <b>Also:</b> Java, ESP32, unit testing (JUnit), Git, GitHub pull requests and code review
+      </p>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div class="entry">
+        <div class="head">
+          <b>Homestead (IoT Farm Monitor)</b><span class="when">Aug. 2026 – Nov. 2026</span>
+        </div>
+        <p class="sub">C#, .NET 10, MongoDB, MQTT, SignalR, React, TypeScript, Docker</p>
+        <ul>
+          <li>
+            Built a farm-monitoring platform end to end: a physical ESP32 node (own firmware;
+            temperature, humidity, soil moisture, motion, water pump) and a C# simulator of 99 more
+            nodes stream readings every 30 s over MQTT into a .NET 10 API
+          </li>
+          <li>
+            Stopped concurrent node streams from corrupting each other: a SemaphoreSlim serialises
+            MQTT publishes so they don’t interleave, and lock-guarded services keep each node's
+            state isolated
+          </li>
+          <li>
+            Designed a 48-endpoint REST API with MongoDB storage, BCrypt/JWT sign-in and a SignalR
+            hub that pushes live readings to a 9-page React/TypeScript dashboard; ships as 4 Docker
+            Compose services
+          </li>
+          <li>
+            Took in MQTT readings through a .NET BackgroundService with a producer/consumer queue
+            and batch buffer, indexing each device's history in an AVL tree for time-range queries;
+            added a LIFO undo stack for actuator commands
+          </li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="head">
+          <b>Odyssey (Group Travel Planner) | <a href="https://lnkd.in/p/d5Kn7NDV">Demo video</a></b
+          ><span class="when">Sep. 2026 – Nov. 2026</span>
+        </div>
+        <p class="sub">Kotlin, Jetpack Compose, ASP.NET Core, Firebase, Azure</p>
+        <ul>
+          <li>
+            Android trip planner (AI itineraries, shared expenses, offline use) with an ASP.NET Core
+            API on Azure; wrote the auth controller, JWT service and email service for registration,
+            email verification, password reset and biometric login
+          </li>
+          <li>
+            Verified Google sign-in tokens on the server instead of trusting the app, so forged or
+            tampered tokens are rejected
+          </li>
+          <li>
+            Built event-driven push notifications with Firebase Cloud Messaging for friend requests,
+            trip invites and other activity, plus the user profile API and Firebase data layer
+          </li>
+          <li>
+            Set up the Android project and its unit-testing environment, and localised the app into
+            Afrikaans, isiXhosa and Spanish
+          </li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="head">
+          <b
+            >SmartHydro (Smart Hydroponics IoT) |
+            <a href="https://lnkd.in/p/dShbXgXV">Demo video</a></b
+          ><span class="when">Sep. 2026 – Nov. 2026</span>
+        </div>
+        <p class="sub">Kotlin, Jetpack Compose, Room, Retrofit, .NET 10</p>
+        <ul>
+          <li>
+            IoT system that monitors and controls hydroponic towers (pH, EC, temperature, water
+            level, nutrient dosing) via an Android app, web dashboard and .NET API; running at a
+            client site for 5–10 users
+          </li>
+          <li>
+            Built a cache-first offline layer with Room so rural farmers with no internet can still
+            check crop health and manage towers while connected to the tower over Bluetooth
+          </li>
+          <li>
+            Built Simple Mode, a large, low-complexity monitoring and dosing screen for farmers with
+            little tech experience
+          </li>
+          <li>
+            Built the admin, user-approval, site, structure and settings screens and the Retrofit
+            client for the full API; contributed fixes to the MVC web app and API
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="entry">
+        <div class="head">
+          <b>Contract Computer Science Tutor</b><span class="when">Jan. 2025 – Present</span>
+        </div>
+        <div class="head sub"><span>Emeris</span><span>Gqeberha, SA</span></div>
+        <ul>
+          <li>
+            One of two students in the cohort selected to tutor, based on technical and academic
+            results
+          </li>
+          <li>
+            Tutor a class of 90 second-year students in backend programming and enterprise cloud
+            development
+          </li>
+          <li>
+            Review student code and teach debugging, software architecture and clean-code practices
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="entry">
+        <div class="head">
+          <b>Bachelor of Computer and Information Sciences</b
+          ><span class="when">Feb. 2024 – Dec. 2026 (ceremony May 2027)</span>
+        </div>
+        <div class="head sub">
+          <span>Emeris / The Independent Institute of Education</span><span>Gqeberha, SA</span>
+        </div>
+        <ul>
+          <li>Cum laude; final-semester average of 98.75%</li>
+          <li>Web Development Bootcamp, HyperionDev (2023)</li>
+        </ul>
+      </div>
+    </section>
+  </body>
+</html>

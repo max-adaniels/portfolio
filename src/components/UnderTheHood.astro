@@ -1,0 +1,43 @@
+---
+import type { ProjectEntry } from '../lib/content';
+
+interface Props {
+  project: ProjectEntry['data'];
+}
+const { project } = Astro.props;
+const repo = project.links.repo && project.links.repo !== 'TBD' ? project.links.repo : null;
+---
+
+<details class="under-the-hood" id="under-the-hood" data-section>
+  <summary>
+    <span>Under the hood</span>
+    <span class="summary-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="uth-body">
+    <div class="uth-col">
+      <h3 class="mono">Stack</h3>
+      <ul class="stack">
+        {project.stack.map((s) => (
+          <li>{s}</li>
+        ))}
+      </ul>
+    </div>
+    {project.decisions && project.decisions.length > 0 && (
+      <div class="uth-col">
+        <h3 class="mono">Decisions</h3>
+        <ul class="decisions">
+          {project.decisions.map((d) => (
+            <li>{d}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+    <p class="uth-links">
+      {repo ? (
+        <a href={repo}>View the code ↗</a>
+      ) : (
+        project.links.repoNote && <span>Code: {project.links.repoNote}</span>
+      )}
+    </p>
+  </div>
+</details>

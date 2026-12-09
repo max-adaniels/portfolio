@@ -7,3 +7,4 @@ playwright-report/
 .lighthouseci/
 .vercel/
 .env*
+.claude/

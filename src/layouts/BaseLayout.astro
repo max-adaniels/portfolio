@@ -1,0 +1,63 @@
+---
+import bootSrc from '../scripts/boot.inline.js?raw';
+import DraftRibbon from '../components/DraftRibbon.astro';
+import SkipLink from '../components/SkipLink.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import Seo from '../components/Seo.astro';
+import '../styles/tokens.css';
+import '../styles/fonts.css';
+import '../styles/base.css';
+import '../styles/layout.css';
+import '../styles/components.css';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  noIndex?: boolean;
+  jsonLd?: object;
+}
+const { title, description, ogImage = '/og/home.png', noIndex = false, jsonLd } = Astro.props;
+// build.format 'file' gives /about.html; Vercel serves it as /about (cleanUrls).
+const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
+// The analytics script only exists on Vercel; elsewhere (preview, LHCI) it would 404.
+const onVercel = import.meta.env.PROD && process.env.VERCEL === '1';
+---
+
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={bootSrc} />
+    <Seo {title} {description} {path} {ogImage} {noIndex} {jsonLd} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {onVercel && <script is:inline defer src="/_vercel/insights/script.js" />}
+    <link
+      rel="preload"
+      href="/fonts/AtkinsonNext-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/Archivo-Expanded.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <DraftRibbon />
+    <SkipLink />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <ContactBlock />
+    <Footer />
+  </body>
+</html>

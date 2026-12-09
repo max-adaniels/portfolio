@@ -1,0 +1,74 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Principles from '../components/Principles.astro';
+import RouteLine from '../components/RouteLine.astro';
+import WaypointCard from '../components/WaypointCard.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { getProjects, getSite } from '../lib/content';
+import { toLightboxItems } from '../lib/lightbox-data';
+
+const site = await getSite();
+const projects = await getProjects();
+
+const LB_SIZES = '(min-width: 1100px) 640px, (min-width: 768px) 58vw, 100vw';
+const lightboxItems = toLightboxItems(
+  await Promise.all(
+    projects.map(async (p) => {
+      const meta = p.hero.src as ImageMetadata;
+      const img = await getImage({ src: meta, widths: [640, 1000, 1400], sizes: LB_SIZES });
+      return {
+        ...p,
+        heroImage: {
+          src: img.src,
+          srcset: img.srcSet.attribute,
+          sizes: LB_SIZES,
+          width: meta.width,
+          height: meta.height,
+          alt: p.hero.alt,
+        },
+      };
+    }),
+  ),
+);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: Astro.site?.href,
+  jobTitle: 'Software engineer',
+  sameAs: [site.github, site.linkedin].filter((u) => u !== 'TBD'),
+};
+---
+
+<BaseLayout title="Max Daniels — software engineer" description={site.whatIDo} jsonLd={person}>
+  <Hero name={site.name} positioning={site.positioning} whatIDo={site.whatIDo} />
+  <Principles items={site.principles} />
+
+  <section id="work" class="work container" aria-labelledby="work-title">
+    <h2 id="work-title">The work</h2>
+    <div class="route">
+      <RouteLine count={projects.length} />
+      <ol class="waypoints">
+        {projects.map((p, i) => (
+          <WaypointCard project={p} index={i} />
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="about-teaser container" aria-labelledby="about-teaser-title">
+    <h2 id="about-teaser-title">How I work</h2>
+    <p>
+      I start with the person who has the problem, and I question the brief until the real problem
+      shows up. When I believe in an idea I'll argue for it, and I pick my battles.
+    </p>
+    <!-- no whitespace before the ::after arrow, or it gets underlined -->
+    <!-- prettier-ignore -->
+    <a class="arrow-right" href="/about">How I work</a>
+  </section>
+
+  <Lightbox items={lightboxItems} />
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+interface Props {
+  count: number;
+}
+const { count } = Astro.props;
+
+// viewBox 0 0 100 1000; waypoint n sits at y = (n - 0.5) * (1000 / count).
+// Fixed wobble at the midpoints between waypoints, so the path is identical on every build.
+const WOBBLE = [0, 3, -2, 4, -3, 2];
+const step = 1000 / count;
+const y = (n: number) => (n - 0.5) * step;
+// The path starts at the top of the route and ends at the last waypoint: the journey
+// finishes there, so nothing trails on past it.
+let d = `M50 0 Q${50 + WOBBLE[0]} ${y(1) / 2} 50 ${y(1)}`;
+for (let n = 1; n < count; n++) {
+  const mid = y(n) + step / 2;
+  d += ` Q${50 + WOBBLE[n % WOBBLE.length]} ${mid} 50 ${y(n + 1)}`;
+}
+---
+
+<svg
+  class="route-line"
+  viewBox="0 0 100 1000"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={d} pathLength="1000" vector-effect="non-scaling-stroke"></path>
+</svg>
+
+<script>
+  import '../scripts/route-line';
+</script>

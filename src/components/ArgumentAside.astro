@@ -1,0 +1,47 @@
+---
+interface Row {
+  topic: 'Icon' | 'Colour' | 'Type';
+  mine: string;
+  theirs: string;
+  final: string;
+  verdict: 'Conceded' | 'Won' | 'Blended';
+}
+interface Props {
+  rows: Row[];
+}
+const { rows } = Astro.props;
+---
+
+{rows.length > 0 && (
+  <aside id="the-argument" class="argument" aria-labelledby="arg-title" data-section>
+    <h2 id="arg-title" class="mono">
+      The argument
+    </h2>
+    <dl class="arg-rows">
+      {rows.map((row) => (
+        <div class="arg-row">
+          <dt>
+            <span class="arg-topic">{row.topic}</span>
+            <span class="arg-verdict mono">{row.verdict}</span>
+          </dt>
+          <dd>
+            <dl class="arg-sides">
+              <div>
+                <dt>Mine</dt>
+                <dd>{row.mine}</dd>
+              </div>
+              <div>
+                <dt>Theirs</dt>
+                <dd>{row.theirs}</dd>
+              </div>
+              <div>
+                <dt>Final</dt>
+                <dd>{row.final}</dd>
+              </div>
+            </dl>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </aside>
+)}

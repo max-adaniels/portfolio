@@ -1,0 +1,38 @@
+---
+// One text page from the `pages` collection (About, Privacy): title, optional photo, MDX body.
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  id: 'about' | 'privacy';
+  noIndex?: boolean;
+}
+const { id, noIndex = false } = Astro.props;
+const entry = (await getEntry('pages', id))!;
+const { Content } = await render(entry);
+const { title, description, photo } = entry.data;
+---
+
+<BaseLayout
+  title={`${title} — Max Daniels`}
+  {description}
+  {noIndex}
+  ogImage={id === 'about' ? '/og/about.png' : undefined}
+>
+  <article class={`prose-page case-grid page-${id}`}>
+    <h1>{title}</h1>
+    {photo && (
+      <Image
+        class="about-photo"
+        src={photo.src}
+        alt={photo.alt}
+        widths={[320, 640]}
+        sizes="320px"
+      />
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

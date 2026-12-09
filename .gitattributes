@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.{png,jpg,jpeg,avif,webp,woff2,woff,ttf,otf,mp4,webm,pdf,ico} binary
+*.png binary
+*.jpg binary
+*.avif binary
+*.webp binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp4 binary
+*.webm binary
+*.pdf binary

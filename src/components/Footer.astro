@@ -1,0 +1,55 @@
+---
+import { getSite } from '../lib/content';
+
+const site = await getSite();
+const { footerLines, easterEggs } = site;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-hello={easterEggs.consoleMessage}>
+  <div class="footer-inner">
+    <!-- All lines share one grid cell, so the box is always as tall as the longest one.
+         Build time shows the first; a script swaps in a random one without moving anything. -->
+    <p class="footer-line">
+      {footerLines.map((text, i) => (
+        <span class:list={['footer-line-option', { 'is-active': i === 0 }]}>{text}</span>
+      ))}
+    </p>
+    <ul class="footer-links">
+      <li>
+        <span class="toggle-wrap">
+          <span
+            class="footer-copy"
+            tabindex="0"
+            title={easterEggs.copyrightTooltip}
+            aria-describedby="copyright-tip"
+          >
+            © {year} Max Daniels
+          </span>
+          <span class="toggle-tip tip-above" role="tooltip" id="copyright-tip">
+            {easterEggs.copyrightTooltip}
+          </span>
+        </span>
+      </li>
+      <li>
+        <a href="/privacy">Privacy</a>
+      </li>
+      <li>
+        <a href={site.siteRepo}>Source on GitHub</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  import { pickFooterLine } from '../lib/footer';
+  import '../scripts/console-hello';
+
+  const line = document.querySelector<HTMLElement>('.footer-line');
+  if (line) {
+    const options = [...line.querySelectorAll<HTMLElement>('.footer-line-option')];
+    const chosen = pickFooterLine(options.map((o) => o.textContent ?? ''));
+    options.forEach((o) => o.classList.toggle('is-active', o.textContent === chosen));
+    line.dataset.swapped = '';
+  }
+</script>

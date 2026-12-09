@@ -4,7 +4,7 @@ A personal portfolio that gets Max hired (by tech companies or freelance clients
 
 **How projects open:** clicking a project opens a gallery-style **lightbox** with one hero image, a short description and one main link (live site, repo or video), plus "Read the full story" for the full case study (F22).
 
-**Signature ideas:** the **Simple view** toggle (the whole site becomes a plain one-column version, inspired by SmartHydro's Simple Mode), and a **hand-drawn route line** that draws through the work as you scroll (the map motif from Stride and Odyssey).
+**Signature idea:** a **hand-drawn route line** that draws through the work as you scroll (the map motif from Stride and Odyssey). The Simple view toggle (F6) was removed on 2026-12-09; see 01.
 
 ## Reading order
 
@@ -26,7 +26,7 @@ A personal portfolio that gets Max hired (by tech companies or freelance clients
 - **Stack:** Astro 5 static + TypeScript + plain CSS, on Vercel. Next.js and hand-written HTML were considered and rejected (02).
 - **No contact form:** email + copy button + LinkedIn/GitHub, so there's no personal data to store.
 - **Analytics:** Vercel Web Analytics (cookieless), not Google Analytics.
-- **Fonts:** Zodiak (display) + Atkinson Hyperlegible Next/Mono (body/labels). Palette: warm paper, dark ink, one rust accent. All text pairs pass WCAG AA (lowest is 5.1:1 for the light-theme accent).
+- **Fonts and palette (changed 2026-12-09, "Blueprint"):** Archivo Expanded (display) + Atkinson Hyperlegible Next/Mono (body/labels). Palette: cool grey paper `#f2f4f7`, navy ink `#141c2b`, one cobalt accent `#2442c9` (dark theme: `#0e1522` / `#e6ebf3` / `#8fa8ff`). All text pairs pass WCAG AA; the lowest is 5.76:1 (light-theme success green). `src/styles/tokens.css` is the source of truth; the original Zodiak/rust values in 04 are historical.
 - **Project order:** SmartHydro, Odyssey, Beautiful You, Wishwreath, Stride.
 - **Team repos stay private:** case study + video + "available on request".
 - **Team credit:** SmartHydro = Android app + Simple Mode, firmware/hardware. Odyssey = design system + UI, login/settings/language/notifications, backend/API work.

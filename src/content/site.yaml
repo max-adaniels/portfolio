@@ -1,0 +1,27 @@
+name: Max Daniels
+# Draft from the docs README; Max to confirm (open question 1).
+positioning: I take messy, real-world processes and turn them into tools people can learn in minutes.
+whatIDo: Software engineer in South Africa. I build web, mobile and IoT tools that people who don't love tech can pick up and use.
+principles:
+  - title: If it needs a manual, I'm not done.
+    body: The best feature is the one nobody has to be taught. I keep cutting until the first try just works.
+  - title: Question the brief.
+    body: I ask why until the real problem shows up. It's usually smaller, and more interesting, than the one on paper.
+  - title: Simple is the hard part.
+    body: Anyone can add a setting. Taking one away, and making sure nobody misses it, is the actual work.
+email: maxadaniels@icloud.com
+linkedin: https://www.linkedin.com/in/max-daniels-934231320/
+github: https://github.com/max-adaniels
+siteRepo: https://github.com/max-adaniels/portfolio
+location: South Africa · SAST (UTC+2)
+cvPath: /max-daniels-cv.pdf
+contactMicrocopy: Tell me what's annoying you. I'll probably ask why.
+footerLines:
+  - Built calmly. Argued about thoroughly.
+  - No dashboards were harmed in the making of this site.
+  - Simple took longer. It always does.
+easterEggs:
+  copyrightTooltip: COYG · Go Bokke
+  notFoundTitle: This page is offside.
+  notFoundLine: "VAR check complete: this page doesn't exist."
+  consoleMessage: Hey, you opened devtools. The source is on GitHub — and yes, I'll take feedback.

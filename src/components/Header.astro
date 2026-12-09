@@ -1,0 +1,54 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { getSite } from '../lib/content';
+import { cvExists } from '../lib/cv';
+
+const site = await getSite();
+const showCv = cvExists(site.cvPath);
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href="/">
+      Max Daniels
+    </a>
+    <div class="header-nav" id="site-menu">
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li>
+            <a href="/#work">Work</a>
+          </li>
+          <li>
+            <a href="/about">About</a>
+          </li>
+          {showCv && (
+            <li>
+              <a href={site.cvPath} download>
+                CV
+              </a>
+            </li>
+          )}
+        </ul>
+      </nav>
+      <div class="header-toggles">
+        <ThemeToggle />
+      </div>
+    </div>
+    <a class="btn btn-outline btn-small header-cta" href="#contact">
+      Let's talk
+    </a>
+    <button
+      type="button"
+      class="menu-button js-only"
+      aria-expanded="false"
+      aria-controls="site-menu"
+    >
+      <span class="menu-label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  import '../scripts/header';
+  import '../scripts/theme-toggle';
+</script>
