@@ -1,6 +1,5 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
-import SimpleViewToggle from './SimpleViewToggle.astro';
 import { getSite } from '../lib/content';
 import { cvExists } from '../lib/cv';
 
@@ -32,7 +31,6 @@ const showCv = cvExists(site.cvPath);
         </ul>
       </nav>
       <div class="header-toggles">
-        <SimpleViewToggle />
         <ThemeToggle />
       </div>
     </div>
@@ -53,5 +51,4 @@ const showCv = cvExists(site.cvPath);
 <script>
   import '../scripts/header';
   import '../scripts/theme-toggle';
-  import '../scripts/simple-view';
 </script>

@@ -9,13 +9,13 @@ const { count } = Astro.props;
 const WOBBLE = [0, 3, -2, 4, -3, 2];
 const step = 1000 / count;
 const y = (n: number) => (n - 0.5) * step;
-// The path runs the full height (0 → 1000) so the drawn head tracks scroll evenly.
+// The path starts at the top of the route and ends at the last waypoint: the journey
+// finishes there, so nothing trails on past it.
 let d = `M50 0 Q${50 + WOBBLE[0]} ${y(1) / 2} 50 ${y(1)}`;
 for (let n = 1; n < count; n++) {
   const mid = y(n) + step / 2;
   d += ` Q${50 + WOBBLE[n % WOBBLE.length]} ${mid} 50 ${y(n + 1)}`;
 }
-d += ` Q${50 + WOBBLE[count % WOBBLE.length]} ${(y(count) + 1000) / 2} 50 1000`;
 ---
 
 <svg

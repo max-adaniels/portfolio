@@ -65,7 +65,9 @@ const person = {
       I start with the person who has the problem, and I question the brief until the real problem
       shows up. When I believe in an idea I'll argue for it, and I pick my battles.
     </p>
-    <a href="/about">How I work →</a>
+    <!-- no whitespace before the ::after arrow, or it gets underlined -->
+    <!-- prettier-ignore -->
+    <a class="arrow-right" href="/about">How I work</a>
   </section>
 
   <Lightbox items={lightboxItems} />

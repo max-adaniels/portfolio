@@ -35,22 +35,20 @@ async function prepare(page: Page, theme: 'light' | 'dark') {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  for (const view of ['standard', 'simple'] as const) {
-    test(`axe: every page, ${theme}, ${view}`, async ({ page }) => {
-      test.setTimeout(120_000);
-      await prepare(page, theme);
-      const problems: string[] = [];
-      for (const path of PAGES) {
-        await page.goto(`${path}?simple=${view === 'simple' ? 1 : 0}`);
-        problems.push(...(await scan(page)).map((p) => `${path} — ${p}`));
-      }
-      expect(problems).toEqual([]);
-    });
-  }
+  test(`axe: every page, ${theme}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await prepare(page, theme);
+    const problems: string[] = [];
+    for (const path of PAGES) {
+      await page.goto(path);
+      problems.push(...(await scan(page)).map((p) => `${path} — ${p}`));
+    }
+    expect(problems).toEqual([]);
+  });
 
   test(`axe: lightbox open, ${theme}`, async ({ page }) => {
     await prepare(page, theme);
-    await page.goto('/?simple=0');
+    await page.goto('/');
     await page.locator('.waypoint[data-slug="odyssey"]').click();
     await expect(page.locator('dialog#project-lightbox')).toHaveAttribute('open', '');
     expect(await scan(page, 'dialog#project-lightbox')).toEqual([]);

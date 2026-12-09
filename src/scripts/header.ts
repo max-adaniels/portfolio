@@ -7,10 +7,7 @@ if (header) {
   const update = () => {
     const y = window.scrollY;
     header.classList.toggle('is-scrolled', y > 8);
-    const isStatic =
-      reduce.matches ||
-      document.documentElement.dataset.view === 'simple' ||
-      header.classList.contains('menu-open');
+    const isStatic = reduce.matches || header.classList.contains('menu-open');
     if (isStatic || y < 64) header.classList.remove('is-hidden');
     else if (y > lastY + 2) header.classList.add('is-hidden');
     else if (y < lastY - 2) header.classList.remove('is-hidden');

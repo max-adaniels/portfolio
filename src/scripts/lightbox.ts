@@ -1,5 +1,5 @@
 // Project lightbox (F22). Opening pushes /work/<slug>; browsing replaces it; Back closes.
-// Without <dialog>, without JS, in Simple view or on a modified click, cards stay plain links.
+// Without <dialog>, without JS or on a modified click, cards stay plain links.
 import type { LightboxItem } from '../lib/lightbox-data';
 
 type State = { lightbox?: string } | null;
@@ -23,7 +23,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
 
   let index = 0;
   let savedY = 0;
-  const motionOK = () => !reduce.matches && root.dataset.view !== 'simple';
+  const motionOK = () => !reduce.matches;
   const at = (i: number) => items[(i + items.length) % items.length];
   const pathFor = (item: LightboxItem) => item.href;
 
@@ -154,11 +154,18 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
   document.querySelectorAll<HTMLAnchorElement>('.waypoint[data-slug]').forEach((a) => {
     a.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (root.dataset.view === 'simple') return;
       const i = items.findIndex((it) => it.slug === a.dataset.slug);
       if (i === -1) return;
       e.preventDefault();
-      openAt(i);
+      // A close is still popping its history entry: open once that popstate has landed and
+      // the dialog's (async) close event has run its cleanup, or either would undo the open.
+      const openWhenClosed = () => {
+        if (root.classList.contains('lb-open'))
+          dialog!.addEventListener('close', () => openAt(i), { once: true });
+        else openAt(i);
+      };
+      if (backPending) window.addEventListener('popstate', openWhenClosed, { once: true });
+      else openAt(i);
     });
   });
 

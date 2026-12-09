@@ -44,13 +44,6 @@ test('without JS the pair is two stacked figures', async ({ browser }) => {
   await ctx.close();
 });
 
-test('Simple view stacks the pair', async ({ page }) => {
-  await gotoClean(page, '/work/beautiful-you?simple=1');
-  await expect(page.getByRole('slider')).toBeHidden();
-  await expect(page.locator('.before-after figcaption')).toHaveText(['Before', 'After']);
-  await expect(page.locator('.before-after figure').first()).toBeVisible();
-});
-
 test('no slider on other projects', async ({ page }) => {
   await gotoClean(page, '/work/stride');
   await expect(page.locator('.before-after')).toHaveCount(0);

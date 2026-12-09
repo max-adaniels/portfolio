@@ -19,7 +19,7 @@ test('readPref returns null when localStorage.getItem throws', () => {
 
 test('writePref does not throw when setItem throws', () => {
   vi.stubGlobal('localStorage', throwing);
-  expect(() => writePref('view', 'simple')).not.toThrow();
+  expect(() => writePref('theme', 'dark')).not.toThrow();
 });
 
 test('round-trips a value when storage works', () => {
@@ -34,5 +34,5 @@ test('round-trips a value when storage works', () => {
 
 test('readPref returns null when localStorage is missing', () => {
   vi.stubGlobal('localStorage', undefined);
-  expect(readPref('view')).toBeNull();
+  expect(readPref('theme')).toBeNull();
 });

@@ -128,13 +128,6 @@ test('modified click opens the page, not the lightbox', async ({ page, context }
   }
 });
 
-test('Simple view goes straight to the page', async ({ page }) => {
-  await gotoClean(page, '/?simple=1');
-  await card(page, 'smart-hydro').click();
-  await expect.poll(() => pathOf(page)).toBe('/work/smart-hydro');
-  await expect(page.locator('main h1')).toHaveText('SmartHydro');
-});
-
 test('no main link state', async ({ page }) => {
   await gotoClean(page, '/');
   await open(page, 'beautiful-you');
@@ -187,4 +180,21 @@ test('a second close while closing does not lock scroll or leave the site', asyn
   await expect(page.locator('html')).not.toHaveClass(/lb-open/);
   await page.waitForTimeout(300);
   expect(pathOf(page)).toBe('/');
+});
+
+test('a card clicked while a close is still going opens and stays open', async ({ page }) => {
+  await gotoClean(page, '/');
+  await open(page, 'odyssey');
+  // Esc starts the close (history.back() is pending); the click lands before its popstate.
+  await page.evaluate(() => {
+    const d = document.querySelector('dialog#project-lightbox')!;
+    d.dispatchEvent(new Event('cancel', { cancelable: true }));
+    document.querySelector<HTMLElement>('.waypoint[data-slug="stride"]')!.click();
+  });
+  await expect.poll(() => pathOf(page)).toBe('/work/stride');
+  // Give the late popstate time to land, then check it did not close the new lightbox.
+  await page.waitForTimeout(300);
+  await expect(dialog(page)).toHaveAttribute('open', '');
+  await expect(dialog(page).locator('#lb-title')).toHaveText('Stride');
+  expect(pathOf(page)).toBe('/work/stride');
 });

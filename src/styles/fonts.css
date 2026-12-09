@@ -1,16 +1,13 @@
-/* Zodiak © Indian Type Foundry (Fontshare FFL, see /fonts/Zodiak-LICENSE.txt).
+/* Archivo © The Archivo Project Authors (OFL, see /fonts/Archivo-OFL.txt).
    Atkinson Hyperlegible Next/Mono © Braille Institute (OFL, see /fonts/Atkinson-OFL.txt). */
+
+/* One variable file (latin subset). The single font-stretch value pins the width axis
+   at 125%, so every heading is the expanded cut without setting font-stretch anywhere. */
 @font-face {
-  font-family: 'Zodiak';
-  src: url('/fonts/Zodiak-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Zodiak';
-  src: url('/fonts/Zodiak-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Archivo Expanded';
+  src: url('/fonts/Archivo-Expanded.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 125%;
   font-style: normal;
   font-display: swap;
 }
@@ -52,12 +49,13 @@
 
 /* Metric-matched fallbacks (values from @capsizecss metrics) to avoid layout shift. */
 @font-face {
-  font-family: 'Zodiak Fallback';
-  src: local('Georgia');
-  size-adjust: 111.48%;
-  ascent-override: 88.8%;
-  descent-override: 23.32%;
-  line-gap-override: 8.07%;
+  /* Midpoint of Archivo Expanded 400 and 800 against Arial (measured with @capsizecss/unpack). */
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 132%;
+  ascent-override: 66.4%;
+  descent-override: 15.9%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Atkinson Fallback';

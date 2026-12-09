@@ -68,7 +68,6 @@ const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo proj
         fetchpriority="high"
         style={`view-transition-name: thumb-${project.slug}`}
       />
-      <figcaption class="simple-only image-caption">Image: {project.hero.alt}</figcaption>
     </figure>
 
     <div class="case-body case-grid">
@@ -103,7 +102,7 @@ const role = project.team.size > 1 ? `Team of ${project.team.size}` : 'Solo proj
       <nav class="next-project" id="next-project" data-section aria-label="Next project">
         <a href={`/work/${next.slug}`}>
           <span class="mono">Next project</span>
-          <span class="next-title">{next.title} →</span>
+          <span class="next-title arrow-right">{next.title}</span>
         </a>
       </nav>
     </div>

@@ -95,6 +95,8 @@ For team projects, a short block: team size, client/module, and exactly which pa
 *Acceptance:* Present on both team case studies; wording never says "I built SmartHydro/Odyssey" alone. **Must.**
 
 ### F6 · Simple view toggle (signature feature)
+> **Removed on 2026-12-09 at Max's request.** The toggle, its styles and the `?simple=1` URL are gone from the site. Any other mention of Simple view in these docs is historical. The text below is kept as a record.
+
 A switch in the header labelled "Simple view". When on, the whole site becomes a single-column, text-first, image-light reading version: no route line, no thumbnails, no motion, larger text, all "Under the hood" panels still available. It's the site doing literally what Max does for users (SmartHydro's Simple Mode is the direct inspiration — the toggle's tooltip says so).
 *Story:* As a recruiter skimming 40 portfolios, I flip to Simple view and read everything in two minutes. As a low-vision or low-bandwidth visitor, I get a lighter page.
 *Acceptance:* Toggle is a real `button` with `aria-pressed`; preference persists in `localStorage`; applied before first paint (no flash); the URL `?simple=1` forces it on (shareable); works on every page; lazy media isn't downloaded while on. **Must.**

@@ -15,8 +15,8 @@ const { name, positioning, whatIDo } = Astro.props;
     <a class="btn btn-primary" href="#contact">
       Let's talk
     </a>
-    <a class="hero-link" href="#work">
-      See the work ↓
-    </a>
+    <!-- no whitespace before the ::after arrow, or it gets underlined -->
+    <!-- prettier-ignore -->
+    <a class="hero-link arrow-down" href="#work">See the work</a>
   </div>
 </section>

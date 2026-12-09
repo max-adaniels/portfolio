@@ -1,4 +1,4 @@
-export type PrefKey = 'theme' | 'view';
+export type PrefKey = 'theme';
 
 /** Reads a saved preference; null when absent or when storage is blocked. */
 export function readPref(key: PrefKey): string | null {

@@ -27,10 +27,9 @@ test('exactly one filled button in hero', async ({ page }) => {
   await gotoClean(page, '/');
   await expect(page.locator('.hero .btn-primary')).toHaveCount(1);
   await expect(page.locator('.hero .btn-primary')).toHaveText("Let's talk");
-  await expect(page.locator('.hero').getByRole('link', { name: 'See the work ↓' })).toHaveAttribute(
-    'href',
-    '#work',
-  );
+  await expect(
+    page.locator('.hero').getByRole('link', { name: 'See the work', exact: true }),
+  ).toHaveAttribute('href', '#work');
 });
 
 test('five waypoints in order', async ({ page }) => {
@@ -71,7 +70,10 @@ test('principles strip and about teaser', async ({ page }) => {
   await gotoClean(page, '/');
   await expect(page.locator('.principles li')).toHaveCount(3);
   await expect(page.locator('.principles')).toContainText("If it needs a manual, I'm not done.");
-  await expect(page.getByRole('link', { name: 'How I work →' })).toHaveAttribute('href', '/about');
+  await expect(page.getByRole('link', { name: 'How I work', exact: true })).toHaveAttribute(
+    'href',
+    '/about',
+  );
 });
 
 test('thumbnails are lazy with fixed dimensions', async ({ page }) => {

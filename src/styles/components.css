@@ -145,10 +145,25 @@
     gap: var(--space-3) var(--space-6);
   }
   .hero-link {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
+    /* inline-block, not flex, so the underline skips the arrow (see .about-teaser a). */
+    display: inline-block;
+    line-height: 44px;
     font-weight: 700;
+  }
+  /* Arrow after a text link. As an inline-block pseudo-element the link's underline skips
+     it, and the empty alt text keeps screen readers from reading it out. */
+  .arrow-right::after,
+  .arrow-down::after {
+    display: inline-block;
+    margin-inline-start: 0.35em;
+  }
+  .arrow-right::after {
+    content: '→';
+    content: '→' / '';
+  }
+  .arrow-down::after {
+    content: '↓';
+    content: '↓' / '';
   }
   @media (min-width: 640px) {
     .hero {
@@ -209,7 +224,6 @@
     --track: 24px;
     --track-gap: var(--space-4);
     position: relative;
-    view-timeline: --route block;
   }
   /* Equal-height rows with no gap, so waypoint n's centre is at (n - 0.5) / count of the
      track: the same place the static route path puts it. */
@@ -241,8 +255,6 @@
     stroke: var(--accent);
     stroke-width: 2px;
     stroke-linecap: round;
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 0;
   }
   .waypoint-dot {
     grid-column: 1;
@@ -254,7 +266,6 @@
     border-radius: 50%;
     border: 2px solid var(--accent);
     background: var(--accent);
-    transition: background-color var(--dur-panel) var(--ease);
   }
   .waypoint {
     grid-column: 2;
@@ -367,57 +378,23 @@
   }
   .about-teaser a {
     font-weight: 700;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
+    /* inline-block, not flex: underlines carry into flex items, so the arrow would be
+       underlined. A 44px line box keeps the tap target and centres the text. */
+    display: inline-block;
+    line-height: 44px;
   }
 }
 
 /* ---------- Route line motion (F2) ----------
-   Static by default: full line, filled dots. The script sets data-route-animate only when
-   motion is allowed and Simple view is off. */
+   Static by default: full line, filled dots. route-line.ts sets data-route-animate when motion
+   is allowed, then clips the line and marks reached dots from one scroll measurement. */
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     html[data-route-animate] .waypoint-dot {
       background: transparent;
     }
-    html[data-route-animate='fallback'] .route-line path {
-      stroke-dashoffset: calc(1000 - 1000 * var(--route-progress, 0));
-      transition: stroke-dashoffset var(--dur-page) var(--ease);
-    }
-    html[data-route-animate='fallback'] .waypoint-dot.is-reached {
+    html[data-route-animate] .waypoint-dot.is-reached {
       background: var(--accent);
-    }
-    @supports (animation-timeline: view()) {
-      html[data-route-animate='css'] .route-line path {
-        animation: route-draw linear both;
-        animation-timeline: --route;
-        animation-range: cover 40vh cover calc(100% - 60vh);
-      }
-      html[data-route-animate='css'] .waypoint-dot {
-        animation: dot-fill linear both;
-        animation-timeline: view();
-        animation-range: cover 0% cover 40vh;
-      }
-    }
-  }
-  @keyframes route-draw {
-    from {
-      stroke-dashoffset: 1000;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes dot-fill {
-    from {
-      background-color: transparent;
-    }
-    99% {
-      background-color: transparent;
-    }
-    to {
-      background-color: var(--accent);
     }
   }
 }
@@ -972,22 +949,22 @@
     color: var(--ink-muted);
   }
 
-  /* Overlay mode: only once the script is ready, never in Simple view. */
-  html:not([data-view='simple']) .before-after[data-ready] .ba-stage {
+  /* Overlay mode: only once the script is ready. */
+  .before-after[data-ready] .ba-stage {
     position: relative;
     display: grid;
     touch-action: pan-y;
     cursor: ew-resize;
     user-select: none;
   }
-  html:not([data-view='simple']) .before-after[data-ready] .ba-stage figure {
+  .before-after[data-ready] .ba-stage figure {
     grid-area: 1 / 1;
     position: relative;
   }
-  html:not([data-view='simple']) .before-after[data-ready] .ba-after {
+  .before-after[data-ready] .ba-after {
     clip-path: inset(0 calc(100% - var(--ba-pos)) 0 0);
   }
-  html:not([data-view='simple']) .before-after[data-ready] figcaption {
+  .before-after[data-ready] figcaption {
     position: absolute;
     top: var(--space-3);
     padding: 2px var(--space-3);
@@ -995,10 +972,10 @@
     background: var(--paper);
     color: var(--ink);
   }
-  html:not([data-view='simple']) .before-after[data-ready] .ba-before figcaption {
+  .before-after[data-ready] .ba-before figcaption {
     right: var(--space-3);
   }
-  html:not([data-view='simple']) .before-after[data-ready] .ba-after figcaption {
+  .before-after[data-ready] .ba-after figcaption {
     left: var(--space-3);
   }
   .ba-handle {

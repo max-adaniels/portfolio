@@ -2,6 +2,8 @@
 
 Feature IDs refer to [01-product-requirements.md](01-product-requirements.md). Everything here is decided; a builder should never have to pick a colour, font or spacing value.
 
+> **Changed on 2026-12-09 at Max's request ("Blueprint").** Headings are Archivo Expanded instead of Zodiak, and the palette is cool grey, navy and cobalt instead of warm paper and rust. `src/styles/tokens.css` holds the current values. The route line now ends at the last waypoint, and each dot fills the moment the line reaches it. Colour and font values below are historical.
+
 ## Brand personality
 
 **Calm on the surface, conviction underneath, with a sense of humour.**

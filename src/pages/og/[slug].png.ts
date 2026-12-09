@@ -41,14 +41,14 @@ export const GET: APIRoute = async ({ props }) => {
       flexDirection: 'column',
       justifyContent: 'space-between',
       padding: 80,
-      background: '#f5f2eb',
-      color: '#1d1c1a',
+      background: '#f2f4f7',
+      color: '#141c2b',
     },
     [
       // A short stretch of the home page's route line.
-      h('div', { width: 240, height: 6, borderRadius: 3, background: '#b0441c' }),
+      h('div', { width: 240, height: 6, borderRadius: 3, background: '#2442c9' }),
       h('div', { display: 'flex', flexDirection: 'column' }, [
-        h('div', { fontFamily: 'Zodiak', fontWeight: 700, fontSize: 88, lineHeight: 1.05 }, title),
+        h('div', { fontFamily: 'Archivo', fontWeight: 800, fontSize: 80, lineHeight: 1.05 }, title),
         h(
           'div',
           {
@@ -56,7 +56,7 @@ export const GET: APIRoute = async ({ props }) => {
             fontFamily: 'Atkinson',
             fontSize: 36,
             lineHeight: 1.35,
-            color: '#5e5a52',
+            color: '#4b5568',
             width: 960,
           },
           line,
@@ -68,7 +68,7 @@ export const GET: APIRoute = async ({ props }) => {
     width: 1200,
     height: 630,
     fonts: [
-      { name: 'Zodiak', data: font('Zodiak-Bold.ttf'), weight: 700, style: 'normal' },
+      { name: 'Archivo', data: font('Archivo-Expanded-800.ttf'), weight: 800, style: 'normal' },
       {
         name: 'Atkinson',
         data: font('atkinson-hyperlegible-next-latin-400-normal.woff'),
