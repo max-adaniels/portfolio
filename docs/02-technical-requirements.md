@@ -14,7 +14,7 @@ Feature IDs refer to [01-product-requirements.md](01-product-requirements.md).
 
 | Layer | Choice | Reason |
 |---|---|---|
-| Framework | **Astro 5**, static output | Zero-JS default, content collections, View Transitions, image pipeline |
+| Framework | **Astro 7** (upgraded from 5 in Dec 2026), static output, Node 22.23.4+ | Zero-JS default, content collections, View Transitions, image pipeline |
 | Language | **TypeScript (strict)** | Matches Max's other projects; schema types flow into components |
 | Styling | **Plain modern CSS** with custom properties (design tokens), CSS nesting, `@layer`, container queries | No utility-class soup in a repo engineers will read; tokens map 1:1 to 04 |
 | Interactivity | Small **vanilla TS** modules loaded as Astro `<script>`s (toggle, slider, copy button, route line fallback, project lightbox) | Each feature is < 2 KB except the lightbox (≤ 6 KB gz); no framework runtime needed |
