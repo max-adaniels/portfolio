@@ -14,14 +14,14 @@ team:
     - login, settings, language and notifications
     - backend / API work
 links:
-  video: TBD
+  video: https://lnkd.in/p/d5Kn7NDV
   repoNote: Available on request
 thumbnail:
   src: ../../assets/projects/odyssey/thumb.png
-  alt: Placeholder for the Odyssey app screenshot (TBD)
+  alt: Odyssey app screenshot, coming soon
 hero:
   src: ../../assets/projects/odyssey/hero.png
-  alt: Placeholder for the Odyssey app screenshot (TBD)
+  alt: Odyssey app screenshot, coming soon
 stack:
   - Kotlin + Jetpack Compose
   - Room + WorkManager
@@ -35,17 +35,17 @@ decisions:
   - Four languages from the start (English, Afrikaans, isiXhosa, Spanish), so strings never got hard-coded.
 argument:
   - topic: Icon
-    mine: TBD
-    theirs: TBD
-    final: TBD
+    mine: A Greek icon, true to the name Odyssey
+    theirs: A travel icon
+    final: The travel icon
     verdict: Conceded
   - topic: Colour
-    mine: TBD
-    theirs: TBD
-    final: TBD
+    mine: Dark blue, for the Aegean Sea
+    theirs: A different colour theme
+    final: The dark blue theme
     verdict: Won
   - topic: Type
-    mine: TBD
-    theirs: TBD
-    final: TBD
+    mine: My typography direction
+    theirs: Their typography direction
+    final: A middle ground, agreed after hours of debate
     verdict: Blended

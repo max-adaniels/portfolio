@@ -8,7 +8,7 @@ import { remarkHeadingOrder } from './src/lib/remark-heading-order.ts';
 const isLaunch = process.env.LAUNCH === '1' || process.env.npm_lifecycle_event === 'build:launch';
 
 export default defineConfig({
-  site: 'https://TBD.vercel.app',
+  site: 'https://max-daniels.vercel.app',
   output: 'static',
   build: { format: 'file', inlineStylesheets: 'never' },
   // Astro 7 defaults to 'jsx', which drops the space between inline elements on separate

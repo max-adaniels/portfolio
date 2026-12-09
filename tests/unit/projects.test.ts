@@ -79,9 +79,9 @@ describe('mainLink', () => {
 });
 
 test.each([
-  // Draft content: their demo videos are still TBD, so the note shows until Max adds the URLs.
-  ['smart-hydro', null, 'Available on request'],
-  ['odyssey', null, 'Available on request'],
+  // Their demo videos are LinkedIn posts, so the main link is the video and no note shows.
+  ['smart-hydro', 'video', null],
+  ['odyssey', 'video', null],
   ['beautiful-you', null, 'Live site coming soon'],
   ['wishwreath', null, 'Repo public when finished'],
   ['stride', null, 'Repo public when finished'],

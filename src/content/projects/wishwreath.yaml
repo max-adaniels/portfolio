@@ -12,10 +12,10 @@ links:
   repoNote: Repo public when finished
 thumbnail:
   src: ../../assets/projects/wishwreath/demo/thumb.png
-  alt: Placeholder for a Wishwreath screenshot with demo data (TBD)
+  alt: Wishwreath screenshot with demo data, coming soon
 hero:
   src: ../../assets/projects/wishwreath/demo/hero.png
-  alt: Placeholder for a Wishwreath screenshot with demo data (TBD)
+  alt: Wishwreath screenshot with demo data, coming soon
 stack:
   - Next.js
   - TypeScript

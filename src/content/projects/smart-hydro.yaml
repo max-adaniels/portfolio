@@ -16,14 +16,14 @@ client:
   name: Emeris
   permission: false
 links:
-  video: TBD
+  video: https://lnkd.in/p/dShbXgXV
   repoNote: Available on request
 thumbnail:
   src: ../../assets/projects/smart-hydro/thumb.png
-  alt: Placeholder for the SmartHydro app screenshot (TBD)
+  alt: SmartHydro app screenshot, coming soon
 hero:
   src: ../../assets/projects/smart-hydro/hero.png
-  alt: Placeholder for the SmartHydro app screenshot (TBD)
+  alt: SmartHydro app screenshot, coming soon
 stack:
   - Kotlin + Jetpack Compose
   - Room
@@ -37,9 +37,3 @@ decisions:
   - Offline-first Android app that talks to the tower over Bluetooth, with LoRa as a fallback, so a farm with no signal still works.
   - Simple Mode strips the app down to the few readings and switches a farmer actually needs.
   - A nightly job rolls sensor readings into daily averages to keep the database on its free tier.
-videos:
-  - mp4: /video/smart-hydro/sample.mp4
-    webm: /video/smart-hydro/sample.webm
-    poster: ../../assets/projects/smart-hydro/hero.png
-    durationSec: 2
-    title: TBD

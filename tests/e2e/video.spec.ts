@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { gotoClean } from './helpers';
+
+// The video player is only on a page when a project has a clip. SmartHydro's demo lives in a
+// LinkedIn post for now, so these run again once a clip is added to its YAML.
+const hasClip = /^videos:/m.test(readFileSync('src/content/projects/smart-hydro.yaml', 'utf8'));
+test.skip(!hasClip, 'No project has a video clip yet');
 
 test('no video bytes before click', async ({ page }) => {
   const media: string[] = [];
