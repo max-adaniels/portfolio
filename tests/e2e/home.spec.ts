@@ -46,7 +46,7 @@ test('five waypoints in order', async ({ page }) => {
 test('status tags', async ({ page }) => {
   await gotoClean(page, '/');
   const card = (slug: string) => page.locator(`.waypoint[data-slug="${slug}"]`);
-  await expect(card('wishwreath').locator('.status-tag')).toContainText('In the works');
+  await expect(card('wishwreath').locator('.status-tag')).toHaveCount(0);
   await expect(card('stride').locator('.status-tag')).toContainText('In the works');
   await expect(card('beautiful-you').locator('.status-tag')).toContainText('Launching soon');
   await expect(card('smart-hydro').locator('.status-tag')).toHaveCount(0);

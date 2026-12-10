@@ -5,11 +5,11 @@ outcome: Families stop buying the same gift twice, and the surprise stays a surp
 summary: A gift-list app for families. Everyone lists what they'd like; when someone buys a gift, the rest of the family sees it's taken but the person receiving it doesn't. Two families use it.
 kind: [web]
 year: 2026
-status: in-progress
+status: complete
 team:
   size: 1
 links:
-  repoNote: Repo public when finished
+  repo: https://github.com/max-adaniels/WishWreath
 thumbnail:
   src: ../../assets/projects/wishwreath/demo/thumb.png
   alt: Three Wishwreath screens with demo data, showing a family circle, Mum's list with a gift marked bought by Dad, and Mia's list
