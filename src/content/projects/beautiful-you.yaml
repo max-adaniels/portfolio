@@ -13,10 +13,10 @@ client:
   permission: false
 thumbnail:
   src: ../../assets/projects/beautiful-you/thumb.png
-  alt: New Beautiful You website screenshot, coming soon
+  alt: The new Beautiful You home page, with call and WhatsApp buttons beside a photo of the clinic
 hero:
   src: ../../assets/projects/beautiful-you/hero.png
-  alt: New Beautiful You website screenshot, coming soon
+  alt: The new Beautiful You home page, with call and WhatsApp buttons beside a photo of the clinic
 stack:
   - Astro
   - TypeScript
@@ -28,6 +28,6 @@ decisions:
 beforeAfter:
   - before: ../../assets/projects/beautiful-you/before.png
     after: ../../assets/projects/beautiful-you/after.png
-    alt: Old and new Beautiful You home page, coming soon
+    alt: The old Beautiful You home page, a WordPress theme with a stock spa photo, against the new one built around the clinic itself
     viewport: desktop
     url: beautifulyou.co.za

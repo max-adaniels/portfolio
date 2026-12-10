@@ -1,11 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 import { gotoClean } from './helpers';
 
-// The video player is only on a page when a project has a clip. SmartHydro's demo lives in a
-// LinkedIn post for now, so these run again once a clip is added to its YAML.
-const hasClip = /^videos:/m.test(readFileSync('src/content/projects/smart-hydro.yaml', 'utf8'));
-test.skip(!hasClip, 'No project has a video clip yet');
+// SmartHydro's demo video (1:22) is the player under test.
 
 test('no video bytes before click', async ({ page }) => {
   const media: string[] = [];
@@ -21,8 +17,8 @@ test('no video bytes before click', async ({ page }) => {
 test('duration label', async ({ page }) => {
   await gotoClean(page, '/work/smart-hydro');
   const button = page.locator('.video-player .video-play');
-  await expect(button).toHaveAttribute('aria-label', /\(0:02\)$/);
-  await expect(page.locator('.video-player .video-duration')).toHaveText('0:02');
+  await expect(button).toHaveAttribute('aria-label', /\(1:22\)$/);
+  await expect(page.locator('.video-player .video-duration')).toHaveText('1:22');
 });
 
 test('click loads and starts the video', async ({ page }) => {
@@ -37,8 +33,11 @@ test('click loads and starts the video', async ({ page }) => {
 });
 
 test('error shows fallback', async ({ page }) => {
-  await page.route(/\.(mp4|webm)(\?.*)?$/, (route) => route.fulfill({ status: 404, body: '' }));
+  // A real missing file: WebKit loads media outside page.route, so intercepting can't fake a 404.
   await gotoClean(page, '/work/smart-hydro');
+  await page
+    .locator('.video-player')
+    .evaluate((el: HTMLElement) => (el.dataset.mp4 = '/video/smart-hydro/missing.mp4'));
   await page.locator('.video-player .video-play').click();
   await expect(page.locator('.video-player .video-error')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.video-player .video-error')).toContainText("Video didn't load");
@@ -52,7 +51,7 @@ test('without JS the play button is a plain link to the MP4', async ({ browser }
   await expect(page.locator('.video-player .video-play')).toBeHidden();
   await expect(page.locator('.video-player a.video-nojs')).toHaveAttribute(
     'href',
-    '/video/smart-hydro/sample.mp4',
+    '/video/smart-hydro/demo.mp4',
   );
   await ctx.close();
 });

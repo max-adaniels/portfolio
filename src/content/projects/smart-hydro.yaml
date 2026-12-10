@@ -20,10 +20,10 @@ links:
   repoNote: Available on request
 thumbnail:
   src: ../../assets/projects/smart-hydro/thumb.png
-  alt: SmartHydro app screenshot, coming soon
+  alt: The SmartHydro website dashboard next to the Android app in light and dark mode, showing water, pH, temperature and sunlight readings
 hero:
   src: ../../assets/projects/smart-hydro/hero.png
-  alt: SmartHydro app screenshot, coming soon
+  alt: The SmartHydro website dashboard next to the Android app in light and dark mode, showing water, pH, temperature and sunlight readings
 stack:
   - Kotlin + Jetpack Compose
   - Room
@@ -33,6 +33,11 @@ stack:
   - ASP.NET Core API
   - PostgreSQL
   - Azure App Service
+videos:
+  - mp4: /video/smart-hydro/demo.mp4
+    poster: ../../assets/projects/smart-hydro/poster.png
+    durationSec: 82
+    title: SmartHydro app and website demo
 decisions:
   - Offline-first Android app that talks to the tower over Bluetooth, with LoRa as a fallback, so a farm with no signal still works.
   - Simple Mode strips the app down to the few readings and switches a farmer actually needs.

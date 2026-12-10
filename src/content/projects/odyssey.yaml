@@ -18,10 +18,10 @@ links:
   repoNote: Available on request
 thumbnail:
   src: ../../assets/projects/odyssey/thumb.png
-  alt: Odyssey app screenshot, coming soon
+  alt: Three Odyssey screens, the trip dashboard, an AI-planned day in Vienna and the world map of visited countries
 hero:
   src: ../../assets/projects/odyssey/hero.png
-  alt: Odyssey app screenshot, coming soon
+  alt: Three Odyssey screens, the trip dashboard, an AI-planned day in Vienna and the world map of visited countries
 stack:
   - Kotlin + Jetpack Compose
   - Room + WorkManager
@@ -30,6 +30,11 @@ stack:
   - Gemini (AI itineraries)
   - ASP.NET Core API
   - Azure App Service
+videos:
+  - mp4: /video/odyssey/demo.mp4
+    poster: ../../assets/projects/odyssey/poster.png
+    durationSec: 150
+    title: Odyssey app demo, screen by screen
 decisions:
   - Offline changes queue in Room and sync when the phone is back online.
   - Four languages from the start (English, Afrikaans, isiXhosa, Spanish), so strings never got hard-coded.
