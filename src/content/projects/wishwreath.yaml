@@ -12,16 +12,21 @@ links:
   repoNote: Repo public when finished
 thumbnail:
   src: ../../assets/projects/wishwreath/demo/thumb.png
-  alt: Wishwreath screenshot with demo data, coming soon
+  alt: Three Wishwreath screens with demo data, showing a family circle, Mum's list with a gift marked bought by Dad, and Mia's list
 hero:
   src: ../../assets/projects/wishwreath/demo/hero.png
-  alt: Wishwreath screenshot with demo data, coming soon
+  alt: Three Wishwreath screens with demo data, showing a family circle, Mum's list with a gift marked bought by Dad, and Mia's list
 stack:
   - Next.js
   - TypeScript
   - Supabase (Postgres, Auth, Realtime)
   - Tailwind
   - Vercel
+videos:
+  - mp4: /video/wishwreath/demo.mp4
+    poster: ../../assets/projects/wishwreath/demo/poster.png
+    durationSec: 30
+    title: Wishwreath walkthrough with a demo family
 decisions:
   - The "hidden from the recipient" rule lives in the database's row-level security, with tests, not just in the UI.
   - An installable web app instead of native apps, so a whole family can join from one link.
