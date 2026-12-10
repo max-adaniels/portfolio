@@ -25,7 +25,7 @@ stack:
 videos:
   - mp4: /video/wishwreath/demo.mp4
     poster: ../../assets/projects/wishwreath/demo/poster.png
-    durationSec: 28
+    durationSec: 89
     title: Wishwreath walkthrough with a demo family
 decisions:
   - The "hidden from the recipient" rule lives in the database's row-level security, with tests, not just in the UI.
