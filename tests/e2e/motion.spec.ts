@@ -289,3 +289,34 @@ test('under the hood opens in every browser', async ({ page }) => {
   await page.locator('.under-the-hood summary').click();
   await expect(page.locator('.under-the-hood .uth-body')).toBeVisible();
 });
+
+test('route dots ease their fill', async ({ page }) => {
+  await gotoClean(page, '/');
+  await expect(page.locator('html')).toHaveAttribute('data-route-animate', /.+/);
+  const s = await page
+    .locator('.waypoint-dot')
+    .last()
+    .evaluate((d) => {
+      const read = () => {
+        const cs = getComputedStyle(d);
+        return { prop: cs.transitionProperty, dur: cs.transitionDuration };
+      };
+      const empty = read();
+      d.classList.add('is-reached');
+      return { empty, reached: read() };
+    });
+  // Filling eases; an empty dot (including the switch to animate mode on load) stays instant.
+  expect(s.reached.prop).toContain('background-color');
+  expect(s.reached.dur.startsWith('0.24s')).toBe(true);
+  expect(s.empty.prop).not.toContain('background-color');
+});
+
+test('copy email button eases its colour', async ({ page }) => {
+  await gotoClean(page, '/');
+  const prop = await page
+    .locator('[data-copy]')
+    .first()
+    .evaluate((b) => getComputedStyle(b).transitionProperty);
+  expect(prop).toContain('border-color');
+  expect(prop.split(', ')).toContain('color');
+});

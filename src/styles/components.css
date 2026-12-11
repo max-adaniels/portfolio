@@ -35,6 +35,8 @@
     cursor: pointer;
     transition:
       background-color var(--dur-hover) var(--ease),
+      color var(--dur-hover) var(--ease),
+      border-color var(--dur-hover) var(--ease),
       transform var(--dur-hover) var(--ease);
   }
   .btn-primary {
@@ -393,8 +395,10 @@
     html[data-route-animate] .waypoint-dot {
       background: transparent;
     }
+    /* Only filling eases; clearing (and the switch to animate mode on load) stays instant. */
     html[data-route-animate] .waypoint-dot.is-reached {
       background: var(--accent);
+      transition: background-color var(--dur-panel) var(--ease);
     }
   }
 }
