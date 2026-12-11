@@ -119,6 +119,16 @@
     animation-duration: var(--dur-page);
     animation-timing-function: var(--ease);
   }
+  /* The incoming page rises a few pixels as it fades in. */
+  ::view-transition-new(root) {
+    animation-name: page-in;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
   /* Lightbox open: crop rather than stretch while the thumb morphs into the larger frame. */
   ::view-transition-old(lb-hero),
   ::view-transition-new(lb-hero) {
