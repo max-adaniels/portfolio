@@ -116,4 +116,10 @@
     animation-duration: var(--dur-page);
     animation-timing-function: var(--ease);
   }
+  /* Lightbox open: crop rather than stretch while the thumb morphs into the larger frame. */
+  ::view-transition-old(lb-hero),
+  ::view-transition-new(lb-hero) {
+    height: 100%;
+    object-fit: cover;
+  }
 }
