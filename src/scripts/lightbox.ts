@@ -84,20 +84,27 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
     ).startViewTransition;
 
   /** Every card thumb carries a view-transition-name (for page navigation). Left named, they
-   *  paint above the dialog for a whole transition, so unname them all; returns the undo. */
+   *  paint above the dialog for a whole transition, so unname them all; returns the undo. The
+   *  undo restores the names from page load, so overlapping transitions can't lose them. */
+  const thumbs = [...document.querySelectorAll<HTMLImageElement>('.waypoint[data-slug] img')];
+  const thumbNames = thumbs.map((t) => t.style.viewTransitionName);
   function unnameThumbs(): () => void {
-    const thumbs = [...document.querySelectorAll<HTMLImageElement>('.waypoint[data-slug] img')];
-    const names = thumbs.map((t) => t.style.viewTransitionName);
     thumbs.forEach((t) => (t.style.viewTransitionName = 'none'));
-    return () => thumbs.forEach((t, k) => (t.style.viewTransitionName = names[k]));
+    return () => thumbs.forEach((t, k) => (t.style.viewTransitionName = thumbNames[k]));
   }
+
+  // True from the moment a close starts until the dialog has really closed.
+  let closing = false;
 
   function openAt(i: number): void {
     savedY = window.scrollY;
+    browseToken++;
+    content.classList.remove('is-sliding');
     render(i);
     history.pushState({ lightbox: items[index].slug } satisfies State, '', pathFor(items[index]));
     const show = () => {
       root.classList.add('lb-open');
+      dialog!.inert = false;
       dialog!.showModal();
     };
     const thumb = thumbFor(items[index].slug);
@@ -133,12 +140,14 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
   let browseToken = 0;
 
   function go(step: number): void {
+    if (closing) return;
     // Count from the project last asked for, not the one still on screen during the wait.
     const target = (browseTarget + step + items.length) % items.length;
     browseTarget = target;
     const token = ++browseToken;
     const swap = () => {
-      if (token !== browseToken) return;
+      // Stale, or the lightbox is closing: never touch the page's own history entry.
+      if (token !== browseToken || closing || !(history.state as State)?.lightbox) return;
       render(target);
       history.replaceState(
         { lightbox: items[index].slug } satisfies State,
@@ -167,12 +176,14 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
   let backPending = false;
 
   function finishClose(): void {
-    if (!dialog!.open) return;
+    if (!dialog!.open || closing) return;
+    browseToken++;
     const thumb = thumbFor(items[index].slug);
     const vt = viewTransition();
     const r = thumb?.getBoundingClientRect();
     const onScreen = r && r.bottom > 0 && r.top < window.innerHeight;
     if (!vt || !motionOK() || !thumb || !onScreen) return dialog!.close();
+    closing = true;
     // The reverse of the open: the image shrinks back into its card. The dialog is only hidden
     // during the transition and closed after it: closing a modal inside a view transition
     // crashes WebKit.
@@ -187,6 +198,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       restore();
       dialog!.close();
       dialog!.classList.remove('is-closing');
+      closing = false;
     });
   }
 
@@ -196,6 +208,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
   function cleanup(): void {
     if (!root.classList.contains('lb-open')) return;
     root.classList.remove('lb-open');
+    dialog!.inert = false;
     window.scrollTo(0, savedY);
     document
       .querySelector<HTMLElement>(`.waypoint[data-slug="${items[index].slug}"]`)
@@ -209,6 +222,9 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
   window.addEventListener('popstate', () => (backPending = false));
 
   function requestClose(): void {
+    browseToken++; // a browse still loading must not land after the close
+    // No clicks on its links once a close is asked for; it still looks the same for the morph.
+    dialog!.inert = true;
     if (backPending) return;
     if ((history.state as State)?.lightbox) {
       backPending = true;
@@ -226,10 +242,8 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       // (async) close event has run its cleanup, or either would undo the open. The cleanup
       // can still be queued after the popstate, so this is checked on every click.
       const openWhenClosed = () => {
-        const closing =
-          (root.classList.contains('lb-open') && !dialog!.open) ||
-          dialog!.classList.contains('is-closing');
-        if (closing) dialog!.addEventListener('close', () => openAt(i), { once: true });
+        if ((root.classList.contains('lb-open') && !dialog!.open) || closing)
+          dialog!.addEventListener('close', () => openAt(i), { once: true });
         else openAt(i);
       };
       if (backPending) window.addEventListener('popstate', openWhenClosed, { once: true });

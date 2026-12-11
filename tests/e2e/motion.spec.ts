@@ -232,6 +232,61 @@ test.describe('lightbox motion', () => {
     await expect(page.locator('#project-lightbox')).toHaveAttribute('open', '');
     await expect(page.locator('#lb-title')).toHaveText(title);
   });
+
+  test('a browse still loading when the lightbox closes does not touch history', async ({
+    page,
+  }) => {
+    await openFirst(page);
+    await page.waitForTimeout(600);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1200);
+    await expect(page.locator('#project-lightbox')).not.toHaveAttribute('open', '');
+    expect(new URL(page.url()).pathname).toBe('/');
+    expect(
+      await page.evaluate(() => (history.state as { lightbox?: string } | null)?.lightbox),
+    ).toBeFalsy();
+  });
+
+  test('closing twice during the morph keeps the card names for page morphs', async ({ page }) => {
+    await openFirst(page);
+    await page.waitForTimeout(600);
+    await page.locator('.lb-close').click();
+    await page.locator('.lb-close').dispatchEvent('click');
+    await page.waitForTimeout(1200);
+    const names = await page
+      .locator('.waypoint[data-slug]')
+      .evaluateAll((cards) =>
+        cards.map((a) => [
+          a.getAttribute('data-slug'),
+          a.querySelector('img')!.style.viewTransitionName,
+        ]),
+      );
+    for (const [slug, name] of names) expect(name).toBe(`thumb-${slug}`);
+  });
+
+  test('the hidden lightbox cannot be clicked through while it closes', async ({ page }) => {
+    await openFirst(page);
+    await page.waitForTimeout(600);
+    const story = await page.locator('.lb-story').boundingBox();
+    await page.locator('.lb-close').click();
+    await page.mouse.click(story!.x + story!.width / 2, story!.y + story!.height / 2);
+    await page.waitForTimeout(1200);
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test('reopening after browsing does not replay the slide', async ({ page }) => {
+    await openFirst(page);
+    await page.locator('.lb-next').click();
+    await expect.poll(() => content(page)).toBe('lb-slide 24px');
+    await page.waitForTimeout(600);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#project-lightbox')).not.toHaveAttribute('open', '');
+    await page.waitForTimeout(600);
+    await page.locator('.waypoint[data-slug]').first().click();
+    await expect(page.locator('#project-lightbox')).toHaveAttribute('open', '');
+    expect((await content(page)).split(' ')[0]).toBe('none');
+  });
 });
 
 test.describe('theme switch', () => {

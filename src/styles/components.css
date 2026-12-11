@@ -751,6 +751,7 @@
   .lightbox.is-closing,
   .lightbox.is-closing::backdrop {
     opacity: 0;
+    pointer-events: none;
   }
   .lightbox::backdrop {
     background: color-mix(in srgb, var(--paper) 92%, transparent);
