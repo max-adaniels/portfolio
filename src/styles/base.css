@@ -66,6 +66,9 @@
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
+    transition:
+      text-decoration-thickness var(--dur-hover) var(--ease),
+      text-decoration-color var(--dur-hover) var(--ease);
   }
   a:hover {
     text-decoration-thickness: 2px;
@@ -111,10 +114,26 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
+    types: page;
   }
   ::view-transition-group(*) {
     animation-duration: var(--dur-page);
     animation-timing-function: var(--ease);
+  }
+  /* Page changes only (not the lightbox): the incoming content rises a few pixels as it fades
+     in, while the header stays put. Browsers without view-transition types keep the crossfade. */
+  html:active-view-transition-type(page) main {
+    view-transition-name: page-main;
+  }
+  ::view-transition-new(page-main) {
+    animation-name: page-in;
+    mix-blend-mode: plus-lighter;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
   /* Lightbox open: crop rather than stretch while the thumb morphs into the larger frame. */
   ::view-transition-old(lb-hero),

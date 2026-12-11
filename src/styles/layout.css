@@ -72,8 +72,25 @@
     display: inline-flex;
     align-items: center;
   }
-  .nav-links a:hover {
-    text-decoration: underline;
+  /* Underline draws in from the left, as wide as the label; scaling never shifts layout. */
+  .nav-label {
+    position: relative;
+  }
+  .nav-label::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-hover) var(--ease);
+  }
+  .nav-links a:hover .nav-label::after,
+  .nav-links a:focus-visible .nav-label::after {
+    transform: scaleX(1);
   }
   .header-toggles {
     display: flex;
@@ -105,6 +122,13 @@
       padding: var(--space-5);
       background: var(--paper-raised);
       border-bottom: 1px solid var(--rule);
+      animation: menu-in var(--dur-panel) var(--ease);
+    }
+    @keyframes menu-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
     }
     .site-header.menu-open .nav-links,
     .site-header.menu-open .header-toggles {

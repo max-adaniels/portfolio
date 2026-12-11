@@ -583,6 +583,7 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 6px;
+    transition: text-decoration-thickness var(--dur-hover) var(--ease);
   }
   .next-project a:hover .next-title {
     text-decoration-thickness: 2px;
