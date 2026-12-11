@@ -274,3 +274,18 @@ test.describe('theme switch', () => {
     expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe(after);
   });
 });
+
+test('under the hood slides open', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'interpolate-size is Chromium-only for now');
+  await gotoClean(page, '/work/smart-hydro');
+  const prop = await page
+    .locator('.under-the-hood')
+    .evaluate((d) => getComputedStyle(d, '::details-content').transitionProperty);
+  expect(prop).toContain('block-size');
+});
+
+test('under the hood opens in every browser', async ({ page }) => {
+  await gotoClean(page, '/work/smart-hydro');
+  await page.locator('.under-the-hood summary').click();
+  await expect(page.locator('.under-the-hood .uth-body')).toBeVisible();
+});

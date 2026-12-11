@@ -488,6 +488,22 @@
     border: 1px solid var(--rule);
     border-radius: var(--radius-panel);
   }
+  /* Slides open and closed where the browser can animate to `auto`; elsewhere it opens at once. */
+  @supports (interpolate-size: allow-keywords) {
+    .under-the-hood {
+      interpolate-size: allow-keywords;
+    }
+    .under-the-hood::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--dur-panel) var(--ease),
+        content-visibility var(--dur-panel) allow-discrete;
+    }
+    .under-the-hood[open]::details-content {
+      block-size: auto;
+    }
+  }
   .under-the-hood summary {
     display: flex;
     justify-content: space-between;
