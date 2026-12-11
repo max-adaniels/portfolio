@@ -89,15 +89,33 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       }
     ).startViewTransition;
     if (vt && motionOK() && thumb) {
-      const name = `thumb-${items[index].slug}`;
-      img.style.viewTransitionName = name;
-      const t = vt.call(document, () => {
-        thumb.style.viewTransitionName = 'none';
-        show();
-      });
-      t.finished.finally(() => {
-        img.style.viewTransitionName = '';
-        thumb.style.viewTransitionName = name;
+      // Every card thumb carries a view-transition-name (for page navigation). Left named,
+      // they paint above the dialog for the whole transition, so unname them all for now.
+      const thumbs = [...document.querySelectorAll<HTMLImageElement>('.waypoint[data-slug] img')];
+      const names = thumbs.map((t) => t.style.viewTransitionName);
+      thumbs.forEach((t) => (t.style.viewTransitionName = 'none'));
+      thumb.style.viewTransitionName = 'lb-hero';
+      // Snapshot the dialog only once its image is decoded, or the morph lands on an empty frame.
+      const ready = Promise.race([
+        img.decode().catch(() => {}),
+        new Promise((r) => setTimeout(r, 300)),
+      ]);
+      const slug = items[index].slug;
+      void ready.then(() => {
+        // Back pressed during the wait: our history entry is gone, so don't open.
+        if ((history.state as State)?.lightbox !== slug) {
+          thumbs.forEach((t, k) => (t.style.viewTransitionName = names[k]));
+          return;
+        }
+        const t = vt.call(document, () => {
+          thumb.style.viewTransitionName = 'none';
+          img.style.viewTransitionName = 'lb-hero';
+          show();
+        });
+        t.finished.finally(() => {
+          img.style.viewTransitionName = '';
+          thumbs.forEach((t, k) => (t.style.viewTransitionName = names[k]));
+        });
       });
     } else {
       show();
