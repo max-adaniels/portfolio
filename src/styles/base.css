@@ -66,6 +66,9 @@
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
+    transition:
+      text-decoration-thickness var(--dur-hover) var(--ease),
+      text-decoration-color var(--dur-hover) var(--ease);
   }
   a:hover {
     text-decoration-thickness: 2px;

@@ -46,3 +46,22 @@ test.describe('nav underline', () => {
     expect(await after(link, 'transition-duration')).toBe('0s');
   });
 });
+
+test('body links ease their underline', async ({ page }) => {
+  await gotoClean(page, '/about');
+  const link = page.locator('main a:not(.btn)').first();
+  const style = await link.evaluate((a) => {
+    const s = getComputedStyle(a);
+    return { prop: s.transitionProperty, dur: s.transitionDuration };
+  });
+  expect(style.prop).toContain('text-decoration-thickness');
+  expect(style.dur.startsWith('0.15s')).toBe(true);
+});
+
+test('next project title eases its underline', async ({ page }) => {
+  await gotoClean(page, '/work/smart-hydro');
+  const prop = await page
+    .locator('.next-title')
+    .evaluate((t) => getComputedStyle(t).transitionProperty);
+  expect(prop).toContain('text-decoration-thickness');
+});
