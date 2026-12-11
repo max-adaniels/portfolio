@@ -44,6 +44,22 @@ test('error shows fallback', async ({ page }) => {
   await expect(page.locator('.video-player img')).toBeVisible();
 });
 
+test('a slow start on iOS does not show the error for a file that exists', async ({ page }) => {
+  // iPhone WebKit can sit at readyState 0 / NETWORK_IDLE for seconds after play(), and can
+  // refuse play() while still reporting NETWORK_NO_SOURCE. Neither means the file is missing.
+  await page.addInitScript(() => {
+    const proto = HTMLMediaElement.prototype;
+    Object.defineProperty(proto, 'readyState', { get: () => 0 });
+    Object.defineProperty(proto, 'networkState', { get: () => 3 });
+    proto.play = () => Promise.reject(new DOMException('', 'NotAllowedError'));
+  });
+  await gotoClean(page, '/work/smart-hydro');
+  await page.locator('.video-player .video-play').click();
+  await page.waitForTimeout(4000);
+  await expect(page.locator('.video-player .video-error')).toBeHidden();
+  await expect(page.locator('.video-player video')).toHaveCount(1);
+});
+
 test('without JS the play button is a plain link to the MP4', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();

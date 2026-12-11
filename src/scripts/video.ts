@@ -34,6 +34,18 @@ function load(player: HTMLElement): void {
     button.disabled = true;
     error.hidden = false;
   };
+  // The watchdog and the play() rejection below are guesses, and iPhone WebKit trips both for
+  // a file that loads fine (slow start, NETWORK_NO_SOURCE before source selection). Only
+  // give up on a guess if the file really is unreachable.
+  const failIfMissing = () => {
+    const src = mp4 ?? webm;
+    if (!src) return fail();
+    fetch(src, { method: 'HEAD' })
+      .then((r) => {
+        if (!r.ok) fail();
+      })
+      .catch(fail);
+  };
   // A <video> with <source> children reports failure on the last source, not the element.
   video.querySelector('source:last-of-type')?.addEventListener('error', fail);
   video.addEventListener('error', fail);
@@ -49,7 +61,7 @@ function load(player: HTMLElement): void {
       video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE;
     if (idle && checks >= 2) {
       window.clearInterval(watchdog);
-      fail();
+      failIfMissing();
     } else if (checks >= 30) {
       window.clearInterval(watchdog);
     }
@@ -62,7 +74,7 @@ function load(player: HTMLElement): void {
     // the source error event. A refused autoplay (NotAllowedError) leaves the controls.
     const name = e instanceof DOMException ? e.name : '';
     if (name === 'NotSupportedError' || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
-      fail();
+      failIfMissing();
     }
   });
   video.focus();
