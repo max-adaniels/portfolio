@@ -179,4 +179,57 @@ test.describe('lightbox motion', () => {
     await expect(page.locator('#lb-title')).toHaveText(title);
     expect(page.url()).toContain(`/work/${slug}`);
   });
+
+  const morphed = async (page: import('@playwright/test').Page) =>
+    (await recorded(page)).some((n) => n.startsWith('::view-transition-group(lb-hero)'));
+
+  test('closing morphs the image back into its card', async ({ page }) => {
+    await openFirst(page);
+    await page.waitForTimeout(600);
+    await page.evaluate(recordTransitions);
+    await page.locator('.lb-close').click();
+    await expect(page.locator('#project-lightbox')).not.toHaveAttribute('open', '');
+    await page.waitForTimeout(600);
+    expect(await morphed(page)).toBe(true);
+  });
+
+  test('closing far from the card does not morph', async ({ page }) => {
+    await openFirst(page);
+    await page.keyboard.press('ArrowLeft');
+    const last = page.locator('.waypoint[data-slug]').last();
+    await expect(page).toHaveURL(new RegExp(`/work/${await last.getAttribute('data-slug')}$`));
+    const top = await last.evaluate((a) => a.getBoundingClientRect().top);
+    test.skip(top < 800, 'the last card is on screen at this size');
+    await page.waitForTimeout(600);
+    await page.evaluate(recordTransitions);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#project-lightbox')).not.toHaveAttribute('open', '');
+    await page.waitForTimeout(600);
+    expect(await morphed(page)).toBe(false);
+  });
+
+  test('with motion on, Back closes, restores scroll and focus', async ({ page }) => {
+    await gotoClean(page, '/');
+    const second = page.locator('.waypoint[data-slug]').nth(1);
+    await second.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => window.scrollY);
+    await second.click();
+    await expect(page.locator('#project-lightbox')).toHaveAttribute('open', '');
+    await page.goBack();
+    await expect(page.locator('#project-lightbox')).not.toHaveAttribute('open', '');
+    await expect(second).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(y);
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test('with motion on, a card clicked mid-close opens and stays open', async ({ page }) => {
+    await openFirst(page);
+    await page.locator('.lb-close').click();
+    const b = page.locator('.waypoint[data-slug]').nth(1);
+    const title = (await b.locator('.waypoint-title').textContent())!.trim();
+    await b.click();
+    await page.waitForTimeout(1000);
+    await expect(page.locator('#project-lightbox')).toHaveAttribute('open', '');
+    await expect(page.locator('#lb-title')).toHaveText(title);
+  });
 });

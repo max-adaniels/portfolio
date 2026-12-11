@@ -74,6 +74,24 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
     fallback.hidden = false;
   });
 
+  const thumbFor = (slug: string) =>
+    document.querySelector<HTMLImageElement>(`.waypoint[data-slug="${slug}"] img`);
+  const viewTransition = () =>
+    (
+      document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+
+  /** Every card thumb carries a view-transition-name (for page navigation). Left named, they
+   *  paint above the dialog for a whole transition, so unname them all; returns the undo. */
+  function unnameThumbs(): () => void {
+    const thumbs = [...document.querySelectorAll<HTMLImageElement>('.waypoint[data-slug] img')];
+    const names = thumbs.map((t) => t.style.viewTransitionName);
+    thumbs.forEach((t) => (t.style.viewTransitionName = 'none'));
+    return () => thumbs.forEach((t, k) => (t.style.viewTransitionName = names[k]));
+  }
+
   function openAt(i: number): void {
     savedY = window.scrollY;
     render(i);
@@ -82,20 +100,10 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       root.classList.add('lb-open');
       dialog!.showModal();
     };
-    const thumb = document.querySelector<HTMLImageElement>(
-      `.waypoint[data-slug="${items[index].slug}"] img`,
-    );
-    const vt = (
-      document as Document & {
-        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-      }
-    ).startViewTransition;
+    const thumb = thumbFor(items[index].slug);
+    const vt = viewTransition();
     if (vt && motionOK() && thumb) {
-      // Every card thumb carries a view-transition-name (for page navigation). Left named,
-      // they paint above the dialog for the whole transition, so unname them all for now.
-      const thumbs = [...document.querySelectorAll<HTMLImageElement>('.waypoint[data-slug] img')];
-      const names = thumbs.map((t) => t.style.viewTransitionName);
-      thumbs.forEach((t) => (t.style.viewTransitionName = 'none'));
+      const restore = unnameThumbs();
       thumb.style.viewTransitionName = 'lb-hero';
       // Snapshot the dialog only once its image is decoded, or the morph lands on an empty frame.
       const ready = Promise.race([
@@ -105,10 +113,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       const slug = items[index].slug;
       void ready.then(() => {
         // Back pressed during the wait: our history entry is gone, so don't open.
-        if ((history.state as State)?.lightbox !== slug) {
-          thumbs.forEach((t, k) => (t.style.viewTransitionName = names[k]));
-          return;
-        }
+        if ((history.state as State)?.lightbox !== slug) return restore();
         const t = vt.call(document, () => {
           thumb.style.viewTransitionName = 'none';
           img.style.viewTransitionName = 'lb-hero';
@@ -116,7 +121,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
         });
         t.finished.finally(() => {
           img.style.viewTransitionName = '';
-          thumbs.forEach((t, k) => (t.style.viewTransitionName = names[k]));
+          restore();
         });
       });
     } else {
@@ -162,12 +167,33 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
   let backPending = false;
 
   function finishClose(): void {
-    if (dialog!.open) dialog!.close();
+    if (!dialog!.open) return;
+    const thumb = thumbFor(items[index].slug);
+    const vt = viewTransition();
+    const r = thumb?.getBoundingClientRect();
+    const onScreen = r && r.bottom > 0 && r.top < window.innerHeight;
+    if (!vt || !motionOK() || !thumb || !onScreen) return dialog!.close();
+    // The reverse of the open: the image shrinks back into its card. The dialog is only hidden
+    // during the transition and closed after it: closing a modal inside a view transition
+    // crashes WebKit.
+    const restore = unnameThumbs();
+    img.style.viewTransitionName = 'lb-hero';
+    const t = vt.call(document, () => {
+      img.style.viewTransitionName = '';
+      thumb.style.viewTransitionName = 'lb-hero';
+      dialog!.classList.add('is-closing');
+    });
+    t.finished.finally(() => {
+      restore();
+      dialog!.close();
+      dialog!.classList.remove('is-closing');
+    });
   }
 
-  // Cleanup runs on the dialog's own close event, so it also happens when the browser closes
+  // Cleanup also runs on the dialog's own close event, so it happens when the browser closes
   // the dialog natively (Chrome does this on a repeated Esc or Android Back).
-  dialog.addEventListener('close', () => {
+  dialog.addEventListener('close', cleanup);
+  function cleanup(): void {
     if (!root.classList.contains('lb-open')) return;
     root.classList.remove('lb-open');
     window.scrollTo(0, savedY);
@@ -179,7 +205,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       backPending = true;
       history.back();
     }
-  });
+  }
   window.addEventListener('popstate', () => (backPending = false));
 
   function requestClose(): void {
@@ -200,8 +226,10 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
       // (async) close event has run its cleanup, or either would undo the open. The cleanup
       // can still be queued after the popstate, so this is checked on every click.
       const openWhenClosed = () => {
-        if (root.classList.contains('lb-open') && !dialog!.open)
-          dialog!.addEventListener('close', () => openAt(i), { once: true });
+        const closing =
+          (root.classList.contains('lb-open') && !dialog!.open) ||
+          dialog!.classList.contains('is-closing');
+        if (closing) dialog!.addEventListener('close', () => openAt(i), { once: true });
         else openAt(i);
       };
       if (backPending) window.addEventListener('popstate', openWhenClosed, { once: true });

@@ -727,6 +727,11 @@
   .lightbox[open] {
     display: grid;
   }
+  /* Hidden while it morphs back into its card; lightbox.ts closes it once the morph ends. */
+  .lightbox.is-closing,
+  .lightbox.is-closing::backdrop {
+    opacity: 0;
+  }
   .lightbox::backdrop {
     background: color-mix(in srgb, var(--paper) 92%, transparent);
     backdrop-filter: blur(6px);
