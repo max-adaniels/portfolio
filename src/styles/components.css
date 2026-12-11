@@ -35,6 +35,8 @@
     cursor: pointer;
     transition:
       background-color var(--dur-hover) var(--ease),
+      color var(--dur-hover) var(--ease),
+      border-color var(--dur-hover) var(--ease),
       transform var(--dur-hover) var(--ease);
   }
   .btn-primary {
@@ -393,8 +395,10 @@
     html[data-route-animate] .waypoint-dot {
       background: transparent;
     }
+    /* Only filling eases; clearing (and the switch to animate mode on load) stays instant. */
     html[data-route-animate] .waypoint-dot.is-reached {
       background: var(--accent);
+      transition: background-color var(--dur-panel) var(--ease);
     }
   }
 }
@@ -487,6 +491,22 @@
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-panel);
+  }
+  /* Slides open and closed where the browser can animate to `auto`; elsewhere it opens at once. */
+  @supports (interpolate-size: allow-keywords) {
+    .under-the-hood {
+      interpolate-size: allow-keywords;
+    }
+    .under-the-hood::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--dur-panel) var(--ease),
+        content-visibility var(--dur-panel) allow-discrete;
+    }
+    .under-the-hood[open]::details-content {
+      block-size: auto;
+    }
   }
   .under-the-hood summary {
     display: flex;
@@ -727,6 +747,12 @@
   .lightbox[open] {
     display: grid;
   }
+  /* Hidden while it morphs back into its card; lightbox.ts closes it once the morph ends. */
+  .lightbox.is-closing,
+  .lightbox.is-closing::backdrop {
+    opacity: 0;
+    pointer-events: none;
+  }
   .lightbox::backdrop {
     background: color-mix(in srgb, var(--paper) 92%, transparent);
     backdrop-filter: blur(6px);
@@ -761,15 +787,20 @@
     display: grid;
     gap: var(--space-6);
   }
-  .lb-content.is-fading {
-    animation: lb-fade var(--dur-panel) var(--ease);
+  /* Browsing: the new project slides in from the side you moved towards. */
+  .lb-content.is-sliding {
+    animation: lb-slide var(--dur-panel) var(--ease);
   }
-  @keyframes lb-fade {
+  .lb-content[data-dir='next'] {
+    --lb-dx: 24px;
+  }
+  .lb-content[data-dir='prev'] {
+    --lb-dx: -24px;
+  }
+  @keyframes lb-slide {
     from {
-      opacity: 0.2;
-    }
-    to {
-      opacity: 1;
+      opacity: 0;
+      transform: translateX(var(--lb-dx));
     }
   }
   .lb-media {
