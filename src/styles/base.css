@@ -120,6 +120,10 @@
     animation-duration: var(--dur-page);
     animation-timing-function: var(--ease);
   }
+  /* Theme switch: a quicker crossfade than a page change. */
+  html.theme-switching::view-transition-group(*) {
+    animation-duration: var(--dur-theme);
+  }
   /* Page changes only (not the lightbox): the incoming content rises a few pixels as it fades
      in, while the header stays put. Browsers without view-transition types keep the crossfade. */
   html:active-view-transition-type(page) main {

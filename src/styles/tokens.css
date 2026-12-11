@@ -39,6 +39,7 @@
   --dur-hover: 150ms;
   --dur-panel: 240ms;
   --dur-page: 400ms;
+  --dur-theme: 250ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --radius-btn: 6px;
