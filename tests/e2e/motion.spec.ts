@@ -65,3 +65,27 @@ test('next project title eases its underline', async ({ page }) => {
     .evaluate((t) => getComputedStyle(t).transitionProperty);
   expect(prop).toContain('text-decoration-thickness');
 });
+
+test.describe('mobile menu', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('mobile menu fades in when opened', async ({ page }) => {
+    await gotoClean(page, '/');
+    await page.locator('.menu-button').click();
+    const name = await page
+      .locator('.header-nav')
+      .evaluate((n) => getComputedStyle(n).animationName);
+    expect(name).toBe('menu-in');
+  });
+
+  test('mobile menu opens at once under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoClean(page, '/');
+    await page.locator('.menu-button').click();
+    const name = await page
+      .locator('.header-nav')
+      .evaluate((n) => getComputedStyle(n).animationName);
+    expect(name).toBe('none');
+    await expect(page.locator('.nav-links a').first()).toBeVisible();
+  });
+});

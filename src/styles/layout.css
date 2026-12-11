@@ -120,6 +120,13 @@
       padding: var(--space-5);
       background: var(--paper-raised);
       border-bottom: 1px solid var(--rule);
+      animation: menu-in var(--dur-panel) var(--ease);
+    }
+    @keyframes menu-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
     }
     .site-header.menu-open .nav-links,
     .site-header.menu-open .header-toggles {
