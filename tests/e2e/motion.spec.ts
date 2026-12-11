@@ -11,21 +11,23 @@ test.describe('nav underline', () => {
   test('nav underline is hidden at rest and drawn on hover', async ({ page }) => {
     await gotoClean(page, '/');
     const link = page.locator('.nav-links a').first();
-    expect(await after(link, 'transform')).toBe('matrix(0, 0, 0, 1, 0, 0)');
-    expect(await after(link, 'transition-property')).toContain('transform');
+    const bar = link.locator('.nav-label');
+    expect(await after(bar, 'transform')).toBe('matrix(0, 0, 0, 1, 0, 0)');
+    expect(await after(bar, 'transition-property')).toContain('transform');
     await link.hover();
-    await expect.poll(() => after(link, 'transform')).toBe(SHOWN);
+    await expect.poll(() => after(bar, 'transform')).toBe(SHOWN);
   });
 
   test('nav underline shows on keyboard focus', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit Tab skips links unless the OS setting is on');
     await gotoClean(page, '/');
     const link = page.locator('.nav-links a').first();
+    const bar = link.locator('.nav-label');
     for (let i = 0; i < 10 && !(await link.evaluate((a) => a === document.activeElement)); i++) {
       await page.keyboard.press('Tab');
     }
     await expect(link).toBeFocused();
-    await expect.poll(() => after(link, 'transform')).toBe(SHOWN);
+    await expect.poll(() => after(bar, 'transform')).toBe(SHOWN);
   });
 
   test('nav link does not move on hover', async ({ page }) => {
@@ -37,13 +39,29 @@ test.describe('nav underline', () => {
     expect(await link.boundingBox()).toEqual(before);
   });
 
+  test('nav underline is as wide as the link text', async ({ page }) => {
+    await gotoClean(page, '/');
+    const widths = await page.locator('.nav-links a').evaluateAll((links) =>
+      links.map((a) => {
+        const range = document.createRange();
+        range.selectNodeContents(a);
+        const text = range.getBoundingClientRect().width;
+        const host = a.querySelector('.nav-label') ?? a;
+        const bar = parseFloat(getComputedStyle(host, '::after').width);
+        return { text: Math.round(text), bar: Math.round(bar) };
+      }),
+    );
+    for (const w of widths) expect(w.bar).toBe(w.text);
+  });
+
   test('nav underline shows without motion under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await gotoClean(page, '/');
     const link = page.locator('.nav-links a').first();
+    const bar = link.locator('.nav-label');
     await link.hover();
-    expect(await after(link, 'transform')).toBe(SHOWN);
-    expect(await after(link, 'transition-duration')).toBe('0s');
+    expect(await after(bar, 'transform')).toBe(SHOWN);
+    expect(await after(bar, 'transition-duration')).toBe('0s');
   });
 });
 
@@ -88,4 +106,26 @@ test.describe('mobile menu', () => {
     expect(name).toBe('none');
     await expect(page.locator('.nav-links a').first()).toBeVisible();
   });
+});
+
+test('page transition uses the page-in animation', async ({ page }) => {
+  await gotoClean(page, '/');
+  const found = await page.evaluate(() => {
+    const texts: string[] = [];
+    const walk = (rules: CSSRuleList) => {
+      for (const r of Array.from(rules)) {
+        texts.push(r.cssText);
+        if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules);
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        walk(sheet.cssRules);
+      } catch {
+        /* cross-origin sheet */
+      }
+    }
+    return texts.some((t) => t.includes('::view-transition-new(root)') && t.includes('page-in'));
+  });
+  expect(found).toBe(true);
 });
