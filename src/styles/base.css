@@ -114,14 +114,20 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
+    types: page;
   }
   ::view-transition-group(*) {
     animation-duration: var(--dur-page);
     animation-timing-function: var(--ease);
   }
-  /* The incoming page rises a few pixels as it fades in. */
-  ::view-transition-new(root) {
+  /* Page changes only (not the lightbox): the incoming content rises a few pixels as it fades
+     in, while the header stays put. Browsers without view-transition types keep the crossfade. */
+  html:active-view-transition-type(page) main {
+    view-transition-name: page-main;
+  }
+  ::view-transition-new(page-main) {
     animation-name: page-in;
+    mix-blend-mode: plus-lighter;
   }
   @keyframes page-in {
     from {

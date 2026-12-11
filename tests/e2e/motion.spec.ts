@@ -108,24 +108,37 @@ test.describe('mobile menu', () => {
   });
 });
 
-test('page transition uses the page-in animation', async ({ page }) => {
+// Records "pseudo|animation" for every view-transition animation while one runs.
+const recordTransitions = () => {
+  const w = window as unknown as { __vt: Set<string> };
+  w.__vt = new Set();
+  const grab = () =>
+    document.getAnimations().forEach((a) => {
+      const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement;
+      if (pseudo) w.__vt.add(`${pseudo}|${(a as CSSAnimation).animationName}`);
+    });
+  window.addEventListener('pagereveal', () => requestAnimationFrame(grab));
+  const iv = setInterval(grab, 16);
+  setTimeout(() => clearInterval(iv), 3000);
+};
+const recorded = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => [...(window as unknown as { __vt: Set<string> }).__vt]);
+
+test('opening the lightbox does not use the page drift', async ({ page }) => {
   await gotoClean(page, '/');
-  const found = await page.evaluate(() => {
-    const texts: string[] = [];
-    const walk = (rules: CSSRuleList) => {
-      for (const r of Array.from(rules)) {
-        texts.push(r.cssText);
-        if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules);
-      }
-    };
-    for (const sheet of Array.from(document.styleSheets)) {
-      try {
-        walk(sheet.cssRules);
-      } catch {
-        /* cross-origin sheet */
-      }
-    }
-    return texts.some((t) => t.includes('::view-transition-new(root)') && t.includes('page-in'));
-  });
-  expect(found).toBe(true);
+  await page.evaluate(recordTransitions);
+  await page.locator('.waypoint[data-slug]').first().click();
+  await expect(page.locator('#project-lightbox')).toBeVisible();
+  await page.waitForTimeout(600);
+  expect((await recorded(page)).filter((n) => n.endsWith('|page-in'))).toEqual([]);
+});
+
+test('page navigation drifts the main content only', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Cross-document view transitions need Chromium here');
+  await page.addInitScript(recordTransitions);
+  await gotoClean(page, '/');
+  await page.locator('.nav-links a[href="/about"]').click();
+  await page.waitForURL('**/about');
+  await expect.poll(() => recorded(page)).toContain('::view-transition-new(page-main)|page-in');
+  expect(await recorded(page)).not.toContain('::view-transition-new(root)|page-in');
 });
