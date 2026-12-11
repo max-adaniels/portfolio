@@ -761,15 +761,20 @@
     display: grid;
     gap: var(--space-6);
   }
-  .lb-content.is-fading {
-    animation: lb-fade var(--dur-panel) var(--ease);
+  /* Browsing: the new project slides in from the side you moved towards. */
+  .lb-content.is-sliding {
+    animation: lb-slide var(--dur-panel) var(--ease);
   }
-  @keyframes lb-fade {
+  .lb-content[data-dir='next'] {
+    --lb-dx: 24px;
+  }
+  .lb-content[data-dir='prev'] {
+    --lb-dx: -24px;
+  }
+  @keyframes lb-slide {
     from {
-      opacity: 0.2;
-    }
-    to {
-      opacity: 1;
+      opacity: 0;
+      transform: translateX(var(--lb-dx));
     }
   }
   .lb-media {

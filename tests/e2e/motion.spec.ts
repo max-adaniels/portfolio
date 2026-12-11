@@ -142,3 +142,41 @@ test('page navigation drifts the main content only', async ({ page, browserName 
   await expect.poll(() => recorded(page)).toContain('::view-transition-new(page-main)|page-in');
   expect(await recorded(page)).not.toContain('::view-transition-new(root)|page-in');
 });
+
+test.describe('lightbox motion', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  const openFirst = async (page: import('@playwright/test').Page) => {
+    await gotoClean(page, '/');
+    await page.locator('.waypoint[data-slug]').first().click();
+    await expect(page.locator('#project-lightbox')).toHaveAttribute('open', '');
+  };
+  const content = (page: import('@playwright/test').Page) =>
+    page.locator('.lb-content').evaluate((c) => {
+      const s = getComputedStyle(c);
+      return `${s.animationName} ${s.getPropertyValue('--lb-dx').trim()}`;
+    });
+
+  test('next slides in from the right', async ({ page }) => {
+    await openFirst(page);
+    await page.locator('.lb-next').click();
+    await expect.poll(() => content(page)).toBe('lb-slide 24px');
+  });
+
+  test('previous slides in from the left', async ({ page }) => {
+    await openFirst(page);
+    await page.locator('.lb-prev').click();
+    await expect.poll(() => content(page)).toBe('lb-slide -24px');
+  });
+
+  test('rapid browsing lands on the last project asked for', async ({ page }) => {
+    await openFirst(page);
+    const target = page.locator('.waypoint[data-slug]').nth(3);
+    const slug = await target.getAttribute('data-slug');
+    const title = (await target.locator('.waypoint-title').textContent())!.trim();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#lb-title')).toHaveText(title);
+    await page.waitForTimeout(600);
+    await expect(page.locator('#lb-title')).toHaveText(title);
+    expect(page.url()).toContain(`/work/${slug}`);
+  });
+});

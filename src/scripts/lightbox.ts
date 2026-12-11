@@ -22,6 +22,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
   const content = $('.lb-content');
 
   let index = 0;
+  let browseTarget = 0;
   let savedY = 0;
   const motionOK = () => !reduce.matches;
   const at = (i: number) => items[(i + items.length) % items.length];
@@ -29,6 +30,7 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
 
   function render(i: number): void {
     index = (i + items.length) % items.length;
+    browseTarget = index;
     const item = items[index];
     img.hidden = false;
     fallback.hidden = true;
@@ -122,18 +124,37 @@ if (dialog && dataEl && typeof HTMLDialogElement.prototype.showModal === 'functi
     }
   }
 
+  // Each browse bumps the token, so a slow image decode can't land an older project.
+  let browseToken = 0;
+
   function go(step: number): void {
-    render(index + step);
-    history.replaceState(
-      { lightbox: items[index].slug } satisfies State,
-      '',
-      pathFor(items[index]),
+    // Count from the project last asked for, not the one still on screen during the wait.
+    const target = (browseTarget + step + items.length) % items.length;
+    browseTarget = target;
+    const token = ++browseToken;
+    const swap = () => {
+      if (token !== browseToken) return;
+      render(target);
+      history.replaceState(
+        { lightbox: items[index].slug } satisfies State,
+        '',
+        pathFor(items[index]),
+      );
+      if (motionOK()) {
+        content.dataset.dir = step > 0 ? 'next' : 'prev';
+        content.classList.remove('is-sliding');
+        void content.offsetWidth;
+        content.classList.add('is-sliding');
+      }
+    };
+    if (!motionOK()) return swap();
+    // Decode the next image first so the slide never lands on an empty frame.
+    const { image } = items[target];
+    const pre = Object.assign(new Image(), { sizes: image.sizes, srcset: image.srcset });
+    pre.src = image.src;
+    void Promise.race([pre.decode().catch(() => {}), new Promise((r) => setTimeout(r, 300))]).then(
+      swap,
     );
-    if (motionOK()) {
-      content.classList.remove('is-fading');
-      void content.offsetWidth;
-      content.classList.add('is-fading');
-    }
   }
 
   /** Close for real (popstate, or no history entry to pop); cleanup is in the close listener. */
