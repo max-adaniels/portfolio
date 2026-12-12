@@ -1,14 +1,14 @@
 ---
 interface Props {
-  name: string;
+  heading: string;
   positioning: string;
   whatIDo: string;
 }
-const { name, positioning, whatIDo } = Astro.props;
+const { heading, positioning, whatIDo } = Astro.props;
 ---
 
 <section class="hero container" aria-labelledby="hero-title">
-  <h1 id="hero-title">{name}</h1>
+  <h1 id="hero-title">{heading}</h1>
   <p class="positioning">{positioning}</p>
   <p class="what-i-do">{whatIDo}</p>
   <div class="hero-actions">

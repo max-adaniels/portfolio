@@ -33,18 +33,20 @@ const lightboxItems = toLightboxItems(
     }),
   ),
 );
+// The navbar already shows the name, so the home heading is the job title.
+const jobTitle = 'Software engineer';
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
   url: Astro.site?.href,
-  jobTitle: 'Software engineer',
+  jobTitle,
   sameAs: [site.github, site.linkedin].filter((u) => u !== 'TBD'),
 };
 ---
 
 <BaseLayout title="Max Daniels — software engineer" description={site.whatIDo} jsonLd={person}>
-  <Hero name={site.name} positioning={site.positioning} whatIDo={site.whatIDo} />
+  <Hero heading={jobTitle} positioning={site.positioning} whatIDo={site.whatIDo} />
   <Principles items={site.principles} />
 
   <section id="work" class="work container" aria-labelledby="work-title">

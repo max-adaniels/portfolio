@@ -189,7 +189,8 @@
   }
 
   .principles {
-    padding-block: var(--space-8) var(--space-9);
+    /* No bottom padding: .work's top padding is the gap, so the two don't stack. */
+    padding-block: var(--space-8) 0;
     border-top: 1px solid var(--rule);
   }
   .principles h2 {
