@@ -76,6 +76,14 @@ test('principles strip and about teaser', async ({ page }) => {
   );
 });
 
+test('one section gap, not two, before "The work"', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoClean(page, '/');
+  const last = await page.locator('.principles li').last().boundingBox();
+  const title = await page.locator('#work-title').boundingBox();
+  expect(title!.y - (last!.y + last!.height)).toBeLessThanOrEqual(96);
+});
+
 test('thumbnails are lazy with fixed dimensions', async ({ page }) => {
   await gotoClean(page, '/');
   const imgs = page.locator('.waypoint img');
