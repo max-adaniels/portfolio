@@ -33,7 +33,9 @@ const onVercel = import.meta.env.PROD && process.env.VERCEL === '1';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={bootSrc} />
     <Seo {title} {description} {path} {ogImage} {noIndex} {jsonLd} />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {onVercel && <script is:inline defer src="/_vercel/insights/script.js" />}
     <link
       rel="preload"

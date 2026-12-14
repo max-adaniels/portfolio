@@ -11,11 +11,11 @@ team:
 links:
   repo: https://github.com/max-adaniels/stride
 thumbnail:
-  src: ../../assets/projects/stride/demo/poster.png
-  alt: Stride run page with made-up demo data, showing a 7 km run on a map of the Sea Point promenade and the coaching panel
+  src: ../../assets/projects/stride/card/thumb.png
+  alt: Three Stride phone screens with made-up demo data, showing this week's distance, a run on a map of the Sea Point promenade, and coaching for the last 12 weeks
 hero:
-  src: ../../assets/projects/stride/demo/poster.png
-  alt: Stride run page with made-up demo data, showing a 7 km run on a map of the Sea Point promenade and the coaching panel
+  src: ../../assets/projects/stride/card/thumb.png
+  alt: Three Stride phone screens with made-up demo data, showing this week's distance, a run on a map of the Sea Point promenade, and coaching for the last 12 weeks
 stack:
   - Next.js
   - TypeScript
