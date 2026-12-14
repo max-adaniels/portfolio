@@ -61,10 +61,12 @@ test('next project loops', async ({ page }) => {
   await expect(page.locator('#next-project a')).toContainText('SmartHydro');
 });
 
-test('in-progress note', async ({ page }) => {
+test('Stride is complete and shows its demo video', async ({ page }) => {
   await gotoClean(page, '/work/stride');
-  await expect(page.locator('.case-header')).toContainText('Repo public when finished');
-  await expect(page.locator('.case-header .status-tag')).toContainText('In the works');
+  await expect(page.locator('.case-header .status-tag')).toHaveCount(0);
+  await expect(page.locator('.case-header')).not.toContainText('Repo public when finished');
+  await expect(page.locator('.video-player')).toHaveCount(1);
+  await expect(page.locator('.video-player')).toHaveAttribute('data-mp4', '/video/stride/demo.mp4');
 });
 
 test('hero image shares the view-transition name with the thumbnail', async ({ page }) => {

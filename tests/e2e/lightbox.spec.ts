@@ -128,7 +128,7 @@ test('modified click opens the page, not the lightbox', async ({ page, context }
   }
 });
 
-test('no main link state', async ({ page }) => {
+test('no main link state, then a finished project shows its repo', async ({ page }) => {
   await gotoClean(page, '/');
   await open(page, 'beautiful-you');
   const story = dialog(page).getByRole('link', { name: 'Read the full story →' });
@@ -139,7 +139,12 @@ test('no main link state', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(dialog(page).locator('h2#lb-title')).toHaveText('Stride');
-  await expect(dialog(page).locator('.lb-note')).toHaveText('Repo public when finished');
+  // Stride is finished: its main link is the public repo, and the note is gone.
+  await expect(dialog(page).locator('.lb-main')).toHaveAttribute(
+    'href',
+    'https://github.com/max-adaniels/stride',
+  );
+  await expect(dialog(page).locator('.lb-note')).toBeHidden();
 });
 
 test('a demo video link is the main link, and no TBD link is ever offered', async ({ page }) => {

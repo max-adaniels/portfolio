@@ -10,7 +10,7 @@ This is my portfolio. I'm a software engineer in South Africa, and I like taking
 - **Odyssey.** An Android app for planning group trips, with AI-drafted itineraries, cost splitting and a world map of where you've been.
 - **Beautiful You.** A new website for a health and beauty clinic that's been running since 1989, with a before-and-after slider against the old one.
 - **Wishwreath.** A private gift-list app for families where the person receiving a gift never sees it's been bought. [The code is public.](https://github.com/max-adaniels/WishWreath)
-- **Stride.** A running app, still in progress.
+- **Stride.** A private running log for a Garmin watch: routes on a map, comparisons with earlier runs and plain coaching. [The code is public.](https://github.com/max-adaniels/stride)
 
 Each project has a case study: what the problem was, what I built, a decision I argued for (and sometimes lost), and a demo video where I have one.
 
