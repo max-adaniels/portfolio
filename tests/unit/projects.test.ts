@@ -84,7 +84,7 @@ test.each([
   ['odyssey', 'video', null],
   ['beautiful-you', null, 'Live site coming soon'],
   ['wishwreath', 'repo', null],
-  ['stride', null, 'Repo public when finished'],
+  ['stride', 'repo', null],
 ])('seeded %s → %s', (slug, kind, note) => {
   const p = parse(readFileSync(`src/content/projects/${slug}.yaml`, 'utf8'));
   const r = mainLink(p);
