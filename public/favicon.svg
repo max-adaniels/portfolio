@@ -1,5 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#f2f4f7"/>
-  <path d="M9 25 C 12 19, 20 17, 17 11 S 21 6, 23 6" fill="none" stroke="#2442c9" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="9" cy="25" r="3" fill="#141c2b"/>
+  <style>
+    .tile { fill: #2442c9; }
+    .mark { stroke: #ffffff; fill: none; }
+    .dot { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #8fa8ff; }
+      .mark { stroke: #0e1522; }
+      .dot { fill: #0e1522; }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="8"/>
+  <path class="mark" d="M10 19.3 C 11.5 15, 19 18.5, 17.5 13 S 20 8.5, 22.5 8.5" stroke-width="3.4" stroke-linecap="round"/>
+  <circle class="mark" cx="9" cy="24.3" r="2.6" stroke-width="2.2"/>
+  <circle class="dot" cx="22.8" cy="8.6" r="3.6"/>
 </svg>
