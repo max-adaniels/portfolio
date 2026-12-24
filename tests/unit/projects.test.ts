@@ -82,7 +82,7 @@ test.each([
   // Their demo videos are LinkedIn posts, so the main link is the video and no note shows.
   ['smart-hydro', 'video', null],
   ['odyssey', 'video', null],
-  ['beautiful-you', null, 'Live site coming soon'],
+  ['beautiful-you', 'live', null],
   ['wishwreath', 'repo', null],
   ['stride', 'repo', null],
 ])('seeded %s → %s', (slug, kind, note) => {

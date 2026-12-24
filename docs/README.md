@@ -30,7 +30,7 @@ A personal portfolio that gets Max hired (by tech companies or freelance clients
 - **Project order:** SmartHydro, Odyssey, Beautiful You, Wishwreath, Stride.
 - **Team repos stay private:** case study + video + "available on request".
 - **Team credit:** SmartHydro = Android app + Simple Mode, firmware/hardware. Odyssey = design system + UI, login/settings/language/notifications, backend/API work.
-- **Beautiful You:** "Launching soon" with before/after screenshots; live link added at launch.
+- **Beautiful You:** live since 21 December 2026 at www.beautifulyou.co.za, linked from the lightbox and case study, with before/after screenshots.
 - **Wishwreath:** demo-data screenshots only, never real family data.
 - **Wishwreath and Stride lightboxes:** no main link until their repos are public; no public demos (decided by Max).
 - **Sport and gaming:** easter eggs only. No team colours in the design.
@@ -41,9 +41,9 @@ A personal portfolio that gets Max hired (by tech companies or freelance clients
 
 1. Hero positioning line: is the draft right? "I take messy, real-world processes and turn them into tools people can learn in minutes."
 2. Email to publish, LinkedIn URL, CV PDF, and a photo of you.
-3. Permission to name Beautiful You and Emeris (the SmartHydro client).
+3. Permission to name Emeris (the SmartHydro client).
 4. Real numbers: how much cheaper is SmartHydro's hardware? Any Beautiful You traffic figures after launch?
-5. Beautiful You analytics: you mentioned Google tracking, but your notes don't mention it. Which tool is it?
+5. ~~Beautiful You analytics: which tool?~~ Google Analytics, behind a cookie notice, plus Cloudflare Web Analytics.
 6. Do you still have the rejected Odyssey icon, colour and type options? If not, the "argument" aside is text only.
 7. Custom domain: buy one (e.g. maxdaniels.dev) or launch on vercel.app first?
 8. Video files: export the SmartHydro and Odyssey demos from LinkedIn (or the originals).

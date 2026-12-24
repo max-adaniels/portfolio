@@ -11,6 +11,12 @@ import '../styles/fonts.css';
 import '../styles/base.css';
 import '../styles/layout.css';
 import '../styles/components.css';
+import '../worlds/worlds.css';
+import '../worlds/drawing-office/theme.css';
+import '../worlds/first-light/theme.css';
+import '../worlds/matchday/theme.css';
+import '../worlds/save-point/theme.css';
+import '../worlds/select/select.css';
 
 interface Props {
   title: string;
@@ -40,13 +46,6 @@ const onVercel = import.meta.env.PROD && process.env.VERCEL === '1';
     <link
       rel="preload"
       href="/fonts/AtkinsonNext-400-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/Archivo-Expanded.woff2"
       as="font"
       type="font/woff2"
       crossorigin

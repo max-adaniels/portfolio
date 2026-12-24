@@ -10,7 +10,11 @@ interface Props {
 const { project, index } = Astro.props;
 ---
 
-<li class:list={['waypoint-row', index % 2 === 1 && 'is-flipped']}>
+<li
+  class:list={['waypoint-row', index % 2 === 1 && 'is-flipped']}
+  data-slug={project.slug}
+  data-title={project.title}
+>
   <span class="waypoint-dot" aria-hidden="true"></span>
   <a class="waypoint" href={`/work/${project.slug}`} data-slug={project.slug}>
     <span class="waypoint-thumb">
@@ -30,4 +34,5 @@ const { project, index } = Astro.props;
       <StatusTag status={project.status} kinds={project.kind} year={project.year} />
     </span>
   </a>
+  <div class="stage" data-zone={project.slug}></div>
 </li>

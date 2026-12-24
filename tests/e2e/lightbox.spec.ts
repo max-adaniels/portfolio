@@ -128,14 +128,17 @@ test('modified click opens the page, not the lightbox', async ({ page, context }
   }
 });
 
-test('no main link state, then a finished project shows its repo', async ({ page }) => {
+test('a launched project links to its live site, a finished one to its repo', async ({ page }) => {
   await gotoClean(page, '/');
   await open(page, 'beautiful-you');
   const story = dialog(page).getByRole('link', { name: 'Read the full story →' });
-  await expect(story).toHaveClass(/btn-primary/);
   await expect(story).toHaveAttribute('href', '/work/beautiful-you');
-  await expect(dialog(page).locator('.lb-main')).toBeHidden();
-  await expect(dialog(page).locator('.lb-note')).toHaveText('Live site coming soon');
+  await expect(dialog(page).locator('.lb-main')).toHaveText('Visit the live site ↗');
+  await expect(dialog(page).locator('.lb-main')).toHaveAttribute(
+    'href',
+    'https://www.beautifulyou.co.za',
+  );
+  await expect(dialog(page).locator('.lb-note')).toBeHidden();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(dialog(page).locator('h2#lb-title')).toHaveText('Stride');

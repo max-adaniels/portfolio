@@ -8,7 +8,7 @@ This is my portfolio. I'm a software engineer in South Africa, and I like taking
 
 - **SmartHydro.** An Android app, website and ESP32 hardware for hydroponic towers in arid Namibia, with a Bluetooth offline mode and a Simple Mode for people who don't love tech.
 - **Odyssey.** An Android app for planning group trips, with AI-drafted itineraries, cost splitting and a world map of where you've been.
-- **Beautiful You.** A new website for a health and beauty clinic that's been running since 1989, with a before-and-after slider against the old one.
+- **Beautiful You.** A new website for a health and beauty clinic that's been running since 1989, [now live](https://www.beautifulyou.co.za), with a before-and-after slider against the old one.
 - **Wishwreath.** A private gift-list app for families where the person receiving a gift never sees it's been bought. [The code is public.](https://github.com/max-adaniels/WishWreath)
 - **Stride.** A private running log for a Garmin watch: routes on a map, comparisons with earlier runs and plain coaching. [The code is public.](https://github.com/max-adaniels/stride)
 

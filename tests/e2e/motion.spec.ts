@@ -289,47 +289,6 @@ test.describe('lightbox motion', () => {
   });
 });
 
-test.describe('theme switch', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-  const armDurations = () => {
-    const w = window as unknown as { __durs: Record<string, number> };
-    w.__durs = {};
-    const iv = setInterval(
-      () =>
-        document.getAnimations().forEach((a) => {
-          const p = (a.effect as KeyframeEffect | null)?.pseudoElement;
-          if (p) w.__durs[p] = Number(a.effect!.getTiming().duration);
-        }),
-      16,
-    );
-    setTimeout(() => clearInterval(iv), 1500);
-  };
-  const durations = (page: import('@playwright/test').Page) =>
-    page.evaluate(() => (window as unknown as { __durs: Record<string, number> }).__durs);
-
-  test('theme switch crossfades', async ({ page }) => {
-    await gotoClean(page, '/');
-    const before = await page.locator('html').getAttribute('data-theme');
-    await page.evaluate(armDurations);
-    await page.locator('.theme-toggle').first().click();
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? 'none');
-    await expect.poll(async () => (await durations(page))['::view-transition-old(root)']).toBe(250);
-  });
-
-  test('theme switch under reduced motion flips at once', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await gotoClean(page, '/');
-    const before = await page.locator('html').getAttribute('data-theme');
-    await page.evaluate(armDurations);
-    await page.locator('.theme-toggle').first().click();
-    const after = await page.locator('html').getAttribute('data-theme');
-    expect(after).not.toBe(before);
-    await page.waitForTimeout(500);
-    expect(await durations(page)).toEqual({});
-    expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe(after);
-  });
-});
-
 test('under the hood slides open', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'interpolate-size is Chromium-only for now');
   await gotoClean(page, '/work/smart-hydro');

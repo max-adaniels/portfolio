@@ -1,0 +1,18 @@
+---
+import { WORLDS } from '../worlds/registry';
+---
+
+<!-- Opens the world picker. Every name is here; the theme shows the one you are in. -->
+<button type="button" class="world-trigger js-only" data-world-open aria-haspopup="dialog">
+  <span class="world-emblem" aria-hidden="true"></span>
+  <span class="world-trigger-words">
+    <small>Worlds</small>
+    {WORLDS.map((w) => (
+      <b data-world={w.id}>{w.name}</b>
+    ))}
+  </span>
+</button>
+
+<script>
+  import '../worlds/select/index';
+</script>

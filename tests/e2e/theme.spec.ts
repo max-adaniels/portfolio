@@ -9,52 +9,50 @@ const blockStorage = () => {
   Storage.prototype.setItem = boom;
 };
 
-test('theme toggle persists across reload', async ({ page }) => {
-  await gotoClean(page, '/');
-  await page.getByRole('button', { name: 'Dark theme' }).first().click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-});
-
-test('no flash of wrong theme', async ({ page }) => {
+test('no flash: the saved world is set before first paint', async ({ page }) => {
   await page.addInitScript(() => {
     try {
-      localStorage.setItem('theme', 'dark');
+      localStorage.setItem('theme', 'save-point');
     } catch {
       /* ignore */
     }
   });
   await page.goto('/', { waitUntil: 'commit' });
-  const theme = await page.evaluate(
-    () =>
-      new Promise<string | undefined>((resolve) => {
-        if (document.readyState !== 'loading') resolve(document.documentElement.dataset.theme);
-        else
-          document.addEventListener('DOMContentLoaded', () =>
-            resolve(document.documentElement.dataset.theme),
-          );
-      }),
-  );
-  expect(theme).toBe('dark');
+  await page.waitForSelector('body', { state: 'attached' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'save-point');
 });
 
-test('toggle works when storage throws', async ({ page }) => {
+for (const [saved, scheme] of [
+  [null, 'light'],
+  [null, 'dark'],
+  ['light', 'dark'],
+  ['dark', 'light'],
+  ['nonsense', 'light'],
+] as const) {
+  test(`saved "${saved}" on a ${scheme} system opens the simple world`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.addInitScript((v) => {
+      if (v) localStorage.setItem('theme', v);
+    }, saved);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'simple');
+  });
+}
+
+test('a world still opens when storage throws', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(blockStorage);
   await page.goto('/');
-  const before = await page.locator('html').getAttribute('data-theme');
-  await page.getByRole('button', { name: 'Dark theme' }).first().click();
-  await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? 'none');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'simple');
   expect(errors).toEqual([]);
 });
 
-test('toggle is hidden without JS', async ({ browser }) => {
+test('the world buttons are hidden without JS', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Dark theme' })).toHaveCount(0);
+  for (const b of await page.locator('[data-world-open]').all()) await expect(b).toBeHidden();
   await ctx.close();
 });
 
