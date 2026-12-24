@@ -1,0 +1,197 @@
+/* Structure shared by every world. Colours, type and character live in <world>/theme.css. */
+.world-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100vw;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+html[data-world-ready='true'] .world-canvas {
+  opacity: 1;
+}
+/* A thin bar along the top while a world is on its way. The page works meanwhile. */
+html[data-world-ready='false']::after {
+  content: '';
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 3px;
+  background: var(--accent);
+  animation: world-loading 1.4s var(--ease) infinite alternate;
+}
+@keyframes world-loading {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(233%);
+  }
+}
+.world-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.stage {
+  display: none;
+}
+html[data-world-grab='grab'] body {
+  cursor: grab;
+}
+html[data-world-grab='grabbing'] body {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* ---------- Home page while a world is running ---------- */
+html[data-world-on] {
+  .hero {
+    min-height: calc(100svh - var(--header-h));
+    align-content: center;
+  }
+  .principles {
+    min-height: 120svh;
+    border-top: 0;
+    display: grid;
+    align-content: center;
+  }
+  .about-teaser {
+    min-height: 100svh;
+    border-top: 0;
+    align-content: center;
+  }
+  .route-line,
+  .waypoint-dot,
+  .waypoint-thumb {
+    display: none;
+  }
+  .work > h2 {
+    margin: 0;
+  }
+
+  /* Each project is pinned for a while: words on one side, an empty stage on the other. */
+  .waypoints {
+    display: block;
+  }
+  .waypoint-row {
+    height: 200svh;
+    padding: 0;
+    align-items: start;
+    column-gap: var(--space-7);
+    grid-template-columns: 5fr 7fr;
+  }
+  .waypoint-row.is-flipped {
+    grid-template-columns: 7fr 5fr;
+  }
+  .waypoint,
+  .stage {
+    grid-row: 1;
+  }
+  .waypoint {
+    display: block;
+    grid-column: 1;
+    position: sticky;
+    top: 50svh;
+    margin-block: 50svh;
+    transform: translateY(-50%);
+  }
+  .is-flipped .waypoint {
+    grid-column: 2;
+  }
+  .stage {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    grid-column: 2;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-bottom: var(--space-6);
+    touch-action: pan-y;
+  }
+  .is-flipped .stage {
+    grid-column: 1;
+  }
+
+  @media (max-width: 767.98px) {
+    .waypoint-row,
+    .waypoint-row.is-flipped {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .waypoint,
+    .is-flipped .waypoint {
+      grid-column: 1;
+      align-self: end;
+      top: auto;
+      bottom: var(--space-4);
+      margin-block: 0 var(--space-4);
+      transform: none;
+    }
+    .stage,
+    .is-flipped .stage {
+      grid-column: 1;
+      top: var(--header-h);
+      height: calc(62svh - var(--header-h));
+      padding-bottom: var(--space-2);
+    }
+  }
+}
+
+/* ---------- Controls the engine builds on a stage ---------- */
+.stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  pointer-events: none;
+}
+.stage-controls > * {
+  pointer-events: auto;
+}
+.stage-hint {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--ink);
+  pointer-events: none;
+  transition: opacity 300ms var(--ease);
+}
+.stage-controls.is-used .stage-hint {
+  opacity: 0;
+}
+.stage-button,
+.stage-range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-btn);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.stage-button {
+  cursor: pointer;
+}
+.stage-button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.stage-range input {
+  width: 120px;
+  min-height: 28px;
+  accent-color: var(--accent);
+  touch-action: none;
+}

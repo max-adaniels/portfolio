@@ -1,0 +1,756 @@
+/* Save Point: the page as the menu of a game that does not exist. Dark petrol, lamp amber,
+   sea-glass green for anything that glows by itself. Frames are nine-slice pixel art. */
+@font-face {
+  font-family: 'Jersey 20';
+  src: url('/fonts/worlds/save-point/Jersey20.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Arial, resized to this world's lettering, so nothing jumps when the real font arrives. */
+@font-face {
+  font-family: 'Jersey Fallback';
+  src:
+    local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo'), local('Roboto');
+  size-adjust: 85.3%;
+  ascent-override: 93.1%;
+  descent-override: 24.1%;
+  line-gap-override: 0%;
+}
+
+html[data-theme='save-point'] {
+  --paper: #0d1516;
+  --paper-raised: #16211f;
+  --ink: #f8f0de;
+  --ink-muted: #bcbca8;
+  --rule: #2c3b39;
+  --border-strong: #72847d;
+  --accent: #f5b455;
+  --on-accent: #1d1205;
+  --success: #86dcbc;
+  color-scheme: dark;
+
+  --font-display: 'Jersey 20', 'Jersey Fallback', 'Trebuchet MS', system-ui, sans-serif;
+  --radius-btn: 0px;
+  --radius-card: 0px;
+  --radius-panel: 0px;
+  --radius-lightbox: 0px;
+
+  /* Twelve by twelve pixels each: a stepped corner, one pixel of edge, a flat middle. */
+  --sp-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23495b56' d='M2 0h8v1h1v1h1v8h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z'/%3E%3Cpath fill='%2316211f' d='M2 1h8v1h1v8h-1v1H2v-1H1V2h1z'/%3E%3C/svg%3E");
+  --sp-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%2372847d' d='M2 0h8v1h1v1h1v8h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1zM2 1v1H1v8h1v1h8v-1h1V2h-1V1z'/%3E%3C/svg%3E");
+  --sp-key: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%2372847d' d='M2 0h8v1h1v1h1v8h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z'/%3E%3Cpath fill='%2316211f' d='M2 1h8v1h1v7h-1v1H2V9H1V2h1z'/%3E%3C/svg%3E");
+  --sp-key-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23a86a22' d='M2 0h8v1h1v1h1v8h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z'/%3E%3Cpath fill='%23f5b455' d='M2 0h8v1h1v1h1v7h-1v1H1V9H0V2h1V1h1z'/%3E%3C/svg%3E");
+  --sp-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23f5b455' d='M0 0h2v2H0zM4 4h2v2H4z'/%3E%3C/svg%3E");
+}
+
+html[data-theme='save-point'] body {
+  background-color: var(--paper);
+}
+/* Pages without the room get a little of its lamp. */
+html[data-theme='save-point']:not([data-world-on]) body {
+  background-image: radial-gradient(
+    ellipse 70% 34rem at 78% -8rem,
+    #3b2a18 0%,
+    #1c211c 48%,
+    transparent 78%
+  );
+  background-repeat: no-repeat;
+}
+
+html[data-theme='save-point'] :is(h1, h2),
+html[data-theme='save-point'] .contact h2 {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html[data-theme='save-point'] h1 {
+  font-size: clamp(3rem, 2.2rem + 3.6vw, 5rem);
+  line-height: 0.92;
+}
+html[data-theme='save-point'] h2 {
+  font-size: clamp(2.125rem, 1.8rem + 1.4vw, 2.875rem);
+  line-height: 1;
+}
+html[data-theme='save-point'] .mono {
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Header: a status bar ---------- */
+html[data-theme='save-point'] .site-header,
+html[data-theme='save-point'] .site-header.is-scrolled {
+  background: var(--paper);
+  border-bottom: 2px solid var(--rule);
+}
+html[data-theme='save-point'] .wordmark {
+  font-size: 1.75rem;
+  font-weight: 400;
+  gap: 10px;
+}
+/* The lantern's crystal, eight pixels wide. */
+html[data-theme='save-point'] .wordmark::before {
+  content: '';
+  width: 16px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10' shape-rendering='crispEdges'%3E%3Cpath fill='%2386dcbc' d='M3 0h2v1h1v1h1v2h1v2H7v2H6v1H5v1H3V9H2V8H1V6H0V4h1V2h1V1h1z'/%3E%3Cpath fill='%23e6fff5' d='M3 1h1v3H3zM2 3h1v2H2z'/%3E%3Cpath fill='%233f9a80' d='M5 5h1v2H5zM4 7h1v2H4zM6 4h1v2H6z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+html[data-theme='save-point'] :is(.nav-links a, .world-trigger) {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+html[data-theme='save-point'] .nav-label::after {
+  background: var(--accent);
+}
+
+/* ---------- Buttons: keys that go down ---------- */
+html[data-theme='save-point'] :is(.btn, .stage-button, .stage-range, .world-trigger, .lb-close) {
+  border: 8px solid transparent;
+  border-image: var(--sp-key) 4 fill / 8px;
+  background: none;
+  border-radius: 0;
+  color: var(--ink);
+}
+html[data-theme='save-point'] .btn {
+  min-height: 48px;
+  padding: 4px 14px 6px;
+}
+html[data-theme='save-point'] :is(.btn-small, .world-trigger, .lb-close) {
+  min-height: 44px;
+  padding: 2px 8px 4px;
+}
+html[data-theme='save-point'] :is(.stage-button, .stage-range) {
+  min-height: 46px;
+  padding: 2px 10px 4px;
+  font-size: 0.9375rem;
+}
+html[data-theme='save-point'] .stage-range {
+  gap: 14px;
+}
+html[data-theme='save-point'] .btn-primary,
+html[data-theme='save-point'] .stage-button[aria-pressed='true'] {
+  border-image-source: var(--sp-key-lit);
+  color: var(--on-accent);
+}
+html[data-theme='save-point'] :is(.btn, .stage-button, .world-trigger, .lb-close):hover {
+  filter: brightness(1.14);
+}
+html[data-theme='save-point'] :is(.btn, .stage-button, .world-trigger, .lb-close):active {
+  transform: translateY(2px);
+}
+/* A lit pixel shows what is switched on. */
+html[data-theme='save-point'] .stage-button.is-toggle::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #3a4a46;
+}
+html[data-theme='save-point'] .stage-button.is-toggle[aria-pressed='true']::before {
+  background: var(--on-accent);
+}
+
+/* Sliders: a bar that fills, and a square to hold. */
+html[data-theme='save-point'] .stage-range input {
+  appearance: none;
+  width: 168px;
+  height: 28px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 50% / var(--fill, 0%) 8px no-repeat,
+    linear-gradient(#3a4a46, #3a4a46) 0 50% / 100% 8px no-repeat;
+  cursor: pointer;
+}
+html[data-theme='save-point'] .stage-range input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow:
+    inset 0 -4px 0 #b9ae94,
+    0 0 0 2px var(--paper);
+}
+html[data-theme='save-point'] .stage-range input::-moz-range-thumb {
+  width: 16px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow:
+    inset 0 -4px 0 #b9ae94,
+    0 0 0 2px var(--paper);
+}
+html[data-theme='save-point'] .stage-hint {
+  order: -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+html[data-theme='save-point'] .stage-hint {
+  width: 100%;
+  text-shadow:
+    2px 0 var(--paper),
+    -2px 0 var(--paper),
+    0 2px var(--paper),
+    0 -2px var(--paper);
+}
+
+/* ---------- Shared menu pieces ---------- */
+html[data-theme='save-point']
+  :is(.under-the-hood, .argument, .my-part, .before-after, .lb-panel, .next-project a) {
+  border: 8px solid transparent;
+  border-image: var(--sp-panel) 4 fill / 8px;
+  background: none;
+}
+html[data-theme='save-point'] :is(.status-tag, .video-duration) {
+  border-radius: 0;
+}
+html[data-theme='save-point'] .status-dot {
+  border-radius: 0;
+  background: var(--success);
+}
+html[data-theme='save-point'] .status-tag {
+  border-color: var(--success);
+}
+
+/* ---------- Home, with or without the room ---------- */
+html[data-theme='save-point'] .hero h1 {
+  font-size: clamp(3.75rem, 2.4rem + 6.4vw, 7.25rem);
+  line-height: 0.8;
+}
+html[data-theme='save-point'] .hero .positioning {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  line-height: 1.08;
+  max-width: 27ch;
+}
+html[data-theme='save-point'] .hero .what-i-do {
+  font-size: var(--step-0);
+  max-width: 40ch;
+}
+html[data-theme='save-point'] .waypoints {
+  counter-reset: item;
+}
+html[data-theme='save-point'] .waypoint-row {
+  counter-increment: item;
+}
+html[data-theme='save-point'] .waypoint-title {
+  font-size: clamp(2.375rem, 2rem + 1.6vw, 3.25rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+html[data-theme='save-point'] .principles h3 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.02;
+}
+html[data-theme='save-point'] :is(.waypoint-dot, .waypoint-thumb) {
+  border-radius: 0;
+}
+
+html[data-theme='save-point'][data-world-on] {
+  /* Lamplight falls away behind the words, so they read over whatever the camera finds. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 calc(50% - 50vw);
+    width: min(62vw, 900px);
+    background: linear-gradient(90deg, rgb(9 15 16 / 82%) 45%, transparent);
+    opacity: 0;
+    transition: opacity 500ms steps(6);
+    pointer-events: none;
+  }
+  .hero:has([data-control='sit'][aria-pressed='true'])::before {
+    opacity: 1;
+  }
+  .hero {
+    position: relative;
+    isolation: isolate;
+    touch-action: pan-y;
+    padding-block: 0;
+    align-content: center;
+  }
+  .principles,
+  .contact {
+    background: transparent;
+    border: 0;
+  }
+  .stage-controls {
+    gap: 10px;
+  }
+
+  /* Item card. The panel is solid, so the words never depend on the picture behind them. */
+  .waypoint {
+    padding: 12px 18px 18px;
+    border: 8px solid transparent;
+    border-image: var(--sp-panel) 4 fill / 8px;
+    transition: filter var(--dur-hover) var(--ease);
+  }
+  .waypoint::before {
+    content: 'Item ' counter(item) ' of 5';
+    content: 'Item ' counter(item) ' of 5' / '';
+    display: block;
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed var(--rule);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--success);
+  }
+  .waypoint-text {
+    gap: 14px;
+  }
+  .waypoint-text::after {
+    content: '▸ Read the story';
+    content: '▸ Read the story' / '';
+    justify-self: start;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .waypoint:hover {
+    filter: brightness(1.12);
+  }
+  .waypoint-outcome {
+    color: var(--ink);
+  }
+
+  .principles li {
+    padding: 10px 16px 16px;
+    border: 8px solid transparent;
+    border-image: var(--sp-panel) 4 fill / 8px;
+  }
+  .principles h2 {
+    justify-self: center;
+    margin-bottom: 20px;
+    padding: 2px 16px 6px;
+    background: var(--paper);
+  }
+
+  .about-teaser {
+    position: relative;
+    touch-action: pan-y;
+  }
+  .contact {
+    position: relative;
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - var(--header-h));
+    touch-action: pan-y;
+  }
+  .contact-inner {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100% - 48px, 29rem);
+    margin-inline: max(24px, calc((100% - 1200px) / 2)) auto;
+    padding: 14px 20px 20px;
+    border: 8px solid transparent;
+    border-image: var(--sp-panel) 4 fill / 8px;
+  }
+  .contact-inner > * {
+    grid-column: 1;
+  }
+  .site-footer {
+    background: var(--paper);
+    border-top: 2px solid var(--rule);
+    padding-block: 20px;
+  }
+  .work > h2 {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  @media (min-width: 768px) {
+    /* Lamplight falls away behind the words, so they read over whatever the camera finds. */
+    .hero::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 auto 0 calc(50% - 50vw);
+      width: min(62vw, 900px);
+      background: linear-gradient(90deg, rgb(9 15 16 / 82%) 45%, transparent);
+      opacity: 0;
+      transition: opacity 500ms steps(6);
+      pointer-events: none;
+    }
+    .hero:has([data-control='sit'][aria-pressed='true'])::before {
+      opacity: 1;
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      grid-template-columns: minmax(0, 31rem) 1fr;
+      row-gap: 22px;
+    }
+    .hero > :is(h1, .positioning, .what-i-do, .hero-actions) {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .hero > .stage-controls,
+    .about-teaser > .stage-controls,
+    .contact > .stage-controls {
+      position: absolute;
+      right: 0;
+      bottom: 44px;
+      width: 58%;
+    }
+    .contact > .stage-controls {
+      right: 4%;
+      width: 50%;
+      bottom: 40px;
+    }
+    .principles {
+      min-height: 130svh;
+      align-content: end;
+      padding-bottom: 19svh;
+    }
+    .principles ul {
+      gap: 20px;
+    }
+    .principles > .stage-controls {
+      margin-top: 18px;
+    }
+    .about-teaser {
+      grid-template-columns: minmax(0, 27rem);
+      column-gap: 0;
+      row-gap: 0;
+    }
+    /* Heading, words and link share one panel without extra markup. */
+    .about-teaser > :is(h2, p, a) {
+      width: 100%;
+      margin: 0;
+      padding-inline: 24px;
+      background: var(--paper-raised);
+    }
+    .about-teaser > h2 {
+      padding-top: 22px;
+      box-shadow: 0 -2px 0 #495b56;
+    }
+    .about-teaser > p {
+      padding-block: 14px 8px;
+    }
+    .about-teaser > a {
+      padding-bottom: 14px;
+      box-shadow: 0 2px 0 #495b56;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    /* Lamplight falls away behind the words, so they read over whatever the camera finds. */
+    .hero::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 auto 0 calc(50% - 50vw);
+      width: min(62vw, 900px);
+      background: linear-gradient(90deg, rgb(9 15 16 / 82%) 45%, transparent);
+      opacity: 0;
+      transition: opacity 500ms steps(6);
+      pointer-events: none;
+    }
+    .hero:has([data-control='sit'][aria-pressed='true'])::before {
+      opacity: 1;
+    }
+    .hero::before {
+      width: 100vw;
+      background: linear-gradient(transparent 44%, rgb(9 15 16 / 88%) 58%);
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      min-height: calc(100svh - var(--header-h));
+      align-content: end;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding-block: 40svh 20px;
+    }
+    .hero > * {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .hero > .stage-controls {
+      order: -1;
+      margin-bottom: 4px;
+    }
+    /* Room for the buttons, which arrive with the scene. */
+    .hero:not(:has(> .stage-controls)) {
+      padding-top: calc(40svh + 129px);
+    }
+    .hero h1 {
+      font-size: 3.5rem;
+    }
+    .hero .positioning {
+      font-size: 1.5rem;
+    }
+    .hero .what-i-do {
+      line-height: 1.5;
+    }
+    .hero-actions {
+      gap: 8px 12px;
+    }
+    .stage-hint {
+      font-size: 1.25rem;
+    }
+    .stage-controls {
+      gap: 8px;
+    }
+    .principles {
+      align-content: end;
+      padding-block: 40svh 24px;
+    }
+    .principles h2 {
+      margin-bottom: 12px;
+    }
+    .principles ul {
+      gap: 8px;
+    }
+    .principles li {
+      padding: 2px 10px 8px;
+      line-height: 1.45;
+    }
+    .principles h3 {
+      font-size: 1.5rem;
+    }
+    .principles > .stage-controls {
+      margin-top: 12px;
+    }
+    .waypoint {
+      padding: 4px 10px 10px;
+    }
+    .waypoint::before {
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      font-size: 1.25rem;
+    }
+    .waypoint-text {
+      gap: 8px;
+    }
+    .waypoint-title {
+      font-size: 2.125rem;
+    }
+    .waypoint-outcome {
+      line-height: 1.45;
+    }
+    .about-teaser {
+      align-content: end;
+      padding-block: 48svh 24px;
+      gap: 12px;
+    }
+    .about-teaser > :is(h2, p) {
+      padding: 10px 14px;
+      background: var(--paper-raised);
+    }
+    .about-teaser > a {
+      padding-inline: 14px;
+      background: var(--paper-raised);
+    }
+    .about-teaser > .stage-controls {
+      order: -1;
+      justify-self: center;
+    }
+    .contact {
+      align-content: end;
+      padding-block: 42svh 20px;
+    }
+    .contact > .stage-controls {
+      order: -1;
+      margin-bottom: 16px;
+    }
+    .contact-inner {
+      row-gap: 4px;
+      padding: 2px 10px 6px;
+    }
+    .contact-inner > * {
+      margin-block: 0;
+    }
+    .contact-email {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 10px;
+    }
+    .contact-address {
+      font-size: 0.9375rem;
+      letter-spacing: 0;
+    }
+    .contact-links {
+      gap: 0 18px;
+    }
+    .site-footer,
+    .footer-inner {
+      padding-block: 8px;
+      gap: 0;
+    }
+    .footer-links {
+      gap: 0 18px;
+    }
+  }
+}
+
+/* What the lantern says once progress is saved. */
+html[data-theme='save-point'] .sp-toast {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 6px 18px 10px;
+  border: 8px solid transparent;
+  border-image: var(--sp-panel) 4 fill / 8px;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition:
+    opacity 260ms steps(4),
+    transform 260ms steps(4);
+}
+html[data-theme='save-point'] .sp-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+html[data-theme='save-point'] .sp-toast span:first-child {
+  color: var(--success);
+}
+
+/* ---------- Case studies, about and text pages ---------- */
+html[data-theme='save-point'] .case-header {
+  padding-top: clamp(40px, 7vw, 88px);
+}
+html[data-theme='save-point'] .case-header h1 {
+  font-size: clamp(3.5rem, 2.4rem + 5.4vw, 6.5rem);
+}
+html[data-theme='save-point'] .case-outcome {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  line-height: 1.12;
+}
+html[data-theme='save-point'] .back-link::before {
+  content: '◂';
+  content: '◂' / '';
+  margin-right: 8px;
+}
+html[data-theme='save-point'] :is(.case-hero img, .video-frame) {
+  border: 8px solid transparent;
+  border-image: var(--sp-frame) 4 / 8px;
+  background: transparent;
+}
+html[data-theme='save-point'] .case-hero img {
+  padding: 4px;
+}
+/* The hero picture stands in a strip of lamplight, dithered at the edge. */
+html[data-theme='save-point'] .case-hero {
+  position: relative;
+}
+html[data-theme='save-point'] .case-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 24% calc(50% - 50vw) 24%;
+  background: var(--sp-dither);
+  opacity: 0.16;
+  mask-image: linear-gradient(transparent, #000 50%, transparent);
+}
+html[data-theme='save-point'] :is(.case-body, .prose) > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+html[data-theme='save-point'] :is(.case-body, .prose) > h2::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(var(--accent) 0 0) 0 0 / 8px 8px no-repeat,
+    linear-gradient(#a86a22 0 0) 4px 4px / 8px 8px no-repeat;
+  transform: translateY(-4px);
+}
+html[data-theme='save-point'] .argument {
+  padding: 12px 18px;
+}
+html[data-theme='save-point'] .arg-topic {
+  font-size: 1.625rem;
+  font-weight: 400;
+}
+html[data-theme='save-point'] .arg-verdict {
+  color: var(--success);
+}
+html[data-theme='save-point'] .my-part {
+  padding: 12px 18px 18px;
+}
+html[data-theme='save-point'] :is(.my-part, .decisions) li::marker {
+  content: '▪ ';
+  color: var(--accent);
+}
+html[data-theme='save-point'] .under-the-hood summary {
+  padding-inline: 18px;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 400;
+}
+html[data-theme='save-point'] .uth-body {
+  padding-inline: 18px;
+}
+html[data-theme='save-point'] .next-project {
+  border: 0;
+  padding-top: 0;
+}
+html[data-theme='save-point'] .next-project a {
+  padding: 12px 22px 16px;
+}
+html[data-theme='save-point'] .next-project .mono {
+  color: var(--success);
+}
+html[data-theme='save-point'] .next-title {
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+html[data-theme='save-point'] .video-play-icon {
+  border-radius: 0;
+}
+html[data-theme='save-point'] :is(.ba-dots span, .ba-grip) {
+  border-radius: 0;
+}
+html[data-theme='save-point'] .prose-page h1 {
+  font-size: clamp(3.75rem, 2.4rem + 6vw, 7rem);
+}
+html[data-theme='save-point'] .about-photo {
+  border-radius: 0;
+}
+
+/* ---------- 404: game over, gently ---------- */
+html[data-theme='save-point'] .not-found {
+  min-height: 62svh;
+  align-content: center;
+}
+html[data-theme='save-point'] .not-found h1 {
+  font-size: clamp(3.5rem, 2rem + 7vw, 7rem);
+}
+
+/* ---------- Contact and footer away from the room ---------- */
+html[data-theme='save-point']:not([data-world-on]) .contact {
+  border-top: 2px solid var(--rule);
+  background:
+    radial-gradient(ellipse 60% 100% at 80% 100%, #17403a 0%, transparent 70%), var(--paper-raised);
+}
+html[data-theme='save-point'] .contact h2 {
+  font-size: clamp(3rem, 2.2rem + 3vw, 4.5rem);
+  line-height: 0.9;
+}
+html[data-theme='save-point'] .site-footer {
+  border-top: 2px solid var(--rule);
+}
+html[data-theme='save-point'] .footer-line {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.1;
+}

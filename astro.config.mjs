@@ -23,6 +23,8 @@ export default defineConfig({
   // default is Sätteri). MDX inherits this.
   markdown: { processor: unified(), remarkPlugins: [remarkHeadingOrder] },
   vite: {
+    // NO_HMR=1: several people editing at once, without reloading each other's pages.
+    server: { hmr: process.env.NO_HMR ? false : undefined },
     build: { assetsInlineLimit: 0 },
     define: { 'import.meta.env.PUBLIC_DRAFT': JSON.stringify(!isLaunch) },
   },

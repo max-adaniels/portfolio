@@ -7,8 +7,8 @@ const showCv = cvExists(site.cvPath);
 const linkedin = site.linkedin !== 'TBD' ? site.linkedin : undefined;
 ---
 
-<section id="contact" class="contact" aria-labelledby="contact-title">
-  <div class="contact-inner case-grid">
+<section id="contact" class="contact" data-zone="contact" aria-labelledby="contact-title">
+  <div class="contact-inner case-grid" data-zone="contact">
     <h2 id="contact-title">Let's talk.</h2>
     <p class="contact-microcopy">{site.contactMicrocopy}</p>
     <div class="contact-email">

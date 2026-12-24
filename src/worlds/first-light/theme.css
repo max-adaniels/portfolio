@@ -1,0 +1,637 @@
+/* First Light: a printed poster of a sunrise. Warm paper, sun inks, one deep plum. */
+@font-face {
+  font-family: 'Dela Gothic One';
+  src: url('/fonts/worlds/first-light/dela-gothic-one-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arial, resized to this world's lettering, so nothing jumps when the real font arrives. */
+@font-face {
+  font-family: 'Dela Fallback';
+  src:
+    local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo'), local('Roboto');
+  size-adjust: 134.3%;
+  ascent-override: 86.3%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+
+html[data-theme='first-light'] {
+  --paper: #fff1de;
+  --paper-raised: #fff9ee;
+  --ink: #2a1033;
+  --ink-muted: #5d3f60;
+  --rule: #edcfb4;
+  --border-strong: #8f6a80;
+  --accent: #b02845;
+  --on-accent: #fffaf0;
+  --success: #2c6741;
+  --fl-sun: #ffc23f;
+  --fl-coral: #ff6b4e;
+  --fl-pink: #f9b9a8;
+  --fl-teal: #1b7577;
+  color-scheme: light;
+
+  --font-display: 'Dela Gothic One', 'Dela Fallback', 'Arial Black', system-ui, sans-serif;
+  --radius-btn: 999px;
+  --radius-card: 3px;
+  --radius-panel: 4px;
+
+  /* A sheet of labels: solid paper with a second ink printed slightly out of register. */
+  --fl-print: 5px 5px 0 0 var(--fl-coral);
+
+  h1,
+  h2 {
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--fl-sun);
+    color: var(--ink);
+  }
+
+  /* ---------- Header: the top margin of the print ---------- */
+  .site-header,
+  .site-header.is-scrolled {
+    background: var(--paper);
+    border-bottom: 2px solid var(--ink);
+  }
+  .wordmark {
+    font-weight: 400;
+    gap: 10px;
+  }
+  .wordmark::before {
+    content: '';
+    width: 26px;
+    height: 13px;
+    border-radius: 13px 13px 0 0;
+    background: var(--fl-coral);
+    box-shadow: 0 5px 0 -2px var(--fl-sun);
+  }
+  @media (max-width: 767.98px) {
+    .wordmark,
+    .header-cta {
+      white-space: nowrap;
+    }
+    .wordmark {
+      font-size: 1rem;
+    }
+    .header-cta {
+      padding-inline: 12px;
+    }
+  }
+  .nav-label::after {
+    background: var(--fl-coral);
+    height: 4px;
+    bottom: -4px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    border-width: 2px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--ink);
+    box-shadow: 4px 4px 0 0 var(--ink);
+  }
+  .btn-primary:hover {
+    background: var(--accent);
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--ink);
+  }
+  .btn-outline,
+  .world-trigger {
+    background: var(--paper-raised);
+    border-color: var(--ink);
+  }
+  .btn-outline:hover {
+    background: var(--fl-sun);
+  }
+
+  /* ---------- Stage controls: enamel buttons ---------- */
+  .stage-button,
+  .stage-range {
+    border: 2px solid var(--ink);
+    background: var(--paper-raised);
+    box-shadow: 3px 3px 0 0 var(--ink);
+    transition:
+      transform var(--dur-hover) var(--ease),
+      box-shadow var(--dur-hover) var(--ease),
+      background-color var(--dur-hover) var(--ease);
+  }
+  .stage-button:hover {
+    background: var(--fl-sun);
+  }
+  .stage-button:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--ink);
+  }
+  .stage-button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--ink);
+  }
+  .stage-hint {
+    flex-basis: auto;
+    order: -1;
+    padding: 4px 14px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+    transform: rotate(-1.5deg);
+  }
+  .stage-range input {
+    appearance: none;
+    width: 150px;
+    height: 28px;
+    background:
+      linear-gradient(var(--fl-coral) 0 0) left / var(--fill, 50%) 6px no-repeat,
+      linear-gradient(var(--rule) 0 0) center / 100% 6px no-repeat;
+  }
+  .stage-range input::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--fl-sun);
+    cursor: grab;
+  }
+  .stage-range input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--fl-sun);
+    cursor: grab;
+  }
+
+  /* ---------- Case studies, about, 404: the same print without the scene ---------- */
+  .case-header,
+  .prose-page,
+  .not-found {
+    position: relative;
+  }
+  .case,
+  .prose-page,
+  .not-found {
+    isolation: isolate;
+  }
+  /* A flat sun rising behind the title, cut by three lines of water. */
+  .case::before,
+  .prose-page::before,
+  .not-found::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: var(--header-h);
+    right: 0;
+    width: min(46vw, 560px);
+    height: 300px;
+    background:
+      linear-gradient(var(--paper) 0 0) 0 232px / 100% 8px no-repeat,
+      linear-gradient(var(--paper) 0 0) 0 254px / 100% 12px no-repeat,
+      linear-gradient(var(--paper) 0 0) 0 280px / 100% 20px no-repeat,
+      radial-gradient(circle at 58% 215px, var(--fl-sun) 0 92px, transparent 93px),
+      radial-gradient(circle at 58% 215px, #ffd9a0 0 138px, transparent 139px),
+      radial-gradient(circle at 58% 215px, #ffe5c4 0 190px, transparent 191px);
+    pointer-events: none;
+  }
+  .prose-page::before,
+  .not-found::before {
+    top: 0;
+  }
+  .case {
+    position: relative;
+  }
+  .case::before {
+    top: 0;
+  }
+  .case-header h1,
+  .prose-page h1,
+  .not-found h1 {
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .case-outcome {
+    font-family: var(--font-body);
+    font-weight: 700;
+  }
+  .case-hero img,
+  .video-frame,
+  .before-after {
+    border: 2px solid var(--ink);
+    box-shadow: 8px 8px 0 0 var(--fl-coral);
+  }
+  .case-body > h2,
+  .prose > h2,
+  .my-part h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .case-body > h2::before,
+  .prose > h2::before,
+  .my-part h2::before {
+    content: '';
+    flex: none;
+    width: 30px;
+    height: 15px;
+    border-radius: 15px 15px 0 0;
+    background: var(--fl-coral);
+    box-shadow: 0 5px 0 -2px var(--fl-sun);
+  }
+  .under-the-hood {
+    border: 2px solid var(--ink);
+  }
+  .argument {
+    border-left: 8px solid var(--fl-sun);
+  }
+  .status-tag {
+    border: 2px solid var(--ink);
+    background: var(--paper-raised);
+  }
+  .status-dot {
+    background: var(--fl-coral);
+    width: 8px;
+    height: 8px;
+  }
+  .next-project {
+    border-top: 2px solid var(--ink);
+  }
+  .site-footer {
+    position: relative;
+    background: var(--paper);
+    border-top: 2px solid var(--ink);
+  }
+  /* Printer's colour bar. */
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 24px;
+    width: 120px;
+    height: 10px;
+    background: linear-gradient(
+      90deg,
+      var(--ink) 0 20%,
+      var(--fl-teal) 0 40%,
+      var(--accent) 0 60%,
+      var(--fl-coral) 0 80%,
+      var(--fl-sun) 0
+    );
+  }
+  .contact {
+    border-top: 2px solid var(--ink);
+    background: var(--fl-pink);
+  }
+  .contact a {
+    color: var(--ink);
+  }
+  .contact h2 {
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+
+  /* ---------- Home page, plain (no 3D) ---------- */
+  .hero h1 {
+    font-size: clamp(2.75rem, 1.6rem + 5vw, 6rem);
+    line-height: 0.98;
+  }
+  .hero .positioning {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: var(--step-2);
+    line-height: 1.35;
+    max-width: 30ch;
+  }
+  @media (max-width: 767.98px) {
+    /* A small sun, tucked in the corner clear of the reading. */
+    .case::before,
+    .prose-page::before,
+    .not-found::before {
+      top: -14px;
+      right: 0;
+      width: 460px;
+      transform: scale(0.42);
+      transform-origin: top right;
+    }
+  }
+}
+
+/* ---------- Home page while the world runs ---------- */
+html[data-theme='first-light'][data-world-on] {
+  /* The scene is a print with a paper margin; the header is its top edge. */
+  .world-overlay {
+    border: 14px solid var(--paper);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-5);
+    padding-block: var(--space-5) var(--space-9);
+    text-align: left;
+  }
+  .hero h1 {
+    max-width: 8ch;
+  }
+
+  /* The three principles are race bibs, pinned at the corners. */
+  .principles ul {
+    counter-reset: bib;
+    align-items: start;
+    gap: var(--space-5);
+  }
+  .principles {
+    align-content: start;
+    padding-top: 22svh;
+  }
+  .principles h2 {
+    justify-self: start;
+    padding: 6px 18px 10px;
+    margin-bottom: var(--space-4);
+    background: var(--ink);
+    color: var(--paper);
+    transform: rotate(-1deg);
+  }
+  .principles li {
+    position: relative;
+    padding: 26px 22px 20px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 14px 14px, var(--ink) 0 3.5px, transparent 4px),
+      radial-gradient(circle at calc(100% - 14px) 14px, var(--ink) 0 3.5px, transparent 4px),
+      radial-gradient(circle at 14px calc(100% - 14px), var(--ink) 0 3.5px, transparent 4px),
+      radial-gradient(
+        circle at calc(100% - 14px) calc(100% - 14px),
+        var(--ink) 0 3.5px,
+        transparent 4px
+      ),
+      var(--paper-raised);
+    box-shadow: var(--fl-print);
+  }
+  .principles li:nth-child(1) {
+    transform: rotate(-1.2deg);
+  }
+  .principles li:nth-child(2) {
+    transform: translateY(14px) rotate(0.7deg);
+  }
+  .principles li:nth-child(3) {
+    transform: translateY(-4px) rotate(-0.4deg);
+  }
+  .principles li p {
+    color: var(--ink);
+  }
+
+  .work > h2 {
+    width: fit-content;
+    padding: 6px 18px 10px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Projects are kilometre boards. */
+  .waypoints {
+    counter-reset: km;
+  }
+  .waypoint-row {
+    counter-increment: km;
+  }
+  .waypoint-text {
+    position: relative;
+    gap: var(--space-3);
+    padding: 26px 26px 24px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper-raised);
+    box-shadow: 7px 7px 0 0 var(--fl-coral);
+    transition:
+      transform var(--dur-panel) var(--ease),
+      box-shadow var(--dur-panel) var(--ease);
+  }
+  .waypoint-text::before {
+    content: 'KM ' counter(km);
+    content: 'KM ' counter(km) / '';
+    justify-self: start;
+    margin: -46px 0 2px -8px;
+    padding: 5px 16px 7px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--fl-sun);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .waypoint:hover .waypoint-text,
+  .waypoint:focus-visible .waypoint-text {
+    transform: translate(-3px, -3px);
+    box-shadow: 10px 10px 0 0 var(--fl-coral);
+  }
+  .waypoint-title {
+    font-weight: 400;
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+    line-height: 1.05;
+  }
+  .waypoint-outcome {
+    color: var(--ink);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .about-teaser {
+    padding-bottom: 32svh;
+  }
+  .about-teaser h2 {
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .about-teaser p {
+    max-width: 34ch;
+    font-weight: 500;
+    font-size: var(--step-2);
+    line-height: 1.45;
+  }
+  .about-teaser a {
+    color: var(--ink);
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--accent);
+  }
+
+  .contact {
+    background: transparent;
+    border-top: 0;
+    min-height: calc(100svh - 150px);
+    position: relative;
+  }
+  .contact-inner {
+    align-content: start;
+    padding-block: clamp(48px, 9svh, 110px) var(--space-10);
+  }
+  .contact h2 {
+    font-size: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+  }
+  .contact-microcopy,
+  .contact-location,
+  .copy-status {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .contact .stage-controls {
+    position: absolute;
+    right: 6vw;
+    bottom: var(--space-6);
+  }
+  .site-footer {
+    margin-inline: 14px;
+  }
+
+  .fl-clock {
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 14px 4px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper-raised);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .fl-clock i {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    /* The sun climbs this little window as the run goes on. */
+    background:
+      linear-gradient(var(--fl-teal) 0 0) bottom / 100% 6px no-repeat,
+      radial-gradient(circle, var(--fl-sun) 0 6px, transparent 6.5px) 50%
+        calc(14px - var(--up, 0%) * 0.16) / 100% 100% no-repeat,
+      var(--fl-pink);
+  }
+
+  @media (max-width: 767.98px) {
+    .world-overlay {
+      border-width: 8px;
+    }
+    .hero {
+      justify-content: flex-start;
+      padding-block: var(--space-6) 0;
+      gap: var(--space-4);
+    }
+    .hero .positioning {
+      font-size: 1.1875rem;
+    }
+    .hero .what-i-do {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .principles {
+      padding-top: 14svh;
+      padding-bottom: 64svh;
+    }
+    .waypoint-text {
+      padding: 22px 18px 16px;
+      gap: var(--space-2);
+      box-shadow: 4px 4px 0 0 var(--fl-coral);
+    }
+    .waypoint-outcome {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+    .waypoint-title {
+      font-size: 1.625rem;
+    }
+    .about-teaser {
+      align-content: start;
+      padding-top: 14svh;
+    }
+    .about-teaser p {
+      font-size: 1.125rem;
+    }
+    .contact .stage-controls {
+      right: 0;
+      left: 0;
+    }
+    .contact-inner {
+      align-content: start;
+      padding-block: var(--space-8) 26svh;
+    }
+    .fl-clock {
+      display: none;
+    }
+    .site-footer {
+      margin-inline: 0;
+    }
+    /* Low on the first screen the sky is bright, so this link brings its own dark. */
+    .hero .hero-link {
+      padding-inline: 16px;
+      border-radius: 3px;
+      background: var(--ink);
+    }
+  }
+}
+
+/* Before sunrise the opening words are printed in paper, not ink. Only once the sky is there. */
+html[data-theme='first-light'][data-world-ready='true'] {
+  .hero h1,
+  .hero .positioning,
+  .hero .what-i-do,
+  .hero .hero-link {
+    color: #fff3e2;
+  }
+  .hero .hero-link {
+    text-decoration-color: var(--fl-coral);
+    text-decoration-thickness: 3px;
+  }
+  .hero h1 {
+    transition: color 700ms var(--ease);
+  }
+}
+
+/* Words that sit straight on the picture are die-cut: a rim of paper (or night) travels with each
+   letter, so nothing passing behind, runner included, can swallow them. */
+@supports (paint-order: stroke fill) {
+  html[data-theme='first-light'][data-world-ready='true'] {
+    .hero h1,
+    .hero .positioning,
+    .hero .what-i-do,
+    .hero .hero-link {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 5px #35163f;
+    }
+    .hero h1 {
+      -webkit-text-stroke-width: 10px;
+    }
+    .about-teaser h2,
+    .about-teaser p,
+    .about-teaser a,
+    .contact h2,
+    .contact-microcopy,
+    .contact-address,
+    .contact-links a,
+    .copy-status,
+    .contact-location {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 6px #fff6da;
+    }
+    .about-teaser h2,
+    .contact h2 {
+      -webkit-text-stroke-width: 12px;
+    }
+  }
+}

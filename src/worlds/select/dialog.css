@@ -1,0 +1,549 @@
+/* The world picker. Loaded with the dialog, never before. It keeps its own colours, because the
+   page's theme changes underneath it halfway through. */
+.ws {
+  --ws-ink: #141c2b;
+  --ws-soft: #414b5e;
+  --ws-line: rgb(20 28 43 / 0.22);
+  --ws-accent: #2442c9;
+  --ws-on: #ffffff;
+  --ws-a: #dbe2ed;
+  --ws-b: #eef1f6;
+  --ws-glow: #ffffff;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ws-ink);
+  font-family: var(--font-body);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws::backdrop {
+  background: transparent;
+}
+.ws:focus {
+  outline: none;
+}
+.ws[data-focus='first-light'] {
+  --ws-ink: #2a1a2e;
+  --ws-soft: #553748;
+  --ws-line: rgb(42 26 46 / 0.24);
+  --ws-accent: #a62843;
+  --ws-a: #f2a18c;
+  --ws-b: #ffe6cf;
+  --ws-glow: #fff0d6;
+}
+.ws[data-focus='matchday'] {
+  --ws-ink: #f0f5f2;
+  --ws-soft: #b6c3c7;
+  --ws-line: rgb(240 245 242 / 0.24);
+  --ws-accent: #ff6257;
+  --ws-on: #160304;
+  --ws-a: #04070a;
+  --ws-b: #070b0e;
+  --ws-glow: #33444f;
+}
+.ws[data-focus='save-point'] {
+  --ws-ink: #f8f0de;
+  --ws-soft: #c9c8b4;
+  --ws-line: rgb(248 240 222 / 0.24);
+  --ws-accent: #f5b455;
+  --ws-on: #1d1205;
+  --ws-a: #070c0d;
+  --ws-b: #0d1516;
+  --ws-glow: #5a4020;
+}
+.ws[data-focus='simple'] {
+  --ws-accent: #141c2b;
+  --ws-a: #dfe3e9;
+  --ws-b: #f7f8fa;
+}
+
+.ws-canvas,
+.ws-art,
+.ws-space {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The hole in the canvas opens exactly where the rim is, so one fades up over the other. */
+.ws-canvas {
+  opacity: 0;
+  transition: opacity 260ms ease;
+  cursor: grab;
+  touch-action: none;
+}
+.ws[data-state='live'] .ws-canvas,
+.ws[data-state='diving'] .ws-canvas {
+  opacity: 1;
+}
+
+.ws-space {
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 40%, var(--ws-glow), transparent 46vmax),
+    linear-gradient(var(--ws-a), var(--ws-b));
+  transition: opacity 260ms ease;
+}
+.ws[data-state='art'] .ws-space {
+  opacity: 1;
+}
+/* While the marbles load, the page itself is drawn into one: a glass rim closes round it and waits
+   where the marble in front will be. */
+.ws-hold {
+  --size: min(56vh, 84vw);
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 200vmax color-mix(in srgb, var(--ws-a) 45%, var(--ws-b)),
+    inset 0 0 0 2px rgb(255 255 255 / 0.7),
+    inset 0 0 40px 6px rgb(255 255 255 / 0.4),
+    inset 0 -30px 60px rgb(20 20 60 / 0.25);
+  opacity: 0;
+  pointer-events: none;
+}
+.ws-hold::after {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  border: 14px solid transparent;
+  border-top-color: rgb(255 255 255 / 0.55);
+  filter: blur(3px);
+  animation: ws-glint 1.8s linear infinite;
+}
+@keyframes ws-glint {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.ws[data-state='live'] .ws-hold {
+  opacity: 1;
+}
+.ws[data-state='loading'] .ws-hold {
+  opacity: 1;
+  animation: ws-close-in 1.3s cubic-bezier(0.3, 0.1, 0.15, 1) both;
+}
+.ws .ws-hold.is-done {
+  opacity: 0;
+}
+@keyframes ws-close-in {
+  from {
+    transform: scale(4.4);
+  }
+}
+
+/* ---------- Words and controls ---------- */
+.ws-ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(20px, env(safe-area-inset-top))
+    max(clamp(20px, 4vw, 56px), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(clamp(20px, 4vw, 56px), env(safe-area-inset-left));
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+.ws-ui button,
+.ws-ui label {
+  pointer-events: auto;
+}
+.ws[data-state='diving'] .ws-ui {
+  opacity: 0;
+}
+/* If the marbles are slow to load, the words come first. */
+.ws-ui {
+  animation: ws-ui-wait 500ms 2500ms ease backwards;
+}
+.ws[data-state='art'] .ws-ui {
+  animation: ws-ui-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+/* The words wait for the opening move to clear the space they sit in. */
+.ws[data-state='live'] .ws-ui {
+  animation: ws-ui-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.ws[data-state='live'][data-opening] .ws-ui {
+  animation: ws-ui-in 700ms 1500ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes ws-ui-wait {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ws-ui-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.ws[data-state='leaving'] {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.ws-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ws .ws-top h2 {
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.3;
+  margin-right: auto;
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--ws-ink);
+}
+.ws button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ws-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ws :focus-visible,
+.ws label:has(:focus-visible) {
+  outline: 3px solid var(--ws-ink);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.ws input:focus-visible {
+  outline: none;
+}
+.ws .ws-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  margin-right: -10px;
+}
+.ws .ws-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  font-size: 1rem;
+}
+.ws-switch i {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border: 2px solid var(--ws-ink);
+  border-radius: 13px;
+}
+.ws-switch i::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ws-ink);
+  transition: transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ws-switch[aria-checked='true'] i {
+  background: var(--ws-ink);
+}
+.ws-switch[aria-checked='true'] i::after {
+  background: var(--ws-a);
+  transform: translateX(18px);
+}
+
+.ws-bottom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 22px 32px;
+}
+.ws-now {
+  display: grid;
+}
+.ws-now > div {
+  grid-area: 1 / 1;
+  align-self: end;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+.ws[data-focus='drawing-office'] .ws-now [data-world='drawing-office'],
+.ws[data-focus='first-light'] .ws-now [data-world='first-light'],
+.ws[data-focus='matchday'] .ws-now [data-world='matchday'],
+.ws[data-focus='save-point'] .ws-now [data-world='save-point'],
+.ws[data-focus='simple'] .ws-now [data-world='simple'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 380ms 120ms ease,
+    transform 520ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ws-name {
+  font-family: 'Archivo Expanded', 'Archivo Fallback', 'Arial Black', sans-serif;
+  font-size: clamp(2.125rem, 1.1rem + 3.6vw, 4.25rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+/* Each name is set in its own world's typeface. */
+[data-world='drawing-office'] > .ws-name {
+  font-family: 'National Park', var(--font-body);
+  font-weight: 600;
+}
+[data-world='first-light'] > .ws-name {
+  font-family: 'Dela Gothic One', 'Arial Black', sans-serif;
+}
+[data-world='matchday'] > .ws-name {
+  font-family: 'Saira Extra Condensed', 'Arial Narrow', sans-serif;
+  font-size: clamp(2.875rem, 1.6rem + 4.8vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+[data-world='save-point'] > .ws-name {
+  font-family: 'Jersey 20', 'Trebuchet MS', sans-serif;
+  font-size: clamp(2.875rem, 1.6rem + 4.6vw, 5.5rem);
+  line-height: 0.86;
+}
+.ws-line {
+  margin-top: 10px;
+  max-width: 44ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.4;
+  color: var(--ws-soft);
+}
+.ws .ws-go {
+  min-height: 56px;
+  min-width: 168px;
+  padding: 0 28px;
+  border-radius: 28px;
+  background: var(--ws-accent);
+  color: var(--ws-on);
+  font-size: 1.125rem;
+  transition:
+    background-color 300ms ease,
+    transform 200ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ws .ws-go:hover {
+  transform: scale(1.035);
+}
+.ws .ws-go:active {
+  transform: scale(0.97);
+}
+
+.ws-list {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--ws-line);
+}
+.ws-list label {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 64px;
+  padding: 10px 8px 6px 0;
+  color: var(--ws-soft);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.ws-list label::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 16px;
+  height: 3px;
+  background: var(--ws-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ws-list label:has(:checked) {
+  color: var(--ws-ink);
+}
+.ws-list label:hover {
+  color: var(--ws-ink);
+}
+.ws-list label:has(:checked)::before {
+  transform: none;
+}
+.ws-list input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ws-list .world-emblem {
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 34px;
+}
+.ws-label {
+  grid-column: 2;
+}
+.ws-here {
+  grid-column: 2;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.ws-list label:not(:has(.ws-here)) .ws-label {
+  grid-row: 1 / 3;
+}
+
+/* ---------- Drawn marbles: no WebGL, 3D off, or less motion ---------- */
+.ws-art {
+  display: none;
+  touch-action: none;
+  cursor: grab;
+}
+.ws[data-state='art'] .ws-art,
+.ws[data-state='leaving'] .ws-art {
+  display: block;
+}
+.ws:has(.ws-canvas)[data-state='leaving'] .ws-art {
+  display: none;
+}
+.ws[data-state='leaving'] .ws-canvas {
+  opacity: 1;
+}
+.ws-marble {
+  --size: min(56vh, 84vw);
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: var(--size);
+  margin: calc(var(--size) / -2);
+  cursor: pointer;
+  transition:
+    transform 620ms cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 420ms ease;
+}
+.ws-marble svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ws-marble[data-slot='front'] {
+  z-index: 3;
+}
+.ws-marble[data-slot='left'],
+.ws-marble[data-slot='right'] {
+  z-index: 2;
+  opacity: 0.85;
+  transform: translate(min(92%, 40vw), -10%) scale(0.6);
+}
+.ws-marble[data-slot='left'] {
+  transform: translate(max(-92%, -40vw), -10%) scale(0.6);
+}
+.ws-marble[data-slot^='back'] {
+  z-index: 1;
+  opacity: 0.45;
+  transform: translate(min(60%, 24vw), -16%) scale(0.4);
+}
+.ws-marble[data-slot='back-left'] {
+  transform: translate(max(-60%, -24vw), -16%) scale(0.4);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 767.98px) {
+  /* Tall screens have room for the ones behind. */
+  .ws-marble[data-slot^='back'] {
+    opacity: 0.8;
+    transform: translate(26%, -56%) scale(0.44);
+  }
+  .ws-marble[data-slot='back-left'] {
+    transform: translate(-26%, -56%) scale(0.44);
+  }
+  .ws-bottom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ws-now {
+    min-height: 6.4rem;
+  }
+  .ws .ws-go {
+    width: 100%;
+  }
+  .ws-list label {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    align-content: start;
+    row-gap: 6px;
+    min-height: 88px;
+    padding: 12px 2px 0;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+  .ws-list label::before {
+    left: 6px;
+    right: 6px;
+  }
+  .ws-list .world-emblem {
+    grid-row: auto;
+  }
+  .ws-label,
+  .ws-here {
+    grid-column: 1;
+  }
+  .ws-list label:not(:has(.ws-here)) .ws-label {
+    grid-row: auto;
+  }
+  .ws-here {
+    margin-top: -4px;
+    font-size: 0.8125rem;
+  }
+}
+/* Phones on their side: words beside the marble, not under it. */
+@media (max-height: 560px) and (min-width: 560px) {
+  .ws-name {
+    font-size: 1.75rem;
+  }
+  .ws-now {
+    max-width: 34vw;
+  }
+  .ws-list label {
+    min-height: 48px;
+    padding-top: 6px;
+  }
+  .ws-bottom {
+    gap: 10px 20px;
+  }
+  .ws-list .world-emblem {
+    width: 26px;
+    height: 26px;
+  }
+  .ws-here {
+    display: none;
+  }
+}

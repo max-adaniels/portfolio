@@ -2,9 +2,16 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  workers: 1,
+  workers: 2,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:5199' },
+  use: {
+    baseURL: 'http://localhost:5199',
+    // Page tests run without the 3D scenes; worlds.spec.ts turns them on with ?3d=force.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: 'http://localhost:5199', localStorage: [{ name: '3d', value: 'off' }] }],
+    },
+  },
   webServer: {
     command: 'npm run build && npm run preview',
     port: 5199,

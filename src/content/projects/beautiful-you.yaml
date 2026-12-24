@@ -5,12 +5,14 @@ outcome: A clinic running since 1989 gets a website that finally looks like the 
 summary: A health and beauty clinic in Walmer, Port Elizabeth, had a website 5–10 years out of date. I rebuilt it as one clear landing page with treatments, prices and how to get in touch, plus analytics so the owner can see who visits.
 kind: [web]
 year: 2026
-status: launching
+status: live
 team:
   size: 1
 client:
   name: Beautiful You
   permission: false
+links:
+  live: https://www.beautifulyou.co.za
 thumbnail:
   src: ../../assets/projects/beautiful-you/thumb.png
   alt: The new Beautiful You home page, with call and WhatsApp buttons beside a photo of the clinic
@@ -30,4 +32,4 @@ beforeAfter:
     after: ../../assets/projects/beautiful-you/after.png
     alt: The old Beautiful You home page, a WordPress theme with a stock spa photo, against the new one built around the clinic itself
     viewport: desktop
-    url: beautifulyou.co.za
+    url: www.beautifulyou.co.za

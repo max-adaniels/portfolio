@@ -61,7 +61,7 @@ const person = {
     </div>
   </section>
 
-  <section class="about-teaser container" aria-labelledby="about-teaser-title">
+  <section class="about-teaser container" data-zone="about" aria-labelledby="about-teaser-title">
     <h2 id="about-teaser-title">How I work</h2>
     <p>
       I start with the person who has the problem, and I question the brief until the real problem
@@ -74,3 +74,7 @@ const person = {
 
   <Lightbox items={lightboxItems} />
 </BaseLayout>
+
+<script>
+  import '../worlds/boot';
+</script>

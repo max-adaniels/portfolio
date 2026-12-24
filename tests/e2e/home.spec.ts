@@ -48,7 +48,7 @@ test('status tags', async ({ page }) => {
   const card = (slug: string) => page.locator(`.waypoint[data-slug="${slug}"]`);
   await expect(card('wishwreath').locator('.status-tag')).toHaveCount(0);
   await expect(card('stride').locator('.status-tag')).toHaveCount(0);
-  await expect(card('beautiful-you').locator('.status-tag')).toContainText('Launching soon');
+  await expect(card('beautiful-you').locator('.status-tag')).toHaveCount(0);
   await expect(card('smart-hydro').locator('.status-tag')).toHaveCount(0);
 });
 
@@ -79,7 +79,7 @@ test('principles strip and about teaser', async ({ page }) => {
 test('one section gap, not two, before "The work"', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await gotoClean(page, '/');
-  const last = await page.locator('.principles li').last().boundingBox();
+  const last = await page.locator('.principles ul').boundingBox();
   const title = await page.locator('#work-title').boundingBox();
   expect(title!.y - (last!.y + last!.height)).toBeLessThanOrEqual(96);
 });

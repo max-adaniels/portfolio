@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { WORLD_IDS, type WorldId } from '../../src/worlds/registry';
 
 const PAGES = [
   '/',
@@ -23,7 +24,7 @@ async function scan(page: Page, include?: string) {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
-async function prepare(page: Page, theme: 'light' | 'dark') {
+async function prepare(page: Page, theme: WorldId) {
   await page.addInitScript((t) => {
     try {
       localStorage.setItem('theme', t);
@@ -34,7 +35,7 @@ async function prepare(page: Page, theme: 'light' | 'dark') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 }
 
-for (const theme of ['light', 'dark'] as const) {
+for (const theme of WORLD_IDS) {
   test(`axe: every page, ${theme}`, async ({ page }) => {
     test.setTimeout(120_000);
     await prepare(page, theme);

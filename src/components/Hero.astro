@@ -7,7 +7,7 @@ interface Props {
 const { heading, positioning, whatIDo } = Astro.props;
 ---
 
-<section class="hero container" aria-labelledby="hero-title">
+<section class="hero container" data-zone="hero" aria-labelledby="hero-title">
   <h1 id="hero-title">{heading}</h1>
   <p class="positioning">{positioning}</p>
   <p class="what-i-do">{whatIDo}</p>
@@ -15,6 +15,9 @@ const { heading, positioning, whatIDo } = Astro.props;
     <a class="btn btn-primary" href="#contact">
       Let's talk
     </a>
+    <button type="button" class="btn btn-outline js-only" data-world-open>
+      Choose a world
+    </button>
     <!-- no whitespace before the ::after arrow, or it gets underlined -->
     <!-- prettier-ignore -->
     <a class="hero-link arrow-down" href="#work">See the work</a>

@@ -253,16 +253,23 @@ test.describe('lightbox motion', () => {
     await page.waitForTimeout(600);
     await page.locator('.lb-close').click();
     await page.locator('.lb-close').dispatchEvent('click');
-    await page.waitForTimeout(1200);
-    const names = await page
-      .locator('.waypoint[data-slug]')
-      .evaluateAll((cards) =>
-        cards.map((a) => [
-          a.getAttribute('data-slug'),
-          a.querySelector('img')!.style.viewTransitionName,
-        ]),
-      );
-    for (const [slug, name] of names) expect(name).toBe(`thumb-${slug}`);
+    // The names come back once the morph ends, which takes longer on a slow machine.
+    await expect(page.locator('#project-lightbox')).not.toHaveAttribute('open', '');
+    const misnamed = () =>
+      page
+        .locator('.waypoint[data-slug]')
+        .evaluateAll((cards) =>
+          cards
+            .map((a) => [
+              `thumb-${a.getAttribute('data-slug')}`,
+              a.querySelector('img')!.style.viewTransitionName,
+            ])
+            .filter(([want, name]) => name !== want),
+        );
+    await expect.poll(misnamed).toEqual([]);
+    // And they stay: the second close must not have saved the wrong ones to put back.
+    await page.waitForTimeout(600);
+    expect(await misnamed()).toEqual([]);
   });
 
   test('the hidden lightbox cannot be clicked through while it closes', async ({ page }) => {
@@ -286,47 +293,6 @@ test.describe('lightbox motion', () => {
     await page.locator('.waypoint[data-slug]').first().click();
     await expect(page.locator('#project-lightbox')).toHaveAttribute('open', '');
     expect((await content(page)).split(' ')[0]).toBe('none');
-  });
-});
-
-test.describe('theme switch', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-  const armDurations = () => {
-    const w = window as unknown as { __durs: Record<string, number> };
-    w.__durs = {};
-    const iv = setInterval(
-      () =>
-        document.getAnimations().forEach((a) => {
-          const p = (a.effect as KeyframeEffect | null)?.pseudoElement;
-          if (p) w.__durs[p] = Number(a.effect!.getTiming().duration);
-        }),
-      16,
-    );
-    setTimeout(() => clearInterval(iv), 1500);
-  };
-  const durations = (page: import('@playwright/test').Page) =>
-    page.evaluate(() => (window as unknown as { __durs: Record<string, number> }).__durs);
-
-  test('theme switch crossfades', async ({ page }) => {
-    await gotoClean(page, '/');
-    const before = await page.locator('html').getAttribute('data-theme');
-    await page.evaluate(armDurations);
-    await page.locator('.theme-toggle').first().click();
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? 'none');
-    await expect.poll(async () => (await durations(page))['::view-transition-old(root)']).toBe(250);
-  });
-
-  test('theme switch under reduced motion flips at once', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await gotoClean(page, '/');
-    const before = await page.locator('html').getAttribute('data-theme');
-    await page.evaluate(armDurations);
-    await page.locator('.theme-toggle').first().click();
-    const after = await page.locator('html').getAttribute('data-theme');
-    expect(after).not.toBe(before);
-    await page.waitForTimeout(500);
-    expect(await durations(page)).toEqual({});
-    expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe(after);
   });
 });
 

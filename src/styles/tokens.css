@@ -51,21 +51,10 @@
   --header-h: 64px;
 }
 
-[data-theme='dark'] {
-  --paper: #0e1522;
-  --paper-raised: #172033;
-  --ink: #e6ebf3;
-  --ink-muted: #a3aec2;
-  --rule: #2a3448;
-  --border-strong: #66728a;
-  --accent: #8fa8ff;
-  --on-accent: #0e1522;
-  --success: #7cc39a;
-  color-scheme: dark;
-}
-
+/* Without JavaScript, and in the simple world, the page follows the visitor's own setting. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root:not([data-theme]),
+  :root[data-theme='simple'] {
     --paper: #0e1522;
     --paper-raised: #172033;
     --ink: #e6ebf3;

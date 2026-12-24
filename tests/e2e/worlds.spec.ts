@@ -1,0 +1,235 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { WORLDS } from '../../src/worlds/registry';
+
+// Software rendering on CI is slow, so these check that things work, not how fast.
+test.describe.configure({ timeout: 120_000 });
+
+const csp: string = JSON.parse(readFileSync('vercel.json', 'utf8'))
+  .headers[0].headers.find((h: { key: string }) => h.key === 'Content-Security-Policy')
+  .value.replace(/;\s*upgrade-insecure-requests/, '');
+
+/** Serves pages with the live site's security policy, and collects every console error. */
+async function watch(page: Page): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.route(
+    (url) => !/\.\w+$/.test(url.pathname),
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        headers: { ...response.headers(), 'content-security-policy': csp },
+      });
+    },
+  );
+  return errors;
+}
+
+const html = (page: Page) => page.locator('html');
+const ready = (page: Page) =>
+  expect(html(page)).toHaveAttribute('data-world-ready', 'true', { timeout: 90_000 });
+const picker = (page: Page) => page.locator('dialog[open]');
+const pick = (page: Page, name: string) => page.getByRole('radio', { name: new RegExp(name) });
+
+for (const { id } of WORLDS.filter((w) => w.load)) {
+  test(`${id} runs under the live security policy, with a toy for every project`, async ({
+    page,
+  }) => {
+    const errors = await watch(page);
+    await page.goto(`/?world=${id}&3d=force`);
+    await ready(page);
+    for (const slug of ['smart-hydro', 'odyssey', 'beautiful-you', 'wishwreath', 'stride'])
+      await expect(
+        page.locator(`.stage[data-zone="${slug}"] .stage-controls :is(button, input)`).first(),
+      ).toBeAttached();
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Matchday: a cannon shot opens a project card, by button or by keyboard', async ({ page }) => {
+  const errors = await watch(page);
+  await page.goto('/?world=matchday&3d=force');
+  await ready(page);
+  const row = page.locator('.waypoint-row[data-slug="smart-hydro"]');
+  await expect(row).not.toHaveAttribute('data-hit');
+  // Shut or not, the words are there for a screen reader.
+  await expect(row.getByRole('link')).toContainText('hydroponic tower');
+  await row.locator('[data-control="fire"]').press('Enter');
+  await expect(row).toHaveAttribute('data-hit', 'true', { timeout: 60_000 });
+  await expect(page.locator('.md-score')).toHaveText('1-0');
+  expect(errors).toEqual([]);
+});
+
+for (const { id } of WORLDS.filter((w) => w.load))
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ])
+    test(`${id}: nothing on the page jumps when the 3D starts, ${width} wide`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName === 'webkit', 'only Chromium reports layout shifts');
+      await page.setViewportSize({ width, height });
+      await page.addInitScript(() => {
+        const w = window as unknown as { shift: number };
+        w.shift = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) w.shift += (e as unknown as { value: number }).value;
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(`/?world=${id}&3d=force`);
+      await ready(page);
+      await page.waitForTimeout(500);
+      const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift);
+      expect(shift).toBeLessThan(0.02);
+    });
+
+test('if the 3D cannot be downloaded, the page goes back to the plain one', async ({ page }) => {
+  await page.route(/engine\.[^/]*\.js/, (route) => route.abort());
+  await page.goto('/?world=matchday&3d=force');
+  await expect(html(page)).not.toHaveAttribute('data-world-on');
+  await expect(page.locator('.waypoint-thumb').first()).toBeVisible();
+});
+
+test('without 3D the page is the plain one, and nothing 3D is downloaded', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', (r) => scripts.push(r.url()));
+  await page.goto('/?3d=off');
+  await page.waitForTimeout(2500);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('.waypoint-thumb').first()).toBeVisible();
+  expect(scripts.filter((u) => /three|engine/.test(u))).toEqual([]);
+});
+
+test('the simple world is a plain page that never downloads any 3D', async ({ page }) => {
+  const errors = await watch(page);
+  const scripts: string[] = [];
+  page.on('request', (r) => scripts.push(r.url()));
+  await page.goto('/?world=simple&3d=force');
+  await page.waitForTimeout(2500);
+  await expect(html(page)).toHaveAttribute('data-theme', 'simple');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('.waypoint-thumb').first()).toBeVisible();
+  expect(scripts.filter((u) => /three|engine/.test(u))).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('the simple world follows the visitor’s light or dark setting', async ({ page }) => {
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/about?world=simple');
+  const light = await paper();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(paper).not.toBe(light);
+});
+
+test('leaving a 3D world for the simple one stops the 3D, and going back starts it', async ({
+  page,
+}) => {
+  const errors = await watch(page);
+  const go = (id: string) =>
+    page.evaluate((to) => {
+      document.documentElement.dataset.theme = to;
+      document.dispatchEvent(new CustomEvent('worldchange'));
+    }, id);
+  await page.goto('/?world=drawing-office&3d=force');
+  await ready(page);
+  await go('simple');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(html(page)).not.toHaveAttribute('data-world-on');
+  await expect(page.locator('.stage-controls')).toHaveCount(0);
+  await go('drawing-office');
+  await ready(page);
+  await expect(page.locator('canvas')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion keeps 3D off until it is asked for', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.removeItem('3d'));
+  await page.goto('/?world=drawing-office');
+  await page.waitForTimeout(2500);
+  await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+for (const path of ['/', '/about', '/work/stride']) {
+  test(`choose a world by keyboard on ${path}, and it sticks`, async ({ page }) => {
+    const errors = await watch(page);
+    await page.goto(path);
+    const before = (await html(page).getAttribute('data-theme'))!;
+    await page.locator('.site-header [data-world-open]').focus();
+    await page.keyboard.press('Enter');
+    await expect(picker(page)).toBeVisible();
+    await expect(picker(page).getByRole('radio')).toHaveCount(WORLDS.length);
+    await expect(picker(page).getByRole('radio', { checked: true })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(picker(page)).toHaveCount(0, { timeout: 30_000 });
+    await expect(html(page)).not.toHaveAttribute('data-theme', before);
+    const after = (await html(page).getAttribute('data-theme'))!;
+    await page.reload();
+    await expect(html(page)).toHaveAttribute('data-theme', after);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Escape closes the picker, changes nothing and returns focus', async ({ page }) => {
+  await page.goto('/about');
+  const before = (await html(page).getAttribute('data-theme'))!;
+  const trigger = page.locator('.site-header [data-world-open]');
+  await trigger.click();
+  await expect(picker(page)).toBeVisible();
+  await expect(pick(page, 'Matchday')).toBeAttached();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Escape');
+  await expect(picker(page)).toHaveCount(0);
+  await expect(html(page)).toHaveAttribute('data-theme', before);
+  await expect(trigger).toBeFocused();
+});
+
+test('starting 3D part way down keeps the visitor on the same project', async ({ page }) => {
+  await page.goto('/?world=drawing-office&3d=off');
+  await page.evaluate(() => {
+    history.replaceState(null, '', '/?3d=force');
+    document
+      .querySelector('.waypoint-row[data-slug="wishwreath"]')!
+      .scrollIntoView({ block: 'center', behavior: 'instant' });
+    document.dispatchEvent(new CustomEvent('world3dchange', { detail: true }));
+  });
+  await ready(page);
+  await expect(page.locator('.waypoint[data-slug="wishwreath"]')).toBeInViewport();
+});
+
+test('changing your mind while a world loads leaves nothing of it behind', async ({ page }) => {
+  const errors = await watch(page);
+  // First Light puts a clock on the page while it is still being built.
+  await page.goto('/?world=first-light&3d=force');
+  await expect(html(page)).toHaveAttribute('data-world-ready', 'false', { timeout: 30_000 });
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'drawing-office';
+    document.dispatchEvent(new CustomEvent('worldchange'));
+  });
+  await ready(page);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.callouts').first()).toBeAttached();
+  await expect(page.locator('.fl-clock')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a world link opens that world, but a later choice wins', async ({ page }) => {
+  await page.goto('/about?world=first-light');
+  await expect(html(page)).toHaveAttribute('data-theme', 'first-light');
+  await page.locator('.site-header [data-world-open]').click();
+  await expect(picker(page)).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(html(page)).toHaveAttribute('data-theme', 'matchday', { timeout: 30_000 });
+  await expect(picker(page)).toHaveCount(0, { timeout: 30_000 });
+  await page.reload();
+  await expect(html(page)).toHaveAttribute('data-theme', 'matchday');
+  await page.goto('/about?world=nonsense');
+  await expect(html(page)).toHaveAttribute('data-theme', 'matchday');
+});
