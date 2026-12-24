@@ -253,16 +253,23 @@ test.describe('lightbox motion', () => {
     await page.waitForTimeout(600);
     await page.locator('.lb-close').click();
     await page.locator('.lb-close').dispatchEvent('click');
-    await page.waitForTimeout(1200);
-    const names = await page
-      .locator('.waypoint[data-slug]')
-      .evaluateAll((cards) =>
-        cards.map((a) => [
-          a.getAttribute('data-slug'),
-          a.querySelector('img')!.style.viewTransitionName,
-        ]),
-      );
-    for (const [slug, name] of names) expect(name).toBe(`thumb-${slug}`);
+    // The names come back once the morph ends, which takes longer on a slow machine.
+    await expect(page.locator('#project-lightbox')).not.toHaveAttribute('open', '');
+    const misnamed = () =>
+      page
+        .locator('.waypoint[data-slug]')
+        .evaluateAll((cards) =>
+          cards
+            .map((a) => [
+              `thumb-${a.getAttribute('data-slug')}`,
+              a.querySelector('img')!.style.viewTransitionName,
+            ])
+            .filter(([want, name]) => name !== want),
+        );
+    await expect.poll(misnamed).toEqual([]);
+    // And they stay: the second close must not have saved the wrong ones to put back.
+    await page.waitForTimeout(600);
+    expect(await misnamed()).toEqual([]);
   });
 
   test('the hidden lightbox cannot be clicked through while it closes', async ({ page }) => {
