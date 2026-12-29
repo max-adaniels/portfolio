@@ -3,8 +3,11 @@ import type { WebGLRenderer } from 'three';
 /** Project slugs, in the order the stations appear on the page. */
 export type Slug = 'smart-hydro' | 'odyssey' | 'beautiful-you' | 'wishwreath' | 'stride';
 
-/** Page areas that pass pointer input to the world. A station's zone is its project slug. */
-export type Zone = 'hero' | 'principles' | 'about' | 'contact' | Slug;
+/**
+ * Page areas that pass pointer input to the world. A station's zone is its project slug.
+ * `pitch` is Matchday's own: the whole screen while the cannon is being driven.
+ */
+export type Zone = 'hero' | 'principles' | 'about' | 'contact' | 'pitch' | Slug;
 
 export interface StationState {
   slug: Slug;

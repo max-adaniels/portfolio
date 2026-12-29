@@ -38,22 +38,42 @@ await page.goto(`${url}/?world=${world}&3d=force`);
 await page.waitForSelector('html[data-world-ready="true"]', { state: 'attached', timeout: 45_000 });
 await page.waitForTimeout(900);
 for (const j of at) {
-  await page.evaluate((n) => {
-    const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
-    const mid = (sel: string) => {
-      const el = document.querySelector(sel)!;
-      return top(el) + el.getBoundingClientRect().height / 2 - innerHeight / 2;
-    };
-    const rows = [...document.querySelectorAll('.waypoint-row')];
-    let y: number;
-    if (n >= 8) y = document.documentElement.scrollHeight;
-    else if (n >= 7) y = mid('.about-teaser');
-    else if (n >= 2) {
-      const row = rows[Math.floor(n) - 2];
-      y = top(row) + (n % 1) * (row.getBoundingClientRect().height - innerHeight);
-    } else y = n * mid('.principles');
-    scrollTo({ top: y, behavior: 'instant' });
-  }, j);
+  // Matchday has places rather than a page to scroll: go to the one for this number.
+  if (world === 'matchday' && j >= 1)
+    await page.evaluate(
+      (place) => {
+        const click = (sel: string) => document.querySelector<HTMLElement>(sel)!.click();
+        click(`.md-pick[data-place="${place}"]`);
+      },
+      [
+        'principles',
+        'smart-hydro',
+        'odyssey',
+        'beautiful-you',
+        'wishwreath',
+        'stride',
+        'about',
+        'contact',
+      ][Math.min(8, Math.floor(j)) - 1],
+    );
+  if (world === 'matchday') await page.waitForTimeout(3500);
+  else
+    await page.evaluate((n) => {
+      const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
+      const mid = (sel: string) => {
+        const el = document.querySelector(sel)!;
+        return top(el) + el.getBoundingClientRect().height / 2 - innerHeight / 2;
+      };
+      const rows = [...document.querySelectorAll('.waypoint-row')];
+      let y: number;
+      if (n >= 8) y = document.documentElement.scrollHeight;
+      else if (n >= 7) y = mid('.about-teaser');
+      else if (n >= 2) {
+        const row = rows[Math.floor(n) - 2];
+        y = top(row) + (n % 1) * (row.getBoundingClientRect().height - innerHeight);
+      } else y = n * mid('.principles');
+      scrollTo({ top: y, behavior: 'instant' });
+    }, j);
   await page.waitForTimeout(1400);
   const file = join(outDir, `${world}-${name}${mobile ? '-mobile' : ''}-${j}.png`);
   await page.screenshot({ path: file });

@@ -31,6 +31,8 @@ const GRAVITY = 15;
 
 export interface Target {
   at: Vector3;
+  /** How high its sign hangs, if not just above the target. */
+  top?: number;
   /** Metres from the middle that still count as a hit. */
   r: number;
 }
@@ -243,24 +245,6 @@ export function buildCannon(shared: Shared, high: boolean, football: Mesh, reduc
     return one;
   });
 
-  // A hanging deck for the shots taken from high above the pitch.
-  const deck = new Group();
-  const cable = (x: number, z: number) =>
-    new CylinderGeometry(0.006, 0.006, 30, 6).translate(x, 15, z);
-  deck.add(
-    new Mesh(
-      merge([
-        new BoxGeometry(2.3, 0.1, 3.4).translate(0, -0.06, 0.5),
-        cable(-1.1, -1.1),
-        cable(1.1, -1.1),
-        cable(-1.1, 2.1),
-        cable(1.1, 2.1),
-      ]),
-      iron,
-    ),
-  );
-  gun.add(deck);
-
   // ---- Footballs ----
   const rounds: Round[] = Array.from({ length: high ? 6 : 3 }, () => {
     const mesh = football.clone();
@@ -346,6 +330,7 @@ export function buildCannon(shared: Shared, high: boolean, football: Mesh, reduc
   const tint = new Color();
   let yaw = 0;
   let pitch = 0.1;
+  let rolled = 0;
   let last: Round | null = null;
   let next = 0;
 
@@ -357,8 +342,9 @@ export function buildCannon(shared: Shared, high: boolean, football: Mesh, reduc
     const wantPitch = clamp(Math.atan2(local.y, Math.hypot(local.x, local.z)), -0.5, 1);
     yaw = dt ? damp(yaw, wantYaw, 9, dt) : wantYaw;
     pitch = dt ? damp(pitch, wantPitch, 9, dt) : wantPitch;
-    wheels[0].rotation.x = -yaw * 0.9;
-    wheels[1].rotation.x = yaw * 0.9;
+    // Rolling along, plus one wheel each way as the barrel comes round.
+    wheels[0].rotation.x = -rolled / WHEEL_R - yaw * 0.9;
+    wheels[1].rotation.x = -rolled / WHEEL_R + yaw * 0.9;
     turret.rotation.y = yaw;
     barrel.rotation.x = pitch;
   }
@@ -366,7 +352,10 @@ export function buildCannon(shared: Shared, high: boolean, football: Mesh, reduc
   return {
     group,
     gun,
-    deck,
+    /** Turns the wheels by this many metres. */
+    roll(metres: number) {
+      rolled += metres;
+    },
     /** Where the barrel points, in the world. */
     aim,
     get busy() {
@@ -406,8 +395,6 @@ export function buildCannon(shared: Shared, high: boolean, football: Mesh, reduc
       kit.color.copy(tint.copy(shared.uKitA.value));
       point(dt);
       kick.position.z = Math.max(0, recoil.step(dt)) * 0.9;
-      // The gun moves with the camera, so its smoke does too.
-      smoke.at.copy(muzzle(from));
       smoke.step(dt);
       scraps.step(dt);
 

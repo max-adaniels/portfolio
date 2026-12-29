@@ -27,6 +27,8 @@ if (header && menuButton) {
   menuButton.addEventListener('click', () => setOpen(!header.classList.contains('menu-open')));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && header.classList.contains('menu-open')) {
+      // Spent on the menu: Matchday also listens for Escape.
+      e.preventDefault();
       setOpen(false);
       menuButton.focus();
     }

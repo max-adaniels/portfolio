@@ -51,6 +51,8 @@ test('dots fill as the route reaches them', async ({ page }) => {
 
 // The moment the line's drawn tip touches a dot, that dot is filled, and not before.
 test('each dot fills exactly when the line reaches it', async ({ page }) => {
+  // Walks the whole page 8px at a time, which takes WebKit up to 30 seconds on CI.
+  test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await gotoClean(page, '/');
   const mismatches = await page.evaluate(async () => {

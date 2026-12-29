@@ -48,18 +48,152 @@ for (const { id } of WORLDS.filter((w) => w.load)) {
   });
 }
 
-test('Matchday: a cannon shot opens a project card, by button or by keyboard', async ({ page }) => {
-  const errors = await watch(page);
-  await page.goto('/?world=matchday&3d=force');
-  await ready(page);
-  const row = page.locator('.waypoint-row[data-slug="smart-hydro"]');
-  await expect(row).not.toHaveAttribute('data-hit');
-  // Shut or not, the words are there for a screen reader.
-  await expect(row.getByRole('link')).toContainText('hydroponic tower');
-  await row.locator('[data-control="fire"]').press('Enter');
-  await expect(row).toHaveAttribute('data-hit', 'true', { timeout: 60_000 });
-  await expect(page.locator('.md-score')).toHaveText('1-0');
-  expect(errors).toEqual([]);
+test.describe('Matchday, the world you drive round', () => {
+  // Flights and shots take many frames, and CI draws them without a graphics card.
+  test.describe.configure({ timeout: 300_000 });
+  test.use({ viewport: { width: 800, height: 600 } });
+
+  const stop = (page: Page, name: string) =>
+    expect(html(page)).toHaveAttribute('data-match-stop', name, { timeout: 60_000 });
+  const card = (page: Page) =>
+    page.locator('.waypoint-row[data-slug="smart-hydro"]').getByRole('link');
+
+  test('it fills the screen without scrolling, and a shot opens a project', async ({ page }) => {
+    const errors = await watch(page);
+    await page.goto('/?world=matchday&3d=force');
+    await expect(page.locator('.hero h1')).toBeVisible();
+    await ready(page);
+    await page.mouse.wheel(0, 2000);
+    expect(await page.evaluate(() => [scrollY, document.documentElement.scrollHeight])).toEqual([
+      0,
+      await page.evaluate(() => innerHeight),
+    ]);
+    await expect(card(page)).toBeHidden();
+
+    await page.getByRole('button', { name: 'Take the pitch' }).press('Enter');
+    await stop(page, 'roam');
+    await expect(page.locator('.hero h1')).toBeHidden();
+    const pick = page
+      .getByRole('navigation', { name: 'Targets' })
+      .getByRole('button', { name: 'SmartHydro' });
+    await pick.press('Enter');
+    await stop(page, 'smart-hydro');
+    await expect(card(page)).toBeVisible();
+    await expect(card(page)).toBeFocused();
+    await expect(page.locator('.md-score')).toHaveText('1-0');
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Next goes on to another project, and Escape back to the cannon', async ({ page }) => {
+    const errors = await watch(page);
+    await page.goto('/?world=matchday&3d=force#smart-hydro');
+    await ready(page);
+    await stop(page, 'smart-hydro');
+    await expect(card(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Next: Odyssey' }).press('Enter');
+    await stop(page, 'odyssey');
+    await expect(card(page)).toBeHidden();
+    await page.keyboard.press('Escape');
+    await stop(page, 'roam');
+    expect(errors).toEqual([]);
+  });
+
+  test('keys drive the cannon and fire it', async ({ page }) => {
+    const errors = await watch(page);
+    await page.goto('/?world=matchday&3d=force');
+    await ready(page);
+    const sign = page.locator('.md-sign', { hasText: 'SmartHydro' });
+    const where = () => sign.getAttribute('style');
+    // The first key takes the pitch.
+    await page.keyboard.press('w');
+    await stop(page, 'roam');
+    await expect.poll(where, { timeout: 60_000 }).toContain('translate');
+    const before = await where();
+    await page.keyboard.down('ArrowUp');
+    await expect.poll(where, { timeout: 60_000 }).not.toBe(before);
+    await page.keyboard.up('ArrowUp');
+    // Something is always straight ahead from the start: the big screen, or the goal under it.
+    await page.keyboard.press('Space');
+    await expect(html(page)).toHaveAttribute('data-match-stop', /beautiful-you|contact/, {
+      timeout: 60_000,
+    });
+    expect(errors).toEqual([]);
+  });
+
+  test('coming back, Space fires where the cannon points, not at the last button', async ({
+    page,
+  }) => {
+    await page.goto('/?world=matchday&3d=force');
+    await ready(page);
+    await page.keyboard.press('Space');
+    await stop(page, 'roam');
+    const sheet = page.getByRole('navigation', { name: 'Targets' });
+    const pick = sheet.getByRole('button', { name: 'SmartHydro' });
+    await pick.press('Enter');
+    await stop(page, 'smart-hydro');
+    // Signs belong to the view from the cannon.
+    await expect(page.locator('.md-sign:not([hidden])')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await stop(page, 'roam');
+    await expect(pick).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('.md-pitch')).toBeFocused();
+  });
+
+  test('Escape closes the menu before the open project', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 900 });
+    await page.goto('/?world=matchday&3d=force#odyssey');
+    await ready(page);
+    await stop(page, 'odyssey');
+    const menu = page.locator('.menu-button');
+    await menu.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await stop(page, 'odyssey');
+    await page.keyboard.press('Escape');
+    await stop(page, 'roam');
+  });
+
+  test('the opening words fit a short screen', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/?world=matchday&3d=force');
+    await ready(page);
+    const [name, header] = await Promise.all(
+      ['.hero h1', '.site-header'].map((s) => page.locator(s).boundingBox()),
+    );
+    expect(name!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  });
+
+  test('contact links open the contact panel, on this page and from another', async ({ page }) => {
+    await page.goto('/?world=matchday&3d=force');
+    await ready(page);
+    const email = page.locator('.contact-address');
+    await expect(email).toBeHidden();
+    await page.locator('.site-header .header-cta').click();
+    await stop(page, 'contact');
+    await expect(email).toBeVisible();
+    await page.goto('/about');
+    await page.goto('/?world=matchday&3d=force#contact');
+    await ready(page);
+    await stop(page, 'contact');
+    await expect(email).toBeVisible();
+  });
+
+  test('leaving for another world puts the page back', async ({ page }) => {
+    await page.goto('/?world=matchday&3d=force');
+    await ready(page);
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'simple';
+      document.dispatchEvent(new CustomEvent('worldchange'));
+    });
+    await expect(page.locator('canvas')).toHaveCount(0);
+    await expect(page.locator('.md-pitch, .md-sheet, .md-bar')).toHaveCount(0);
+    await expect(html(page)).not.toHaveAttribute('data-match-stop');
+    await page.mouse.wheel(0, 900);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  });
 });
 
 for (const { id } of WORLDS.filter((w) => w.load))
