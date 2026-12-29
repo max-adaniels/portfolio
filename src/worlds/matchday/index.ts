@@ -1,5 +1,5 @@
-// Matchday: a floodlit ground on a clear night, and you are the cannon. Each project has a target;
-// put a football through it and the card says what the project is about.
+// Matchday: a floodlit ground on a clear night, and you are the cannon. Drive round it: everything on
+// the page is a target somewhere in the ground, and hitting one flies you there and opens it.
 import {
   ACESFilmicToneMapping,
   Color,
@@ -28,16 +28,18 @@ import {
   lerp,
   smoothstep,
 } from '../kit';
-import type { Control, Frame, Slug, StationState, WorldModule } from '../types';
+import type { Frame, Slug, WorldModule } from '../types';
 import { BALL_R, buildBall, SPOT } from './ball';
-import { buildCamera } from './camera';
+import { buildCamera, STOPS, type Place, type Stop } from './camera';
 import { buildCannon, type Target } from './cannon';
 import { FONT, HALF_L, KIT, LAMPS, makeShared, Spring } from './common';
+import { buildDrive } from './drive';
 import { buildGoals, buildShot, type Outcome } from './goal';
 import { buildGround } from './ground';
+import { buildHud } from './hud';
 import { buildHydro, TOWER } from './hydro';
 import { buildPitch } from './pitch';
-import { buildRun } from './run';
+import { buildRun, FINISH_LINE } from './run';
 import { buildScreens, type Board } from './screen';
 import { buildSub, SUB } from './sub';
 import { buildTifo } from './tifo';
@@ -45,53 +47,20 @@ import { buildWeather } from './weather';
 
 const HOME = 'SIMPLE';
 const AWAY = 'COMPLICATED';
-const TOUCHES = {
-  football: [
-    'Kick-off',
-    'Roll it out',
-    'First shot',
-    'Top tier',
-    'Big screen',
-    'Short range',
-    'From the gantry',
-    'Reload',
-    'Free kick',
-  ],
-  rugby: [
-    'Kick-off',
-    'Roll it out',
-    'First shot',
-    'Top tier',
-    'Big screen',
-    'Short range',
-    'From the gantry',
-    'Reload',
-    'Conversion',
-  ],
+/** What to aim at. Every part of the page is somewhere in the ground. */
+const TARGETS: Record<Place, Target> = {
+  'smart-hydro': { at: new Vector3(TOWER.x, 4.4, TOWER.z), r: 2.4, top: 8.4 },
+  odyssey: { at: new Vector3(56, 17, -18), r: 7 },
+  'beautiful-you': { at: new Vector3(0, 17.2, -83), r: 7, top: 31 },
+  wishwreath: { at: new Vector3(SUB.x, 1.4, SUB.z), r: 1.8, top: 4.9 },
+  stride: { at: new Vector3(FINISH_LINE.x, 1.6, FINISH_LINE.z), r: 2, top: 6 },
+  principles: { at: new Vector3(0, 1.4, HALF_L), r: 2 },
+  about: { at: new Vector3(34, 1.6, -HALF_L), r: 1.8 },
+  contact: { at: new Vector3(0, 1.4, -HALF_L), r: 2 },
 };
-/** What to aim at, at each project. */
-const TARGETS: Record<Slug, Target> = {
-  'smart-hydro': { at: new Vector3(TOWER.x, 4.4, TOWER.z), r: 1.7 },
-  odyssey: { at: new Vector3(56, 17, -18), r: 8 },
-  'beautiful-you': { at: new Vector3(0, 17.2, -83), r: 7 },
-  wishwreath: { at: new Vector3(SUB.x, 1.15, SUB.z), r: 1.15 },
-  stride: { at: new Vector3(-1, 0.3, -20), r: 6 },
-};
-/** Where the cannon sits: a spot on the pitch, or a place on screen and metres in front of the camera. */
-type Post = { at: Vector3 } | { x: number; y: number; far: number };
-const POSTS: { wide: Post; tall: Post }[] = [
-  { wide: { x: 0.44, y: -0.42, far: 7 }, tall: { x: 0.3, y: 0.2, far: 9 } },
-  { wide: { at: new Vector3(0.9, 0, 3.6) }, tall: { at: new Vector3(-0.6, 0, 3.6) } },
-  { wide: { x: -0.12, y: -0.5, far: 8.6 }, tall: { x: -0.1, y: -0.4, far: 9.5 } },
-  ...Array.from({ length: 4 }, () => ({
-    wide: { x: 0, y: -0.5, far: 5.4 },
-    tall: { x: 0, y: -0.36, far: 7.5 },
-  })),
-  { wide: { x: 0.66, y: -0.5, far: 6 }, tall: { x: 0.5, y: 0.1, far: 8 } },
-  { wide: { at: new Vector3(0, 0, SPOT.z + 1.7) }, tall: { at: new Vector3(0, 0, SPOT.z + 1.7) } },
-];
-/** How noisy the ground is at each stop. */
-const NOISE = [0.34, 0.2, 0.12, 0.42, 0.18, 0.22, 0.3, 0.2, 0.42];
+/** Where the cannon stands to take the free kick. */
+const FREE_KICK = new Vector3(0, 0, SPOT.z + 1.7);
+/** When each floodlight comes on, in seconds. */
 const FIRE = [0.35, 0.95, 1.6, 2.1];
 
 const world: WorldModule = {
@@ -195,6 +164,8 @@ const world: WorldModule = {
     // ---- State ----
     let rugby = false;
     let score = 0;
+    /** Targets found so far. */
+    let hits = 0;
     let checks = 0;
     let lastCheck = 0;
     let near8 = 0;
@@ -212,7 +183,6 @@ const world: WorldModule = {
     let codeR = 0;
     let cheer = 0;
     const code = new Spring(0, 0, 30, 6.5);
-    const kitName = () => (rugby ? 'rugby' : 'football');
     const kitCss = () => (rugby ? { a: '#00603a', b: '#ffc02e' } : { a: '#c1121f', b: '#ffffff' });
 
     let boardLine = '';
@@ -322,198 +292,234 @@ const world: WorldModule = {
       cheer = Math.max(cheer, 0.4);
     };
 
-    // ---- The cannon ----
-    const ray = new Raycaster();
-    const plane = new Plane();
-    const facing = new Vector3();
-    /** The project cards. Each one stays shut until its target has been hit. */
-    const cards = new Map(
-      [...document.querySelectorAll<HTMLElement>('.waypoint-row')].map(
-        (row) => [row.dataset.slug as Slug, row] as const,
-      ),
-    );
+    // ---- Where the visitor is: driving, or looking at something they hit ----
+    const drive = buildDrive();
+    const hud = buildHud(ctx, TARGETS, {
+      choose,
+      back: () => enter('roam'),
+      pad(x, y) {
+        drive.pad.forward = -y;
+        drive.pad.turn = -x;
+      },
+    });
+    let stop: Stop = 'intro';
+    /** Seconds since the camera arrived at the current stop. */
+    let stayed = 0;
+    let played = 0;
+    const isProject = (at: string): at is Slug => at in REACT;
+    const roaming = () => stop === 'roam' || stop === 'intro';
+
+    /** What each project does when it is hit, or tapped once it is open. */
     const REACT: Record<Slug, () => void> = {
       'smart-hydro': () => hydro.push(260),
       odyssey: flipTifo,
       'beautiful-you'() {
-        wipeTouched = true;
-        screens.wipe.target = 1;
-        ctx.syncControl('beautiful-you', 'wipe', 100);
+        wipeTouched = false;
+        stayed = 0;
       },
       wishwreath: () => sub.nudge(),
       stride() {
-        runTouched = true;
-        run.set(1);
-        ctx.syncControl('stride', 'run', 100);
+        runTouched = false;
+        stayed = 0;
       },
     };
-    const land = (slug: Slug) => {
-      REACT[slug]();
+
+    /** The address keeps up, so Back from a case study returns to the same place. */
+    function setHash(hash: string): void {
+      history.replaceState(history.state, '', location.pathname + location.search + hash);
+    }
+    function enter(to: Stop, focus = true): void {
+      if (to === stop) return;
+      const left = stop;
+      stop = to;
+      stayed = 0;
+      runTouched = wipeTouched = false;
+      drive.release();
+      // The free kick is taken from its own spot, so the cannon rolls up to it.
+      drive.park(to === 'contact' ? FREE_KICK : null);
+      if (left === 'odyssey') tifo.flip(false);
+      if (left === 'wishwreath') {
+        sub.turn.set(0);
+        sub.release();
+      }
+      if (left === 'contact') shot.reset();
+      if (to === 'odyssey') tifo.flip(true);
+      else if (isProject(to)) REACT[to]();
+      hud.show(to, focus);
+      setHash(to === 'intro' ? '' : to === 'roam' ? '#work' : `#${to}`);
+    }
+
+    function land(place: Place): void {
       cheer = Math.max(cheer, 0.8);
       if (!ctx.reduced) rig.shake(0.3);
-      const card = cards.get(slug);
-      if (!card || card.dataset.hit === 'true') return;
-      card.dataset.hit = 'true';
-      pulse = Math.max(pulse, 0.45);
-      score += 1;
-      setScore();
-      put({ main: 'ON TARGET', top: `${HOME} ${score}  ${AWAY} 0`, loud: true }, 2.6, true);
-      ctx.announce(`On target. ${card.dataset.title} is open.`);
-    };
-    /** Where a point on screen is, level with the target. */
-    const sight = (x: number, y: number, at: Vector3, out: Vector3) => {
+      const first = hud.found(place);
+      if (first) {
+        hits++;
+        score++;
+        setScore();
+        pulse = Math.max(pulse, 0.45);
+      }
+      const all = first && hits === hud.order.length;
+      if (all) {
+        party = 1;
+        weather.fire();
+        startWave(0.25, 1);
+      }
+      put(
+        {
+          main: all ? 'CLEAN SWEEP' : 'ON TARGET',
+          top: `${HOME} ${score}  ${AWAY} 0`,
+          loud: true,
+        },
+        all ? 6 : 2.6,
+        true,
+      );
+      // Another ball got there first.
+      if (!roaming()) return;
+      ctx.announce(`On target. ${hud.nameOf(place)} is open.`);
+      enter(place);
+    }
+    const fireAt = (place: Place) => cannon.fire(TARGETS[place].at.clone(), () => land(place));
+    /** From the team sheet: turn to face it and fire, or go straight there from another one. */
+    function choose(place: Place): void {
+      if (!roaming()) return enter(place);
+      if (stop === 'intro') enter('roam', false);
+      drive.face(TARGETS[place].at, () => fireAt(place));
+    }
+
+    // ---- Aiming ----
+    const ray = new Raycaster();
+    const grass = new Plane(new Vector3(0, 1, 0), 0);
+    /** Where the mouse is over the pitch, or null for touch and keyboard. */
+    let mouse: { x: number; y: number } | null = null;
+    let locked: Place | null = null;
+    /** The spot a point on screen is over: the grass, or a long way off. */
+    const sight = (x: number, y: number, out: Vector3) => {
       ray.setFromCamera(new Vector2(x, y), rig.camera);
-      plane.setFromNormalAndCoplanarPoint(rig.camera.getWorldDirection(facing), at);
-      if (!ray.ray.intersectPlane(plane, out)) out.copy(at);
-      out.y = Math.max(out.y, 0.1);
+      const hit = ray.ray.intersectPlane(grass, out);
+      if (!hit || hit.distanceTo(rig.camera.position) > 75) ray.ray.at(75, out);
       return out;
     };
-    const fireAt = (slug: Slug, x?: number, y?: number) => {
-      const { at, r } = TARGETS[slug];
-      const to = x === undefined || y === undefined ? at.clone() : sight(x, y, at, new Vector3());
-      const good = to.distanceTo(at) <= r * 1.15;
-      cannon.fire(to, good ? () => land(slug) : null);
-      cheer = Math.max(cheer, 0.3);
-      if (!good) ctx.announce('Missed. Go again.');
+    /** The target under a point on screen. */
+    const under = (x: number, y: number): Place | null => {
+      const px = (x * 0.5 + 0.5) * ctx.width;
+      const py = (0.5 - y * 0.5) * ctx.height;
+      let best: Place | null = null;
+      let near = 1;
+      for (const s of hud.seen) {
+        const d = Math.hypot(s.x - px, s.y - py) / (s.r * 1.15);
+        if (d < near) [near, best] = [d, s.place];
+      }
+      return best;
     };
-    const fireButton = (slug: Slug): Control => ({
-      kind: 'button',
-      id: 'fire',
-      label: 'Fire',
-      onPress: () => fireAt(slug),
-    });
-    /** Where the pointer is over a project's stage, or null to rest on the target. */
-    let look: { slug: Slug; x: number; y: number } | null = null;
-    const isProject = (zone: string): zone is Slug => zone in TARGETS;
+    /** The target the cannon is most nearly facing. */
+    const ahead = (): Place | null => {
+      let best: Place | null = null;
+      let near = ctx.width * (ctx.width < ctx.height ? 0.4 : 0.2);
+      for (const s of hud.seen) {
+        const d = Math.abs(s.x - ctx.width / 2);
+        if (d < near) [near, best] = [d, s.place];
+      }
+      return best;
+    };
+    function fire(x?: number, y?: number): void {
+      // Nothing is lined up yet on the opening screen, so the first press only takes the pitch.
+      if (stop === 'intro') return enter('roam', false);
+      const place = x === undefined || y === undefined ? locked : under(x, y);
+      cheer = Math.max(cheer, 0.3);
+      if (place) return fireAt(place);
+      cannon.fire(sight(x ?? 0, y ?? 0.12, new Vector3()), null);
+      ctx.announce('Missed. Go again.');
+    }
 
-    const spots = [new Vector3(), new Vector3()];
-    const headings = [0, 0];
-    /** Puts the cannon in front of the camera, or on its mark when the camera comes to it. */
-    function place(smooth: number, stations: readonly StationState[], near: (i: number) => number) {
-      const camera = rig.camera;
-      const tall = ctx.width / ctx.height < 0.8;
-      const from = clamp(Math.floor(smooth), 0, 7);
-      const high_ = smoothstep(4, 8, camera.position.y);
-      camera.getWorldDirection(facing);
-      const heading = Math.atan2(-facing.x, -facing.z);
-      for (const n of [0, 1]) {
-        const post = POSTS[from + n][tall ? 'tall' : 'wide'];
-        if ('at' in post) {
-          spots[n].copy(post.at);
-          headings[n] = 0;
-          continue;
+    // ---- Keys and links ----
+    const listening = new AbortController();
+    const { signal: until } = listening;
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (document.querySelector('dialog[open]')) return;
+        if (e.code === 'Escape' && !roaming()) return enter('roam');
+        const on = e.target instanceof Element ? e.target : document.body;
+        if (!roaming() || on.closest('input, select, textarea')) return;
+        if (drive.key(e.code, true)) {
+          e.preventDefault();
+          hud.leaveSheet();
+          if (stop === 'intro') {
+            // Taking the pitch lets go of every key, so press this one again.
+            enter('roam', false);
+            drive.key(e.code, true);
+          }
+        } else if (e.code === 'Space' && !on.closest('a, button, summary')) {
+          e.preventDefault();
+          if (!e.repeat) fire();
         }
-        const st = stations[from + n - 2];
-        const x = (st?.stageX ?? 0) + post.x;
-        const y = st && tall ? st.stageY + post.y : post.y;
-        ray.setFromCamera(new Vector2(x, y), camera);
-        spots[n]
-          .copy(ray.ray.direction)
-          .multiplyScalar(post.far / ray.ray.direction.dot(facing))
-          .add(camera.position);
-        spots[n].y = (spots[n].y - 0.9) * high_;
-        headings[n] = heading;
-      }
-      const e = smoothstep(0.06, 0.94, clamp(smooth - from));
-      const gun = cannon.gun;
-      gun.position.lerpVectors(spots[0], spots[1], e);
-      const turn = Math.atan2(
-        Math.sin(headings[1] - headings[0]),
-        Math.cos(headings[1] - headings[0]),
-      );
-      gun.rotation.set(
-        Math.asin(facing.y) * 0.55 * high_ * (1 - near(1)),
-        headings[0] + turn * e,
-        0,
-        'YXZ',
-      );
-      cannon.deck.visible = high_ > 0.5;
-    }
-    function point(smooth: number, stations: readonly StationState[], dt: number) {
-      const stop = clamp(Math.round(smooth), 0, 8);
-      const st = stations[stop - 2];
-      const target = st ? TARGETS[st.slug] : null;
-      if (stop === 8) cannon.aim.copy(SPOT).add(shot.way);
-      else if (cannon.busy) {
-        // Hold still until the ball has landed.
-      } else if (st && look?.slug === st.slug) sight(look.x, look.y, target!.at, cannon.aim);
-      else if (target) cannon.aim.copy(target.at);
-      else {
-        rig.camera.getWorldDirection(facing);
-        cannon.aim
-          .copy(rig.camera.position)
-          .addScaledVector(facing, 60)
-          .setY(stop === 1 ? 7 : 20);
-      }
-      const shut = st && cards.get(st.slug)?.dataset.hit !== 'true';
-      // Scrolled well past without shooting: it goes off by itself, so nobody misses a project.
-      if (st && shut && st.local > 0.55 && st.local < 1 && !cannon.busy) fireAt(st.slug);
-      const arrived = st ? smoothstep(0.5, 0.15, Math.abs(smooth - stop)) : 0;
-      cannon.step(dt, rig.camera, target, shut ? arrived : 0);
-    }
+      },
+      { signal: until },
+    );
+    window.addEventListener('keyup', (e) => drive.key(e.code, false), { signal: until });
+    window.addEventListener('blur', () => drive.release(), { signal: until });
+    // Links to parts of the page go to where those parts are in here.
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href]');
+        if (!link || link.origin !== location.origin || link.pathname !== location.pathname) return;
+        const to = link.hash === '#contact' ? 'contact' : link.hash === '#work' ? 'roam' : null;
+        if (!to) return;
+        e.preventDefault();
+        enter(to);
+      },
+      { signal: until },
+    );
 
     // ---- Every frame ----
-    const adjust = (pos: Vector3, to: Vector3, near: (i: number) => number): number => {
+    const adjust = (pos: Vector3, to: Vector3): number => {
       const tall = ctx.width / ctx.height < 0.8;
-      let zoom = 1;
-      const n5 = near(5);
-      if (n5 > 0) {
+      if (stop === 'wishwreath') {
         // Swing round the present, dipping a little as the camera passes the side.
-        const a = sub.turn.x * n5;
+        const c = Math.cos(sub.turn.x);
+        const s = Math.sin(sub.turn.x);
         const dx = pos.x - SUB.x;
         const dz = pos.z - SUB.z;
-        const c = Math.cos(a);
-        const s = Math.sin(a);
         pos.x = SUB.x + dx * c + dz * s;
         pos.z = SUB.z - dx * s + dz * c;
         pos.y += Math.abs(s) * 0.7;
-      }
-      const n6 = near(6);
-      if (n6 > 0) {
-        const a = (view6 - 0.5) * 0.5 * n6;
-        const dx = pos.x - to.x;
-        const dz = pos.z - to.z;
-        pos.x = to.x + dx * Math.cos(a) + dz * Math.sin(a);
-        pos.z = to.z - dx * Math.sin(a) + dz * Math.cos(a);
-      }
-      const n3 = near(3);
-      // A phone only fits half the map, so it pans the length of the stand.
-      if (n3 > 0) pos.z += (view3 - 0.5) * (tall ? 34 : 9) * n3;
-      if (n3 > 0 && tall) to.z += (view3 - 0.5) * 34 * n3;
-      const n4 = near(4);
-      if (n4 > 0) pos.z -= view4 * 5 * n4;
-      const n2 = near(2);
-      if (n2 > 0) pos.y += view2 * 1.1 * n2;
-      if (near8 > 0.2 && !ctx.reduced) {
+      } else if (stop === 'odyssey' && tall && !ctx.reduced) {
+        // A phone only fits half the map, so it pans the length of the stand.
+        const pan = Math.sin(time * 0.3) * 15;
+        pos.z += pan;
+        to.z += pan;
+      } else if (stop === 'contact' && !ctx.reduced) {
         // Push in behind the ball, then crane up to the screen when it goes in.
         const fly = shot.phase === 'ready' ? 0 : 1;
         chase = damp(chase, fly, fly ? 3.2 : 4, dtNow);
         const up = smoothstep(0, 1, partyCam);
-        pos.z -= chase * 4.6 * near8;
-        pos.y += (chase * 0.35 + up * 1.2) * near8;
+        pos.z -= chase * 4.6;
+        pos.y += chase * 0.35 + up * 1.2;
         to.lerp(
           aimV.set(shot.pos.x * 0.45, clamp(shot.pos.y * 0.5 + 1.2, 1, 5), -52.5),
-          chase * 0.55 * near8 * (1 - up),
+          chase * 0.55 * (1 - up),
         );
-        to.lerp(aimV.set(0, tall ? 27 : 13.2, -72), up * near8);
-        zoom = lerp(1, lerp(0.9, 1.55, up), chase * near8);
+        to.lerp(aimV.set(0, tall ? 27 : 13.2, -72), up);
+        return lerp(1, lerp(0.9, 1.55, up), chase);
       }
-      return zoom;
+      return 1;
     };
-    let playing = false;
     /** Pressed while the camera was still arriving: strike it once we are there. */
     let early = false;
     const takeShot = () => {
-      if (playing) shot.shoot();
+      if (rig.settled) shot.shoot();
       else early = true;
     };
-    let view2 = 0;
-    let view3 = 0;
-    let view4 = 0;
-    let view6 = 0;
     let chase = 0;
     let partyCam = 0;
     let dtNow = 0;
+    let dimmer = 1;
+    let dry = 0;
+    let runShow = 0;
     const aimV = new Vector3();
     const p = new Vector3();
     const col = new Color();
@@ -527,41 +533,44 @@ const world: WorldModule = {
       return smoothstep(0, 0.5, s) * (0.42 + 0.58 * smoothstep(0.1, 1.5, s));
     }
 
+    /** Points the barrel: at the free kick, the mouse, or whatever is ahead. */
+    function aim(): void {
+      if (stop === 'contact') cannon.aim.copy(SPOT).add(shot.way);
+      else if (cannon.busy || !roaming()) return;
+      else if (locked) cannon.aim.copy(TARGETS[locked].at);
+      else if (mouse) sight(mouse.x, mouse.y, cannon.aim);
+      else {
+        cannon.aim
+          .set(-Math.sin(drive.yaw), 0, -Math.cos(drive.yaw))
+          .multiplyScalar(40)
+          .add(drive.pos)
+          .setY(8);
+      }
+    }
+
     function update(f: Frame): void {
-      const { smooth, dt } = f;
+      const { dt } = f;
       dtNow = dt;
       time = f.time;
       shared.uTime.value = time;
-      const near = (i: number) => smoothstep(1, 0.25, Math.abs(smooth - i));
-      const local = (i: number) => clamp(f.stations[i - 2]?.local ?? 0);
-      near8 = near(8);
+      if (rig.settled) stayed += dt;
+      if (stop !== 'intro') played += dt;
 
       // Lights: strike on arrival, pulse for goals, dip for a check.
-      heroOn = smooth > 0.3 ? Math.max(heroOn, 5) : heroOn + dt;
+      heroOn += dt;
       if (varLeft > 0) {
         varLeft -= dt;
-        if (varLeft <= 0) {
-          put(
-            {
-              main: rugby ? 'IT STANDS' : 'GOAL STANDS',
-              top: `${rugby ? 'TMO' : 'VAR'} CHECK COMPLETE`,
-              loud: true,
-            },
-            5,
-            true,
-          );
-          celebrateAfterCheck();
-        }
+        if (varLeft <= 0) celebrateAfterCheck();
       }
       pulse = damp(pulse, 0, 1.6, dt);
       party = Math.max(0, party - dt / 5);
       // Stay on the net for a moment, then crane up to the screen.
-      const lookUp = (party > 0.12 && party < 0.8) || (varLeft > 0 && varLeft < 1.7);
+      const lookUp =
+        shot.phase !== 'ready' && ((party > 0.12 && party < 0.8) || (varLeft > 0 && varLeft < 1.7));
       partyCam = damp(partyCam, lookUp ? 1 : 0, lookUp ? 1.8 : 3, dt);
       const strobe = pulse * (0.55 + 0.45 * Math.sin(time * 14));
       shared.uPulse.value = ctx.reduced ? pulse * 0.3 : Math.max(0, strobe);
-      const dim = varLeft > 0 ? 0.55 : 1;
-      dimmer = damp(dimmer, dim, 6, dt);
+      dimmer = damp(dimmer, varLeft > 0 ? 0.55 : 1, 6, dt);
       let sum = 0;
       LAMPS.forEach((_, i) => {
         const l = lampLevel(i, heroOn) * dimmer;
@@ -589,70 +598,71 @@ const world: WorldModule = {
 
       // Crowd
       cheer = damp(cheer, 0, 0.42, dt);
-      const lo = NOISE[clamp(Math.floor(smooth), 0, 8)];
-      const hi = NOISE[clamp(Math.ceil(smooth), 0, 8)];
-      let want = lerp(lo, hi, smooth % 1) + cheer * 0.9;
-      if (near(5) > 0.5 && sub.atTheirEnd) want = 0;
-      hype = damp(hype, clamp(want), 3.5, dt);
+      const quiet = stop === 'wishwreath' && sub.atTheirEnd;
+      hype = damp(hype, quiet ? 0 : clamp(0.3 + cheer * 0.9), 3.5, dt);
       shared.uHype.value = ctx.reduced ? 0.1 : hype;
       const wave = shared.uWave.value;
       wave.x += waveSpeed * dt;
       wave.y = damp(wave.y, 0, Math.abs(waveSpeed) > 0.01 ? 0.16 : 0.02, dt);
 
-      // Set pieces
-      const n2 = near(2);
-      hydro.show(smooth < 3.4);
+      // Set pieces: all of them are out there, all of the time.
+      const tower = stop === 'smart-hydro';
       const flow = hydro.step(dt, ctx.reduced);
       if (flow > 0.3) watered = clamp(watered + dt / 4.5);
       else watered = clamp(watered - dt / 60);
-      pitch.dry.value = (1 - watered) * n2;
+      dry = damp(dry, tower ? 1 : 0, 3, dt);
+      pitch.dry.value = (1 - watered) * dry;
       pitch.wet.value = damp(pitch.wet.value, flow, 0.9, dt);
-      shared.uSignal.value = damp(
-        shared.uSignal.value,
-        signal || Math.abs(smooth - 2) > 0.75 ? 1 : 0,
-        3.4,
-        dt,
-      );
-      view2 = local(2);
+      shared.uSignal.value = damp(shared.uSignal.value, signal || !tower ? 1 : 0, 3.4, dt);
 
-      const n3 = smoothstep(1.05, 0.5, Math.abs(smooth - 3));
-      tifo.step(dt, n3);
-      shared.uTifo.value = smoothstep(0.3, 0.8, n3);
-      view3 = local(3);
+      tifo.step(dt, 1);
+      shared.uTifo.value = 1;
 
-      view4 = local(4);
-      screens.mode(!(smooth > 3.42 && smooth < 4.58));
+      // The big screen shows Beautiful You, unless there is something to shout about.
+      screens.mode(stop === 'intro' || stop === 'contact' || (boardHold > 0 && roaming()));
       if (!wipeTouched) {
-        const w = smoothstep(0.12, 0.82, local(4));
+        const w = stop === 'beautiful-you' ? smoothstep(0.4, ctx.reduced ? 0.5 : 4, stayed) : 1;
         if (Math.abs(w - screens.wipe.target) > 0.004) {
           screens.wipe.target = w;
           ctx.syncControl('beautiful-you', 'wipe', Math.round(w * 100));
         }
       }
       screens.step(dt);
-
-      sub.step(dt, near(5), time);
-      if (near(5) < 0.05 && sub.atTheirEnd) sub.turn.set(0);
-      if (near(5) < 0.05) sub.release();
-
+      sub.step(dt, 1, time);
       if (!runTouched) {
-        const w = smoothstep(0.04, 0.86, local(6));
+        const w = stop === 'stride' ? smoothstep(0, ctx.reduced ? 0.1 : 7, stayed) : 1;
         if (Math.abs(w - run.progress) > 0.004) {
           run.set(w);
           ctx.syncControl('stride', 'run', Math.round(w * 100));
         }
       }
-      run.step(dt, near(6));
-      view6 = local(6);
+      // From a distance the run glows over the pitch; up close it would hide everything else.
+      const away = Math.hypot(rig.camera.position.x + 1, rig.camera.position.z + 20);
+      const glow = roaming() ? 0.08 + 0.6 * smoothstep(16, 42, away) : stop === 'stride' ? 1 : 0;
+      runShow = damp(runShow, glow, 3, dt);
+      run.step(dt, runShow);
 
-      // Ball
-      playing = smooth > 7.9;
-      if (!playing && shot.phase !== 'ready') shot.reset();
-      if (playing && early) {
+      // The cannon
+      const kicking = stop === 'contact';
+      const was = p.copy(drive.pos);
+      drive.step(dt, stop === 'roam', ctx.reduced);
+      const moved = Math.hypot(was.x - drive.pos.x, was.z - drive.pos.z);
+      cannon.roll(moved * (drive.speed < 0 ? -1 : 1));
+      const gun = cannon.gun;
+      gun.position.copy(drive.pos);
+      gun.rotation.y = drive.yaw;
+      gun.position.y =
+        ctx.reduced || moved < 0.005
+          ? 0
+          : Math.abs(Math.sin(time * 19)) * 0.012 * drive.speed * 0.2;
+
+      // The free kick
+      near8 = damp(near8, kicking ? 1 : 0, 4, dt);
+      if (!kicking) early = false;
+      else if (early && rig.settled) {
         early = false;
         shot.shoot();
       }
-      if (smooth < 7) early = false;
       shot.step(dt, near8, k);
       // Until it is fired, the last ball is down the barrel.
       const out = shot.phase !== 'ready';
@@ -665,64 +675,63 @@ const world: WorldModule = {
       ball.halo.scale.setScalar(BALL_R * 1.1 + camD * 0.0062);
       ball.halo.visible = glowUp > 0.01;
 
-      // Floodlight shadows
-      const c = pitch.casters;
-      c[0].set(at.x, at.z, out ? BALL_R : 0, BALL_R * 2);
-      pitch.lifts[0] = Math.max(0, at.y - BALL_R);
-      c[1].set(TOWER.x, TOWER.z, n2 > 0.02 ? 1.35 : 0, 7.8);
-      c[2].set(-32.4, -10.6, n2 > 0.02 ? 0.55 : 0, 2.9);
-      const n5 = near(5);
-      c[3].set(SUB.x, SUB.z, n5 > 0.02 ? 0.95 * n5 : 0, 1.9);
-      const gun = cannon.gun.position;
-      if (near(7) > 0.02) c[4].set(34, -HALF_L, 0.03, 1.7);
-      else c[4].set(gun.x, gun.z, gun.y < 0.05 ? 0.62 : 0, 1.2);
-      shot.casters([c[5], c[6], c[7], c[8]], near8, clamp(k));
-      weather.step(dt);
-
       // Scoreboard and bug
       boardHold -= dt;
-      const stop = clamp(Math.round(smooth), 0, 8);
-      const names = TOUCHES[kitName()];
       if (boardHold <= 0) {
-        if (stop === 8)
+        if (kicking)
           put({
             top: `${HOME} ${score}  ${AWAY} 0`,
-            main: names[8].toUpperCase(),
+            main: rugby ? 'CONVERSION' : 'FREE KICK',
             sub: 'ONE LAST SHOT',
           });
-        else if (stop === 0)
-          put({ top: 'TONIGHT', main: `${HOME} v ${AWAY}`, sub: rugby ? 'GO BOKKE' : 'COYG' });
-        else put({ top: `${HOME} ${score}  ${AWAY} 0`, main: names[stop].toUpperCase() });
+        else put({ top: 'TONIGHT', main: `${HOME} v ${AWAY}`, sub: rugby ? 'GO BOKKE' : 'COYG' });
       }
-      const secs = Math.floor(
-        (clamp(smooth) === smooth && smooth < 0.02 ? 0 : smooth / 8) * 90 * 60,
-      );
+      const secs = Math.floor(played);
       const label = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
       if (label !== clockEl.textContent) clockEl.textContent = label;
-      if (bug.dataset.stop !== String(stop)) bug.dataset.stop = String(stop);
-      // The big screen is often out of shot when the ball goes in, so the bug says it too.
-      const line = boardHold > 0 ? boardLine : names[stop];
+      // The big screen is often out of shot when a ball lands, so the bug says it too.
+      const line = boardHold > 0 ? boardLine : `${hits} of ${hud.order.length} targets hit`;
       if (touchEl.textContent !== line) touchEl.textContent = line;
 
       rig.update({
         w: ctx.width,
         h: ctx.height,
-        smooth,
         time,
         dt,
         reduced: ctx.reduced,
         px: f.pointerX,
         py: f.pointerY,
-        stations: f.stations,
+        stop,
+        station: f.stations.find((s) => s.slug === stop),
+        gun: { pos: drive.pos, yaw: drive.yaw, tilt: drive.tilt, speed: drive.speed },
         adjust,
-        drop: ctx.reduced ? 0 : (1 - smoothstep(0.7, 4.4, heroOn)) * smoothstep(0.35, 0, smooth),
       });
+      const cam = rig.camera.position;
+      // Out of the way when it would be standing in the shot.
+      gun.visible =
+        roaming() ||
+        kicking ||
+        (cam.distanceTo(gun.position) > 9 &&
+          gun.position.distanceTo(TARGETS[stop as Place].at) > 9);
 
-      place(smooth, f.stations, near);
-      point(smooth, f.stations, dt);
+      hud.step(rig.camera, stop === 'roam' && rig.settled, locked);
+      locked = stop === 'roam' ? ((mouse && under(mouse.x, mouse.y)) ?? ahead()) : null;
+      aim();
+      cannon.step(dt, rig.camera, locked && TARGETS[locked], locked ? 1 : 0);
+
+      // Floodlight shadows
+      const c = pitch.casters;
+      c[0].set(at.x, at.z, out ? BALL_R : 0, BALL_R * 2);
+      pitch.lifts[0] = Math.max(0, at.y - BALL_R);
+      c[1].set(TOWER.x, TOWER.z, 1.35, 7.8);
+      c[2].set(-32.4, -10.6, 0.55, 2.9);
+      c[3].set(SUB.x, SUB.z, 0.95, 1.9);
+      if (stop === 'about') c[4].set(34, -HALF_L, 0.03, 1.7);
+      else c[4].set(gun.position.x, gun.position.z, gun.visible ? 0.62 : 0, 1.2);
+      shot.casters([c[5], c[6], c[7], c[8]], near8, clamp(k));
+      weather.step(dt);
 
       // Grass blades only near low cameras.
-      const cam = rig.camera.position;
       const low = smoothstep(7, 2.6, cam.y);
       const size = high ? 9 : 6;
       p.copy(rig.to)
@@ -732,9 +741,7 @@ const world: WorldModule = {
         .multiplyScalar(size * 0.82);
       pitch.focus(p.add(cam), low * size);
     }
-    let dimmer = 1;
     function celebrateAfterCheck(): void {
-      const held = boardHold;
       celebrate();
       put(
         {
@@ -743,7 +750,8 @@ const world: WorldModule = {
           sub: `${HOME} ${score}  ${AWAY} 0`,
           loud: true,
         },
-        held,
+        5,
+        true,
       );
       ctx.announce(
         `${rugby ? 'TMO' : 'VAR'} check complete: ${rugby ? 'conversion' : 'goal'} stands`,
@@ -754,7 +762,14 @@ const world: WorldModule = {
     const hit = new Vector3();
     let dragged = 0;
 
-    const format = (n: number) => `${n}%`;
+    // Straight to whatever the address asks for: a link to contact, or Back from a case study.
+    const wanted = location.hash.slice(1);
+    const first = wanted === 'work' ? 'roam' : wanted;
+    if (first !== 'intro' && (STOPS as readonly string[]).includes(first)) {
+      heroOn = 9;
+      enter(first as Stop, false);
+    } else hud.show('intro', false);
+
     return {
       update,
       render: draw,
@@ -765,17 +780,18 @@ const world: WorldModule = {
       pointer(i) {
         if (i.type === 'down') dragged = 0;
         if (i.type === 'drag') dragged += Math.abs(i.dx) + Math.abs(i.dy);
-        if (isProject(i.zone)) {
-          // The barrel follows a mouse; a finger only points when it taps.
-          look = i.type === 'hover' ? { slug: i.zone, x: i.x, y: i.y } : ctx.isTouch ? null : look;
-          if (i.type === 'tap') fireAt(i.zone, i.x, i.y);
-        }
+        const moved = dragged > 8;
+        if (i.type === 'tap' && isProject(i.zone)) REACT[i.zone]();
         switch (i.zone) {
           case 'hero':
-            // Nothing to hit up there, but the crowd likes it.
-            if (i.type === 'tap')
-              cannon.fire(sight(i.x, i.y, new Vector3(0, 14, -60), new Vector3()), null);
+            if (i.type === 'tap') enter('roam', false);
             return false;
+          case 'pitch':
+            if (!roaming()) return false;
+            if (!ctx.isTouch) mouse = { x: i.x, y: i.y };
+            if (i.type === 'drag') drive.look(i.dx, i.dy);
+            else if (i.type === 'tap') fire(i.x, i.y);
+            return i.type === 'down';
           case 'smart-hydro':
             if (i.type === 'drag') hydro.push(i.dx);
             return true;
@@ -785,7 +801,7 @@ const world: WorldModule = {
               const z = -18 + i.x * 40;
               shared.uWave.value.set(-z / 470, 1);
               waveSpeed = damp(waveSpeed, clamp(-i.dx * 0.03, -0.2, 0.2), 6, 0.016);
-            } else if (i.type === 'up' && dragged > 8)
+            } else if (i.type === 'up' && moved)
               startWave(shared.uWave.value.x, waveSpeed < 0 ? -1 : 1);
             return true;
           case 'beautiful-you':
@@ -797,7 +813,7 @@ const world: WorldModule = {
             return true;
           case 'wishwreath':
             if (i.type === 'drag') sub.drag(i.dx);
-            else if (i.type === 'cancel' || (i.type === 'up' && dragged > 8)) sub.release();
+            else if (i.type === 'cancel' || (i.type === 'up' && moved)) sub.release();
             return true;
           case 'stride':
             if (i.type === 'drag') {
@@ -808,7 +824,7 @@ const world: WorldModule = {
             return true;
           case 'contact':
             if (i.type === 'drag') shot.aimBy(i.dx * 0.011, -i.dy * 0.011);
-            else if (i.type === 'up' && dragged > 8) takeShot();
+            else if (i.type === 'up' && moved) takeShot();
             else if (i.type === 'tap') {
               ray.setFromCamera(new Vector2(i.x, i.y), rig.camera);
               if (
@@ -832,6 +848,9 @@ const world: WorldModule = {
       },
       controls: {
         hero: [
+          { kind: 'button', id: 'start', label: 'Take the pitch', onPress: () => enter('roam') },
+        ],
+        pitch: [
           {
             kind: 'toggle',
             id: 'codes',
@@ -839,9 +858,9 @@ const world: WorldModule = {
             value: false,
             onChange: switchCodes,
           },
+          { kind: 'button', id: 'fire', label: 'Fire', onPress: () => fire() },
         ],
         'smart-hydro': [
-          fireButton('smart-hydro'),
           {
             kind: 'toggle',
             id: 'water',
@@ -861,12 +880,10 @@ const world: WorldModule = {
           },
         ],
         odyssey: [
-          fireButton('odyssey'),
           { kind: 'button', id: 'flip', label: 'Flip the tifo', onPress: flipTifo },
           { kind: 'button', id: 'wave', label: 'Start a wave', onPress: () => startWave(0.92, 1) },
         ],
         'beautiful-you': [
-          fireButton('beautiful-you'),
           {
             kind: 'range',
             id: 'wipe',
@@ -883,7 +900,6 @@ const world: WorldModule = {
           },
         ],
         wishwreath: [
-          fireButton('wishwreath'),
           {
             kind: 'button',
             id: 'ends',
@@ -899,7 +915,6 @@ const world: WorldModule = {
           },
         ],
         stride: [
-          fireButton('stride'),
           {
             kind: 'range',
             id: 'run',
@@ -908,7 +923,7 @@ const world: WorldModule = {
             min: 0,
             max: 100,
             step: 1,
-            format,
+            format: (n) => `${n}%`,
             onChange(n) {
               runTouched = true;
               run.set(n / 100);
@@ -934,16 +949,21 @@ const world: WorldModule = {
         ],
       },
       hints: {
-        'smart-hydro': 'Hit the target. Drag to spin the tower',
-        odyssey: 'Hit the target. Drag to send a wave',
-        'beautiful-you': 'Hit the target. Drag to wipe',
-        wishwreath: 'Hit the target. Drag to change ends',
-        stride: 'Hit the target. Drag to replay the run',
+        pitch: ctx.isTouch
+          ? 'Left thumb to roll. Drag to look, tap to fire.'
+          : 'W A S D to roll. Drag to look, click to fire.',
+        'smart-hydro': 'Drag to spin the tower',
+        odyssey: 'Drag to send a wave',
+        'beautiful-you': 'Drag to wipe',
+        wishwreath: 'Drag to change ends',
+        stride: 'Drag to replay the run',
         contact: 'Drag to aim, let go to shoot',
       },
       dispose() {
+        listening.abort();
+        if (location.hash) setHash('');
+        hud.dispose();
         delete root.dataset.matchCode;
-        cards.forEach((card) => delete card.dataset.hit);
         bug.remove();
         disposeTree(scene);
         ground.dispose();

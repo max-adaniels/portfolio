@@ -33,7 +33,7 @@ export const WORLDS: readonly WorldInfo[] = [
   {
     id: 'matchday',
     name: 'Matchday',
-    tagline: 'Floodlights, a cannon and five targets to hit.',
+    tagline: 'A floodlit ground to drive round. You are the cannon.',
     load: () => import('./matchday/index'),
   },
   {

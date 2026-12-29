@@ -433,50 +433,6 @@ html[data-theme='matchday'][data-world-on] .waypoint:hover .waypoint-text::after
   color: var(--on-accent);
 }
 
-/* Shut until its target is hit. The words stay readable to screen readers, and the card also opens
-   for anyone who reaches it with the keyboard. */
-html[data-theme='matchday'][data-world-ready='true'] :is(.waypoint-text, .waypoint-title) {
-  position: relative;
-}
-html[data-theme='matchday'][data-world-ready='true'] .waypoint-title {
-  z-index: 2;
-}
-html[data-theme='matchday'][data-world-ready='true'] .waypoint-text::before {
-  content: 'Hit the target to see what it does';
-  content: 'Hit the target to see what it does' / '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  align-content: end;
-  padding: 0 20px 22px;
-  border-left: 6px solid var(--kit);
-  background: linear-gradient(transparent 22px, rgb(255 255 255 / 0.12) 22px) 0 0 / 100% 24px
-    var(--card);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.75rem;
-  line-height: 1;
-  color: var(--ink);
-  clip-path: inset(0);
-  transition:
-    clip-path 520ms var(--ease),
-    visibility 0s;
-}
-html[data-theme='matchday'][data-world-ready='true'] .waypoint-row[data-hit] .waypoint-text::before,
-html[data-theme='matchday'][data-world-ready='true']
-  .waypoint:focus-visible
-  .waypoint-text::before {
-  clip-path: inset(0 0 100%);
-  visibility: hidden;
-  transition:
-    clip-path 520ms var(--ease),
-    visibility 0s 520ms;
-}
-html[data-theme='matchday'][data-world-on] .waypoints .stage {
-  cursor: crosshair;
-}
-
 /* ---------- About teaser ---------- */
 html[data-theme='matchday'][data-world-on] .about-teaser {
   gap: 0;
@@ -751,12 +707,5 @@ html[data-theme='matchday'] .offside-flag {
     right: 16px;
     left: 16px;
     width: auto;
-  }
-}
-@media (min-width: 768px) {
-  html[data-theme='matchday'][data-world-on] .hero > .stage-controls {
-    position: absolute;
-    right: 0;
-    bottom: 56px;
   }
 }

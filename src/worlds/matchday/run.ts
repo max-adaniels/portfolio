@@ -29,6 +29,9 @@ function pathAt(t: number, out: Vector3): Vector3 {
   return out;
 }
 
+/** Where the runner finishes, with a beam of light over them. */
+export const FINISH_LINE = pathAt(0.93, new Vector3());
+
 export function buildRun(shared: Shared, high: boolean) {
   const group = new Group();
   const pts = Array.from({ length: N + 1 }, (_, i) => pathAt((i / N) * 0.93, new Vector3()));

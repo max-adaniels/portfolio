@@ -1,0 +1,511 @@
+/* Matchday's home page doesn't scroll: the ground fills the screen, and the page's own sections are
+   panels that open over it when their target is hit. hud.ts marks the open one with data-open. */
+html[data-theme='matchday'][data-world-on] {
+  --gutter: max(24px, calc((100vw - 1200px) / 2));
+  --panel-w: clamp(300px, 34vw, 430px);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* ---------- Panels ---------- */
+html[data-theme='matchday'][data-world-on]
+  :is(.hero, .principles, .about-teaser, .contact, .waypoint, .site-footer) {
+  position: fixed;
+  z-index: 2;
+  visibility: hidden;
+  margin: 0;
+}
+html[data-theme='matchday'][data-world-on] :is(.work, .waypoints, .waypoint-row) {
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+html[data-theme='matchday'][data-world-on] .work > h2 {
+  position: absolute;
+  visibility: hidden;
+}
+/* One of the footer's lines makes itself visible, whatever the footer is. */
+html[data-theme='matchday'][data-world-on]:not([data-match-stop='contact']) .footer-line-option {
+  visibility: hidden;
+}
+/* The opening words are there from the first paint, before any of the 3D. */
+html[data-theme='matchday'][data-world-on]:not([data-match-stop]) .hero,
+html[data-theme='matchday'][data-world-on]
+  :is(.hero, .principles, .about-teaser, .contact)[data-open],
+html[data-theme='matchday'][data-world-on] .waypoint-row[data-open] .waypoint,
+html[data-theme='matchday'][data-world-on][data-match-stop='contact'] .site-footer {
+  visibility: visible;
+}
+/* Panels wipe in once the camera is most of the way there. */
+html[data-theme='matchday'][data-world-on]
+  :is(
+    .principles[data-open],
+    .about-teaser[data-open],
+    [data-open] .waypoint,
+    .contact[data-open]
+  ) {
+  animation: md-open 420ms var(--ease) 700ms backwards;
+}
+@keyframes md-open {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme='matchday'][data-world-on] :is(.principles, .about-teaser, .waypoint, .contact) {
+    animation: none;
+  }
+}
+html[data-theme='matchday'][data-world-on]
+  :is(.hero, .principles, .about-teaser, .contact)
+  h2:focus,
+html[data-theme='matchday'][data-world-on] .hero h1:focus {
+  outline: none;
+}
+
+html[data-theme='matchday'][data-world-on] .hero {
+  inset: auto auto 0 var(--gutter);
+  width: min(560px, 44vw);
+  max-height: calc(100svh - var(--header-h));
+  min-height: 0;
+  padding-block: 24px 56px;
+}
+html[data-theme='matchday'][data-world-on] .hero h1 {
+  font-size: clamp(4rem, 1.6rem + 6.6vw, 8rem);
+}
+html[data-theme='matchday'][data-world-on] .hero > .stage-controls {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 56px;
+}
+/* One way in: this button does what "See the work" would, so it takes over from it. */
+html[data-theme='matchday'][data-world-on] .hero-link {
+  display: none;
+}
+html[data-theme='matchday'][data-world-on] .hero .btn-primary {
+  background: var(--card);
+  color: var(--ink);
+}
+html[data-theme='matchday'][data-world-on] .hero .btn-primary:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+html[data-theme='matchday'][data-world-on] .hero .btn-primary:focus-visible {
+  outline-color: var(--ink);
+}
+html[data-theme='matchday'][data-world-on] [data-control='start'] {
+  min-height: 64px;
+  padding-inline: 32px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.75rem;
+  box-shadow: none;
+}
+html[data-theme='matchday'][data-world-on] [data-control='start']:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+html[data-theme='matchday'][data-world-on] .waypoint {
+  top: calc(50% + var(--header-h) / 2);
+  bottom: auto;
+  left: var(--gutter);
+  width: var(--panel-w);
+  max-height: calc(100svh - var(--header-h) - 32px);
+  margin: 0;
+  overflow: auto;
+  transform: translateY(-50%);
+}
+html[data-theme='matchday'][data-world-on] .stage {
+  position: fixed;
+  z-index: 1;
+  visibility: hidden;
+  top: var(--header-h);
+  right: 0;
+  left: calc(var(--gutter) + var(--panel-w));
+  height: calc(100svh - var(--header-h));
+  padding-inline: 24px;
+  touch-action: none;
+}
+html[data-theme='matchday'][data-world-on] [data-open] .stage {
+  visibility: visible;
+}
+
+html[data-theme='matchday'][data-world-on] .principles {
+  inset: auto var(--gutter) 40px;
+  align-content: start;
+  width: auto;
+  min-height: 0;
+  max-height: calc(100svh - var(--header-h) - 100px);
+  padding: 0;
+  overflow: auto;
+}
+html[data-theme='matchday'][data-world-on] .about-teaser {
+  top: calc(50% + var(--header-h) / 2);
+  left: var(--gutter);
+  width: var(--panel-w);
+  min-height: 0;
+  max-height: calc(100svh - var(--header-h) - 32px);
+  padding: 0;
+  overflow: auto;
+  transform: translateY(-50%);
+}
+html[data-theme='matchday'][data-world-on] .about-teaser > * {
+  width: 100%;
+}
+
+html[data-theme='matchday'][data-world-on] .contact {
+  inset: var(--header-h) 0 0;
+  min-height: 0;
+  touch-action: none;
+}
+html[data-theme='matchday'][data-world-on] .contact-inner {
+  display: block;
+  width: auto;
+  max-height: 100%;
+  margin: 0;
+  padding: 0 0 40px var(--gutter);
+  overflow: auto;
+  touch-action: none;
+}
+html[data-theme='matchday'][data-world-on] .contact-inner > * {
+  width: var(--panel-w);
+}
+html[data-theme='matchday'][data-world-on] .contact h2 {
+  font-size: clamp(3rem, 2rem + 3.4vw, 5rem);
+}
+html[data-theme='matchday'][data-world-on] .contact .stage-controls {
+  right: var(--gutter);
+  bottom: 84px;
+}
+html[data-theme='matchday'][data-world-on] .site-footer {
+  inset: auto 0 0;
+  z-index: 3;
+  padding-block: 6px;
+}
+
+/* ---------- The pitch: aiming, looking round and firing ---------- */
+.md-pitch {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  cursor: crosshair;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+html:not([data-match-stop='roam']) :is(.md-sheet, .md-pad, .md-sign),
+html:not([data-match-stop='roam']) .md-pitch .stage-controls,
+html:is([data-match-stop='roam'], [data-match-stop='intro']) .md-bar {
+  visibility: hidden;
+}
+html[data-theme='matchday'] .md-pitch .stage-controls {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 32px;
+}
+html[data-theme='matchday'] .md-pitch [data-control='fire'] {
+  min-width: 128px;
+  min-height: 64px;
+  justify-content: center;
+  font-size: 1.75rem;
+}
+/* The controls stay on screen until something has been hit. */
+html[data-theme='matchday'] .md-pitch .stage-hint {
+  right: 0;
+  left: auto;
+  opacity: 1;
+  transform: none;
+}
+html[data-theme='matchday'] .md-pitch[data-learned] .stage-hint {
+  opacity: 0;
+}
+
+/* Quick taps on Fire shouldn't zoom the page. */
+html[data-theme='matchday'][data-world-on] :is(.stage-controls, .md-sheet, .md-bar) button {
+  touch-action: manipulation;
+}
+
+/* ---------- Team sheet ---------- */
+html[data-theme='matchday'] .md-sheet {
+  position: fixed;
+  z-index: 2;
+  bottom: 32px;
+  left: var(--gutter);
+}
+html[data-theme='matchday'] .md-sheet ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='matchday'] .md-sheet li {
+  margin: 0;
+}
+html[data-theme='matchday'] :is(.md-pick, .md-bar button) {
+  min-height: 44px;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-theme='matchday'] .md-sheet .md-pick {
+  display: block;
+  width: 100%;
+  padding: 8px 44px 8px 14px;
+  border-left: 6px solid var(--border-strong);
+}
+html[data-theme='matchday'] .md-sheet .md-pick[data-found] {
+  border-left-color: var(--accent);
+  /* A ball in the net. */
+  background: radial-gradient(circle at calc(100% - 20px) 50%, var(--ink) 6px, transparent 7px)
+    var(--card);
+}
+html[data-theme='matchday'] :is(.md-pick, .md-bar button):hover {
+  background-color: var(--kit);
+  color: var(--on-kit);
+}
+html[data-theme='matchday'] :is(.md-pick, .md-bar button):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+/* Two columns keep it down on the grass, clear of the targets. */
+@media (min-width: 1000px) {
+  html[data-theme='matchday'] .md-sheet ul {
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+  }
+}
+
+/* ---------- Back, and on to the next one ---------- */
+html[data-theme='matchday'] .md-bar {
+  position: fixed;
+  z-index: 4;
+  top: calc(var(--header-h) + 42px);
+  right: var(--gutter);
+  display: flex;
+  gap: 2px;
+}
+html[data-theme='matchday'] .md-bar button {
+  padding: 8px 18px;
+}
+html[data-theme='matchday'] .md-bar .md-back {
+  background: var(--kit);
+  color: var(--on-kit);
+}
+html[data-theme='matchday'] .md-bar .md-back:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- Signs over the targets ---------- */
+html[data-theme='matchday'] .md-sign {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 5px 12px 4px;
+  border-bottom: 3px solid var(--border-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  will-change: transform;
+}
+html[data-theme='matchday'] .md-sign[hidden] {
+  display: none;
+}
+/* Out of sight: pinned to the edge, with an arrowhead showing which way to turn. */
+html[data-theme='matchday'] .md-sign[data-side='left'] {
+  padding-left: 28px;
+}
+html[data-theme='matchday'] .md-sign[data-side='right'] {
+  padding-right: 28px;
+}
+html[data-theme='matchday'] .md-sign[data-side]::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  width: 9px;
+  height: 12px;
+  background: var(--accent);
+}
+html[data-theme='matchday'] .md-sign[data-side='left']::before {
+  left: 10px;
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+html[data-theme='matchday'] .md-sign[data-side='right']::before {
+  right: 10px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+html[data-theme='matchday'] .md-sign[data-locked] {
+  border-bottom-color: var(--ink);
+  background: var(--kit);
+  color: var(--on-kit);
+}
+
+/* ---------- Thumb pad ---------- */
+html[data-theme='matchday'] .md-pad {
+  position: fixed;
+  z-index: 3;
+  bottom: 28px;
+  left: 24px;
+  display: grid;
+  width: 128px;
+  height: 128px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: rgb(10 16 19 / 0.55);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+html[data-theme='matchday'] .md-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+/* ---------- Phones, and touch screens in general ---------- */
+/* The thumb pad has the corner, so the team sheet is a strip along the top. */
+@media (max-width: 767.98px), (pointer: coarse) {
+  html[data-theme='matchday'] .md-sheet {
+    top: calc(var(--header-h) + 104px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html[data-theme='matchday'] .md-sheet ul {
+    display: flex;
+    width: max-content;
+    padding-inline: 16px;
+  }
+  html[data-theme='matchday'] .md-sheet .md-pick {
+    padding-right: 14px;
+    border-left-width: 4px;
+    font-size: 1.125rem;
+  }
+  html[data-theme='matchday'] .md-sheet .md-pick[data-found] {
+    background: var(--card);
+  }
+  html[data-theme='matchday'] .md-pitch .stage-controls {
+    right: 16px;
+    bottom: 28px;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+@media (max-width: 767.98px) {
+  html[data-theme='matchday'][data-world-on] {
+    --gutter: 16px;
+    --panel-w: calc(100vw - 32px);
+  }
+  html[data-theme='matchday'][data-world-on] .hero {
+    right: var(--gutter);
+    width: auto;
+    /* Room for the button from the start, so the words don't move when it arrives. */
+    padding-block: 16px 112px;
+  }
+  html[data-theme='matchday'][data-world-on] .hero > .stage-controls {
+    position: fixed;
+    right: var(--gutter);
+    bottom: 24px;
+    left: var(--gutter);
+    margin: 0;
+  }
+  html[data-theme='matchday'][data-world-on] [data-control='start'] {
+    width: 100%;
+    justify-content: center;
+  }
+  html[data-theme='matchday'][data-world-on] :is(.waypoint, .is-flipped .waypoint, .about-teaser) {
+    top: auto;
+    bottom: 16px;
+    max-height: 46svh;
+    transform: none;
+  }
+  html[data-theme='matchday'][data-world-on] :is(.stage, .is-flipped .stage) {
+    top: var(--header-h);
+    left: 0;
+    height: calc(62svh - var(--header-h));
+    padding: 0 12px 8px;
+  }
+  html[data-theme='matchday'][data-world-on] .principles {
+    bottom: 16px;
+    max-height: 68svh;
+  }
+  html[data-theme='matchday'][data-world-on] .contact-inner {
+    position: absolute;
+    bottom: 0;
+    max-height: 56%;
+    padding-bottom: 56px;
+  }
+  html[data-theme='matchday'][data-world-on] .contact .stage-controls {
+    top: auto;
+    right: 16px;
+    bottom: calc(56% + 8px);
+    left: 16px;
+  }
+  html[data-theme='matchday'] .md-bar {
+    top: calc(var(--header-h) + 42px);
+    right: 16px;
+    left: 16px;
+  }
+  html[data-theme='matchday'] .md-bar button {
+    padding-inline: 12px;
+    font-size: 1.125rem;
+  }
+  html[data-theme='matchday'] .md-bar .md-next {
+    margin-left: auto;
+  }
+  html[data-match-stop]:not([data-match-stop='roam']) .md-bug {
+    visibility: hidden;
+  }
+  html[data-theme='matchday'][data-world-on] .md-bug {
+    top: calc(var(--header-h) + 42px);
+  }
+  /* Just the links: the panel needs the room. */
+  html[data-theme='matchday'][data-world-on] .footer-line {
+    display: none;
+  }
+}
+
+/* Short screens (a phone on its side, a zoomed-in laptop): smaller words, and the opening panel
+   scrolls inside itself if they still don't fit. */
+@media (max-height: 560px) {
+  html[data-theme='matchday'][data-world-on] .hero {
+    align-content: safe end;
+    gap: 14px;
+    padding-top: 40px;
+    overflow: auto;
+  }
+  html[data-theme='matchday'][data-world-on] .hero h1 {
+    font-size: clamp(2rem, 13svh, 4rem);
+  }
+  html[data-theme='matchday'][data-world-on] .hero .positioning {
+    font-size: 1.25rem;
+  }
+  html[data-theme='matchday'][data-world-on] .hero .what-i-do {
+    margin-top: -14px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}
