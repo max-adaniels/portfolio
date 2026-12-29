@@ -1,0 +1,383 @@
+/* Layout for the worlds you move about in. The home page doesn't scroll: the scene fills the screen,
+   and the page's own sections are panels that open over it. hud.ts marks the open one with
+   data-open. Colours and lettering live in each world's own files. */
+html:is([data-theme='matchday'], [data-theme='first-light'])[data-world-on] {
+  --gutter: max(24px, calc((100vw - 1200px) / 2));
+  --panel-w: clamp(300px, 34vw, 430px);
+  overflow: hidden;
+  overscroll-behavior: none;
+
+  /* ---------- Panels ---------- */
+  :is(.hero, .principles, .about-teaser, .contact, .waypoint, .site-footer) {
+    position: fixed;
+    z-index: 2;
+    visibility: hidden;
+    margin: 0;
+  }
+  :is(.work, .waypoints, .waypoint-row) {
+    height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .work > h2 {
+    position: absolute;
+    visibility: hidden;
+  }
+  /* One of the footer's lines makes itself visible, whatever the footer is. */
+  &:not([data-roam-stop='contact']) .footer-line-option {
+    visibility: hidden;
+  }
+  /* The opening words are there from the first paint, before any of the 3D. */
+  &:not([data-roam-stop]) .hero,
+  :is(.hero, .principles, .about-teaser, .contact)[data-open],
+  .waypoint-row[data-open] .waypoint,
+  &[data-roam-stop='contact'] .site-footer {
+    visibility: visible;
+  }
+  :is(.hero, .principles, .about-teaser, .contact) h2:focus,
+  .hero h1:focus {
+    outline: none;
+  }
+
+  .hero {
+    inset: auto auto 0 var(--gutter);
+    width: min(560px, 44vw);
+    max-height: calc(100svh - var(--header-h));
+    min-height: 0;
+    padding-block: 24px 56px;
+  }
+  .hero > .stage-controls {
+    position: fixed;
+    right: var(--gutter);
+    bottom: 56px;
+  }
+  /* One way in: the start button does what "See the work" would, so it takes over from it. */
+  .hero-link {
+    display: none;
+  }
+
+  .waypoint {
+    top: calc(50% + var(--header-h) / 2);
+    bottom: auto;
+    left: var(--gutter);
+    width: var(--panel-w);
+    max-height: calc(100svh - var(--header-h) - 32px);
+    margin: 0;
+    overflow: auto;
+    transform: translateY(-50%);
+  }
+  .stage {
+    position: fixed;
+    z-index: 1;
+    visibility: hidden;
+    top: var(--header-h);
+    right: 0;
+    left: calc(var(--gutter) + var(--panel-w));
+    height: calc(100svh - var(--header-h));
+    padding-inline: 24px;
+    touch-action: none;
+  }
+  [data-open] .stage {
+    visibility: visible;
+  }
+
+  .principles {
+    inset: auto var(--gutter) 40px;
+    align-content: start;
+    width: auto;
+    min-height: 0;
+    max-height: calc(100svh - var(--header-h) - 100px);
+    padding: 0;
+    overflow: auto;
+  }
+  .about-teaser {
+    top: calc(50% + var(--header-h) / 2);
+    left: var(--gutter);
+    width: var(--panel-w);
+    min-height: 0;
+    max-height: calc(100svh - var(--header-h) - 32px);
+    padding: 0;
+    overflow: auto;
+    transform: translateY(-50%);
+  }
+  .about-teaser > * {
+    width: 100%;
+  }
+
+  .contact {
+    inset: var(--header-h) 0 0;
+    min-height: 0;
+    touch-action: none;
+  }
+  .contact-inner {
+    display: block;
+    width: auto;
+    max-height: 100%;
+    margin: 0;
+    padding: 0 0 40px var(--gutter);
+    overflow: auto;
+    touch-action: none;
+  }
+  .contact-inner > * {
+    width: var(--panel-w);
+  }
+  .contact h2 {
+    font-size: clamp(3rem, 2rem + 3.4vw, 5rem);
+  }
+  .contact .stage-controls {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 84px;
+  }
+  .site-footer {
+    inset: auto 0 0;
+    z-index: 3;
+    padding-block: 6px;
+  }
+
+  /* ---------- The field: the empty layer that takes the pointer while moving about ---------- */
+  .roam-field {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    outline: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  &:not([data-roam-stop='roam']) :is(.roam-sheet, .roam-pad, .roam-sign),
+  &:not([data-roam-stop='roam']) .roam-field .stage-controls,
+  &:is([data-roam-stop='roam'], [data-roam-stop='intro']) .roam-bar {
+    visibility: hidden;
+  }
+  .roam-field .stage-controls {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 32px;
+  }
+  /* The controls stay on screen until somewhere has been visited. */
+  .roam-field .stage-hint {
+    right: 0;
+    left: auto;
+    opacity: 1;
+    transform: none;
+  }
+  .roam-field[data-learned] .stage-hint {
+    opacity: 0;
+  }
+  /* Quick taps on a button shouldn't zoom the page. */
+  :is(.stage-controls, .roam-sheet, .roam-bar) button {
+    touch-action: manipulation;
+  }
+
+  /* ---------- A button for every place ---------- */
+  .roam-sheet {
+    position: fixed;
+    z-index: 2;
+    bottom: 32px;
+    left: var(--gutter);
+  }
+  .roam-sheet ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .roam-sheet li {
+    margin: 0;
+  }
+  :is(.roam-pick, .roam-bar button) {
+    min-height: 44px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .roam-sheet .roam-pick {
+    display: block;
+    width: 100%;
+  }
+  /* Two columns keep it low, clear of the view. */
+  @media (min-width: 1000px) {
+    .roam-sheet ul {
+      grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column;
+    }
+  }
+
+  /* ---------- Back, and on to the next one ---------- */
+  .roam-bar {
+    position: fixed;
+    z-index: 4;
+    top: calc(var(--header-h) + 42px);
+    right: var(--gutter);
+    display: flex;
+    gap: 2px;
+  }
+
+  /* ---------- Signs over the places ---------- */
+  .roam-sign {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .roam-sign[hidden] {
+    display: none;
+  }
+  /* Out of sight: pinned to the edge, with an arrowhead showing which way to turn. */
+  .roam-sign[data-side='left'] {
+    padding-left: 28px;
+  }
+  .roam-sign[data-side='right'] {
+    padding-right: 28px;
+  }
+  .roam-sign[data-side]::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 6px);
+    width: 9px;
+    height: 12px;
+    background: var(--accent);
+  }
+  .roam-sign[data-side='left']::before {
+    left: 10px;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  }
+  .roam-sign[data-side='right']::before {
+    right: 10px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  /* ---------- Thumb pad ---------- */
+  .roam-pad {
+    position: fixed;
+    z-index: 3;
+    bottom: 28px;
+    left: 24px;
+    display: grid;
+    width: 128px;
+    height: 128px;
+    place-items: center;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .roam-knob {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ink);
+    pointer-events: none;
+  }
+
+  /* ---------- Phones, and touch screens in general ---------- */
+  /* The thumb pad has the corner, so the buttons are a strip along the top. */
+  @media (max-width: 767.98px), (pointer: coarse) {
+    .roam-sheet {
+      top: calc(var(--header-h) + 104px);
+      right: 0;
+      bottom: auto;
+      left: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .roam-sheet ul {
+      display: flex;
+      width: max-content;
+      padding-inline: 16px;
+    }
+    .roam-field .stage-controls {
+      right: 16px;
+      bottom: 28px;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+  }
+  @media (max-width: 767.98px) {
+    --gutter: 16px;
+    --panel-w: calc(100vw - 32px);
+
+    .hero {
+      right: var(--gutter);
+      width: auto;
+      /* Room for the button from the start, so the words don't move when it arrives. */
+      padding-block: 16px 112px;
+    }
+    .hero > .stage-controls {
+      position: fixed;
+      right: var(--gutter);
+      bottom: 24px;
+      left: var(--gutter);
+      margin: 0;
+    }
+    [data-control='start'] {
+      width: 100%;
+      justify-content: center;
+    }
+    :is(.waypoint, .is-flipped .waypoint, .about-teaser) {
+      top: auto;
+      bottom: 16px;
+      max-height: 46svh;
+      transform: none;
+    }
+    :is(.stage, .is-flipped .stage) {
+      top: var(--header-h);
+      left: 0;
+      height: calc(62svh - var(--header-h));
+      padding: 0 12px 8px;
+    }
+    .principles {
+      bottom: 16px;
+      max-height: 68svh;
+    }
+    .contact-inner {
+      position: absolute;
+      bottom: 0;
+      max-height: 56%;
+      padding-bottom: 56px;
+    }
+    .contact .stage-controls {
+      top: auto;
+      right: 16px;
+      bottom: calc(56% + 8px);
+      left: 16px;
+    }
+    .roam-bar {
+      right: 16px;
+      left: 16px;
+    }
+    .roam-bar .roam-next {
+      margin-left: auto;
+    }
+    /* Just the links: the panel needs the room. */
+    .footer-line {
+      display: none;
+    }
+  }
+
+  /* Short screens (a phone on its side, a zoomed-in laptop): smaller words, and the opening panel
+     scrolls inside itself if they still don't fit. */
+  @media (max-height: 560px) {
+    .hero {
+      align-content: safe end;
+      gap: 14px;
+      padding-top: 40px;
+      overflow: auto;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 13svh, 4rem);
+    }
+    .hero .positioning {
+      font-size: 1.25rem;
+    }
+    .hero .what-i-do {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+  }
+}

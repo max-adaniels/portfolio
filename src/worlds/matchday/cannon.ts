@@ -21,6 +21,7 @@ import {
   type PerspectiveCamera,
 } from 'three';
 import { clamp, damp, lerp, rng } from '../kit';
+import type { Spot } from '../roam/hud';
 import { BALL_R } from './ball';
 import { FINISH, merge, shader, Spring, type Shared } from './common';
 
@@ -28,14 +29,6 @@ const PIVOT = new Vector3(0, 1.02, -0.05);
 const MUZZLE = 1.72;
 const WHEEL_R = 0.66;
 const GRAVITY = 15;
-
-export interface Target {
-  at: Vector3;
-  /** How high its sign hangs, if not just above the target. */
-  top?: number;
-  /** Metres from the middle that still count as a hit. */
-  r: number;
-}
 
 function barrelParts() {
   const turn = (points: [number, number][], segments = 40) =>
@@ -391,7 +384,7 @@ export function buildCannon(shared: Shared, high: boolean, football: Mesh, reduc
       streak.forEach((s) => s.copy(from));
       last = one;
     },
-    step(dt: number, camera: PerspectiveCamera, target: Target | null, show: number) {
+    step(dt: number, camera: PerspectiveCamera, target: Spot | null, show: number) {
       kit.color.copy(tint.copy(shared.uKitA.value));
       point(dt);
       kick.position.z = Math.max(0, recoil.step(dt)) * 0.9;

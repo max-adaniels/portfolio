@@ -1,0 +1,249 @@
+/* First Light's look for the layout in ../roam/roam.css: signs and labels pasted on the print. */
+html[data-theme='first-light'][data-world-on] {
+  /* Panels slide up like a poster being put on a board. */
+  :is(
+    .principles[data-open],
+    .about-teaser[data-open],
+    [data-open] .waypoint,
+    .contact[data-open] .contact-inner
+  ) {
+    animation: fl-open 380ms var(--ease) 260ms backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(
+      .principles[data-open],
+      .about-teaser[data-open],
+      [data-open] .waypoint,
+      .contact[data-open] .contact-inner
+    ) {
+      animation: none;
+    }
+  }
+
+  [data-control='start'] {
+    min-height: 60px;
+    padding-inline: 30px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.25rem;
+    box-shadow: 4px 4px 0 0 var(--ink);
+  }
+  [data-control='start']:hover {
+    background: var(--accent);
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--ink);
+  }
+  /* The start button is the one to press, so this one steps back. */
+  .hero .btn-primary {
+    background: var(--paper-raised);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .hero .btn-primary:hover {
+    background: var(--fl-sun);
+    transform: none;
+  }
+
+  /* Room for the kilometre tag, which hangs off the top of its board, and for the printed shadow. */
+  .waypoint {
+    padding: 26px 10px 10px 2px;
+  }
+  .principles {
+    padding: 4px 10px 22px 4px;
+  }
+  .about-teaser {
+    padding: 28px 26px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper-raised);
+  }
+  .about-teaser h2 {
+    font-size: var(--step-4);
+  }
+  /* Clear of the clock. Nothing is dragged here, so a finger can scroll it on a short screen. */
+  .contact-inner {
+    padding-top: 96px;
+    touch-action: pan-y;
+  }
+  /* The colour bar would sit on the footer's links here. */
+  .site-footer::before {
+    content: none;
+  }
+
+  .roam-field {
+    cursor: grab;
+  }
+  &[data-world-grab='grabbing'] .roam-field {
+    cursor: grabbing;
+  }
+  .roam-field .stage-controls {
+    justify-content: flex-end;
+  }
+  .roam-field .stage-hint {
+    transform: rotate(-1.5deg);
+  }
+  .roam-field .stage-button {
+    min-height: 52px;
+  }
+  .roam-field [data-control='go'] {
+    padding-inline: 24px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.125rem;
+  }
+  .roam-field [data-control='go'][hidden] {
+    display: none;
+  }
+
+  /* ---------- Stops: a strip of race labels ---------- */
+  :is(.roam-pick, .roam-bar button) {
+    border: 2px solid var(--ink);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: var(--step--1);
+    line-height: 1.2;
+  }
+  .roam-sheet {
+    bottom: 34px;
+  }
+  .roam-sheet .roam-pick {
+    padding: 8px 40px 8px 14px;
+  }
+  /* Been there: a small sun, printed in the corner. */
+  .roam-sheet .roam-pick[data-found] {
+    background: radial-gradient(
+        circle at calc(100% - 20px) 50%,
+        var(--fl-coral) 7px,
+        transparent 8px
+      )
+      var(--paper-raised);
+  }
+  .roam-sheet .roam-pick:hover,
+  .roam-bar button:hover {
+    background-color: var(--fl-sun);
+  }
+  :is(.roam-pick, .roam-bar button):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -6px;
+  }
+  .roam-bar {
+    top: calc(var(--header-h) + 38px);
+    gap: 8px;
+  }
+  .roam-bar button {
+    padding: 8px 18px;
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 0 var(--ink);
+  }
+  .roam-bar .roam-back {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .roam-bar .roam-back:hover {
+    background: var(--fl-sun);
+    color: var(--ink);
+  }
+
+  .roam-sign {
+    padding: 5px 13px 6px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: var(--step--1);
+    line-height: 1.25;
+  }
+  .roam-sign[data-side='left'] {
+    padding-left: 28px;
+  }
+  .roam-sign[data-side='right'] {
+    padding-right: 28px;
+  }
+  .roam-sign[data-locked] {
+    background: var(--fl-sun);
+  }
+  .roam-pad {
+    background: rgb(255 249 238 / 0.62);
+  }
+
+  .fl-stops:not(:empty) {
+    padding-left: 10px;
+    border-left: 2px solid var(--ink);
+  }
+
+  @media (max-width: 767.98px), (pointer: coarse) {
+    .roam-sheet {
+      top: calc(var(--header-h) + 92px);
+      bottom: auto;
+    }
+    .roam-sheet .roam-pick,
+    .roam-sheet .roam-pick[data-found] {
+      padding-inline: 14px;
+    }
+    .roam-sheet .roam-pick[data-found] {
+      background: var(--fl-sun);
+    }
+  }
+  @media (max-width: 767.98px) {
+    /* Leaves the runner in view above the bibs. */
+    .principles {
+      max-height: 50svh;
+    }
+    &[data-roam-stop]:not([data-roam-stop='roam']) .fl-clock {
+      visibility: hidden;
+    }
+    .roam-bar button {
+      padding-inline: 14px;
+    }
+    .contact .stage-controls {
+      bottom: calc(64% + 8px);
+    }
+    .contact-inner {
+      max-height: 64%;
+      padding-bottom: 120px;
+      padding-top: 0;
+    }
+    .contact h2 {
+      font-size: 2.5rem;
+    }
+    .about-teaser {
+      padding: 20px 18px;
+    }
+  }
+  @media (max-height: 560px) {
+    .hero {
+      justify-content: safe flex-end;
+    }
+    &[data-roam-stop]:not([data-roam-stop='roam']) .fl-clock {
+      visibility: hidden;
+    }
+    /* Beside the runner, with only the links left in the footer. */
+    .contact-inner {
+      padding-block: 24px 72px;
+    }
+    .contact h2 {
+      font-size: 2rem;
+    }
+    .contact .stage-controls {
+      bottom: 72px;
+    }
+    .footer-line {
+      display: none;
+    }
+  }
+}
+@keyframes fl-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

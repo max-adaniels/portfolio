@@ -1,4 +1,5 @@
-// First Light: a run along the bay from before sunrise to a golden morning. Scrolling is running.
+// First Light: a run along the bay from before sunrise to a golden morning. You are the runner, and
+// the day follows you: up the beach the sun climbs, and back down it sinks again.
 import {
   BufferAttribute,
   BufferGeometry,
@@ -11,8 +12,11 @@ import {
   Vector3,
 } from 'three';
 import { aimAt, breathe, clamp, damp, disposeTree, lerp, smoothstep } from '../kit';
+import { buildHud, type Spot } from '../roam/hud';
+import { followLinks, setAddress, stopFromAddress, type Place, type Stop } from '../roam/stops';
+import { buildStick, listenForKeys } from '../roam/stick';
 import type { Frame, PointerInput, Slug, WorldContext, WorldModule, Zone } from '../types';
-import { FINISH, at, buildCoast, footing, ground, landmarkS, metres, px } from './coast';
+import { FINISH, at, buildCoast, footing, ground, landmarkS, px } from './coast';
 import { clock, setHour } from './daylight';
 import { buildHouse } from './house';
 import { buildHydro } from './hydro';
@@ -24,6 +28,7 @@ import {
   Stones,
   buildDolphins,
   buildFinish,
+  buildFlags,
   buildGear,
   buildGulls,
   buildPenguins,
@@ -31,19 +36,39 @@ import {
 import { buildOdyssey } from './odyssey';
 import { buildPicnic } from './picnic';
 import { buildRoute } from './route';
+import { buildRun, hourAt, wrap, type Mark } from './run';
 import { Runner } from './runner';
 
 const FOV = 38;
 const SLUGS: Slug[] = ['smart-hydro', 'odyssey', 'beautiful-you', 'wishwreath', 'stride'];
-/** Where each landmark sits beside the path, and how the runner gets round it. */
+/** Each landmark: how far to the side it sits, the room it takes, and where the runner stands. */
 const SITES = [
-  { d: -8, lane: -9.4, ahead: 6.6 },
-  { d: -1.5, lane: 5.2, ahead: 6.6 },
-  { d: -11, lane: -5.2, ahead: 4.4 },
-  { d: -4.5, lane: 4.4, ahead: 1 },
-  { d: -6, lane: -0.6, ahead: 1.5 },
+  { d: -8, r: 2.6, stand: { ahead: 6.6, d: -4 } },
+  { d: -1.5, r: 1.9, stand: { ahead: 6.6, d: 5.2 } },
+  { d: -11, r: 5.2, stand: { ahead: 8, d: -4 } },
+  { d: -4.5, r: 3, stand: { ahead: 1, d: 4.4 } },
+  { d: -6, r: 4.6, stand: { ahead: 1.5, d: -0.6 } },
 ];
-const STAND_D = 4.6;
+/** Facing the sunrise. */
+const SEAWARD = Math.PI / 2 + 0.5;
+/** Feather flags mark the stops that have nothing else standing there. */
+const FLAGS: Record<'principles' | 'about' | 'contact', { s: number; d: number }> = {
+  principles: { s: 42, d: -2.9 },
+  about: { s: 268, d: -2.9 },
+  contact: { s: 306, d: -2.7 },
+};
+/** The timeline position whose light and camera each stop was drawn for. */
+const SHOT_OF: Record<Exclude<Stop, 'roam'>, number> = {
+  intro: 0,
+  principles: 1,
+  'smart-hydro': 2,
+  odyssey: 3,
+  'beautiful-you': 4,
+  wishwreath: 5,
+  stride: 6,
+  about: 7,
+  contact: 8,
+};
 
 interface Shot {
   pos: Vector3;
@@ -53,18 +78,6 @@ interface Shot {
   y: number;
 }
 const shot = (): Shot => ({ pos: new Vector3(), aim: new Vector3(), x: 0, y: 0 });
-
-const bump = (s: number, centre: number, inner: number, outer: number) =>
-  1 - smoothstep(inner, outer, Math.abs(s - centre));
-
-/** Sideways position of the running line. */
-function lane(s: number): number {
-  let d = 0;
-  SITES.forEach((site, i) => (d += site.lane * bump(s, landmarkS(i) + site.ahead, 4, 15)));
-  d += STAND_D * bump(s, 7 * 36 + 25, 3, 13);
-  d += 1.0 * smoothstep(FINISH - 14, FINISH - 4, s);
-  return d;
-}
 
 const world: WorldModule = {
   async create(ctx: WorldContext) {
@@ -112,6 +125,7 @@ const world: WorldModule = {
       penguins.mesh,
       stones.group,
       finish,
+      buildFlags(mat, Object.values(FLAGS)),
     );
     await prepare();
     const coast = await buildCoast(low);
@@ -142,86 +156,190 @@ const world: WorldModule = {
       marks.push(m);
       await prepare();
     }
+    /** The middle of a landmark, in the world. */
+    const middle = (i: number, out: Vector3): Vector3 => {
+      const [cx, cy, cz] = marks[i].frame.centre;
+      const { position: g, rotation } = marks[i].group;
+      const cos = Math.cos(rotation.y);
+      const sin = Math.sin(rotation.y);
+      return out.set(g.x + cx * cos + cz * sin, g.y + cy, g.z - cx * sin + cz * cos);
+    };
 
-    // A printer's caption: the time on the coast.
+    // A printer's caption: the time on the coast, and how many stops have been made.
     const caption = document.createElement('p');
     caption.className = 'fl-clock';
     const captionTime = document.createElement('span');
     const captionSun = document.createElement('i');
-    caption.append(captionSun, captionTime);
+    const captionStops = document.createElement('span');
+    captionStops.className = 'fl-stops';
+    caption.append(captionSun, captionTime, captionStops);
     overlay.append(caption);
     let shownTime = '';
 
+    // ---- The stops: where the runner stands, and where the sign hangs ----
+    const STAND = {
+      principles: { s: 36, d: 0 },
+      about: { s: 277, d: 4.6, face: SEAWARD },
+      contact: { s: FINISH, d: 1, face: SEAWARD },
+    } as Record<Place, Mark>;
+    const SPOTS = {} as Record<Place, Spot>;
+    for (const [place, f] of Object.entries(FLAGS)) {
+      const y = footing(f.s, f.d);
+      SPOTS[place as Place] = { at: at(f.s, f.d, y + 1.7), top: y + 3.2, r: 1.6 };
+    }
+    SLUGS.forEach((slug, i) => {
+      const s = landmarkS(i) + SITES[i].stand.ahead;
+      const { d } = SITES[i].stand;
+      const { h } = marks[i].frame;
+      const centre = middle(i, new Vector3());
+      STAND[slug] = { s, d, face: Math.atan2(centre.x - px(s) - d, centre.z + s) };
+      SPOTS[slug] = { at: centre, top: centre.y + h * 0.5 + 0.2, r: h * 0.5 };
+    });
+
     // ---- State that carries from frame to frame ----
-    const pins = [0, 0, 0, 0, 0];
-    let s = 0;
-    let speed = 0;
+    const stick = buildStick();
+    const run = buildRun(
+      stick,
+      SITES.map(({ d, r }, i) => ({ s: landmarkS(i), d, r })),
+    );
+    const words = {
+      field: 'The beach',
+      list: 'Stops',
+      back: 'Keep running',
+      found: 'visited',
+    };
+    const hud = buildHud(
+      ctx,
+      SPOTS,
+      words,
+      {
+        choose: (place) => visit(place),
+        back: () => enter('roam'),
+        pad(x, y) {
+          stick.pad.forward = -y;
+          stick.pad.turn = -x;
+        },
+      },
+      { range: 80, along: true },
+    );
+    let stop: Stop = 'intro';
+    let made = 0;
+    /** The stop within reach, if there is one. */
+    let near: Place | null = null;
+    let goButton: HTMLButtonElement | null = null;
+    /** How long each landmark has been the open one, eased 0..1. */
+    const focused = [0, 0, 0, 0, 0];
+
     let fresh = true;
-    let heading = Math.PI;
-    let turned = 1;
+    let feet = 0;
+    let trail = Math.PI;
+    /** Looking round: sideways, and up or down. */
+    let peek = 0;
+    let tilt = 0;
     let sitting = 0;
     let throwT = -1;
     let released = false;
-    let printedTo = 0;
+    let strides = 0;
     let foot: 1 | -1 = 1;
+    /** The camera's flight between following and a set shot. */
+    let flight = 1;
     const throwAt = new Vector3();
     const tick = { camera } as Tick;
     const here = new Vector3();
+    const was = new Vector3();
     const shots = Array.from({ length: 9 }, shot);
     const follow = shot();
+    /** Where the last flight began, measured from the runner so it keeps up with a sprint. */
+    const left = shot();
     const mix = shot();
     const v0 = new Vector3();
     const look = new Vector3();
     const focus = new Vector3();
 
-    const skim = (x = 0.1, y = 0) => {
+    function setStop(to: Stop, focusIt: boolean): void {
+      stop = to;
+      stick.release();
+      left.pos.copy(mix.pos).sub(here);
+      left.aim.copy(mix.aim).sub(here);
+      left.x = mix.x;
+      left.y = mix.y;
+      flight = 0;
+      peek = tilt = 0;
+      hud.show(to, focusIt);
+    }
+    function arrive(place: Place, focusIt: boolean): void {
+      setStop(place, focusIt);
+      setAddress(place);
+      if (hud.found(place)) made++;
+      captionStops.textContent = `${made} of ${hud.order.length} stops`;
+    }
+    /** Runs to a stop and opens it. */
+    function visit(place: Place, focusIt = true): void {
+      if (stop === place) return;
+      if (ctx.reduced) {
+        run.place(STAND[place]);
+        return arrive(place, focusIt);
+      }
+      if (stop !== 'roam') enter('roam', focusIt);
+      hud.letGo();
+      stick.release();
+      run.sprint(STAND[place], () => {
+        ctx.announce(`${hud.nameOf(place)} is open.`);
+        arrive(place, focusIt);
+      });
+    }
+    function enter(to: Stop, focusIt = true): void {
+      if (to !== 'roam' && to !== 'intro') return visit(to, focusIt);
+      run.halt();
+      if (to === stop) return;
+      setStop(to, focusIt);
+      setAddress(to);
+    }
+
+    /** Sends a stone out over the water: where a point on screen is, or straight out to sea. */
+    const skim = (x?: number, y?: number) => {
       if (throwT >= 0) return;
       throwT = 0;
       released = false;
-      // Follow the visitor's finger out to the water, or pick a good line for them.
+      if (x === undefined || y === undefined) {
+        run.face(SEAWARD);
+        throwAt.copy(here).add(look.set(46, 0, -14));
+        return;
+      }
       look.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
       const reach = look.y < -0.02 ? Math.min(60, camera.position.y / -look.y) : 60;
       throwAt.copy(camera.position).addScaledVector(look, reach);
       const minX = px(-throwAt.z) + 22;
       if (throwAt.x < minX) throwAt.x = minX;
     };
+    /** Space, or a tap on nothing in particular: stop here if there is something to stop for. */
+    function act(): void {
+      if (stop === 'intro') enter('roam', false);
+      else if (run.sprinting) return;
+      else if (near) visit(near);
+      else skimAloud();
+    }
+    function skimAloud(): void {
+      skim();
+      ctx.announce('A stone skips out across the bay.');
+    }
 
-    function placeRunner(f: Frame, J: number): void {
-      f.stations.forEach((st, i) => {
-        const p = clamp(st.local);
-        pins[i] = fresh || ctx.reduced ? p : damp(pins[i], p, 6, f.dt);
-      });
-      const before = s;
-      s = metres(
-        J,
-        pins.reduce((a, b) => a + b, 0),
-      );
-      const v = fresh || f.dt <= 0 ? 0 : (s - before) / f.dt;
-      speed = fresh ? 0 : damp(speed, v, 10, f.dt);
-      const S = s + SITES.reduce((a, q, i) => a + q.ahead * bump(s, landmarkS(i), 3.5, 14), 0);
-      const d = lane(S);
-      sitting = smoothstep(7.8, 7.985, J);
-      const x = px(S) + d;
-      here.set(x, footing(S, d), -S);
-
-      // Which way the feet point: along the line, or back along it.
-      if (speed > 0.35) turned = 1;
-      else if (speed < -0.35) turned = -1;
-      const e = 0.4;
-      const dx = px(S + e) + lane(S + e) - px(S - e) - lane(S - e);
-      let want = Math.atan2(dx * turned, -2 * e * turned);
-      const calm = 1 - smoothstep(0.1, 1.2, Math.abs(speed));
-      // At rest near the end, everything turns to face the water.
-      const seaward = Math.max(smoothstep(6.8, 6.95, J) * smoothstep(7.35, 7.1, J) * calm, sitting);
-      want = angleLerp(want, Math.PI / 2 + 0.5, seaward);
-      if (fresh || ctx.reduced) heading = want;
-      else heading += wrap(want - heading) * (1 - Math.exp(-7 * f.dt));
-
-      const seat = here.y + 0.46;
+    function placeRunner(f: Frame): void {
+      run.step(f.dt, stop === 'roam');
+      const { s, d, yaw, speed } = run;
+      const down = stop === 'contact';
+      if (fresh || ctx.reduced) sitting = down ? 1 : 0;
+      else sitting = clamp(sitting + (down ? f.dt : -f.dt * 1.6) / 1.1);
+      const y = footing(s, d);
+      // Kerbs are a step, not a jump.
+      feet = fresh || Math.abs(y - feet) > 1.5 ? y : damp(feet, y, 16, f.dt);
+      here.set(px(s) + d, feet, -s);
       here.x = lerp(here.x, px(SEAT_S) + 2.98, smoothstep(0.1, 1, sitting));
-      here.y = lerp(here.y, seat, smoothstep(0, 0.7, sitting)) + Math.sin(sitting * Math.PI) * 0.1;
+      here.y =
+        lerp(here.y, here.y + 0.46, smoothstep(0, 0.7, sitting)) +
+        Math.sin(sitting * Math.PI) * 0.1;
       runner.root.position.copy(here);
-      runner.root.rotation.y = heading;
+      runner.root.rotation.y = yaw;
       runner.sit = sitting;
 
       if (throwT >= 0) {
@@ -241,19 +359,20 @@ const world: WorldModule = {
         }
       }
       runner.update(f.dt, f.time, speed, ctx.reduced);
-      // One print a pace, filling in the gap when a fast scroll covers several in a frame.
-      if (Math.abs(S - printedTo) > 9) printedTo = S;
-      while (Math.abs(S - printedTo) > 1.05) {
-        printedTo += Math.sign(S - printedTo) * 1.05;
+      // One print a pace, on the sand and above the wash.
+      const pace = Math.hypot(here.x - was.x, here.z - was.z);
+      was.copy(here);
+      strides = fresh || pace > 6 ? 0 : strides + pace;
+      if (strides > 1.05) {
+        strides = 0;
         foot = foot === 1 ? -1 : 1;
-        const pd = lane(printedTo);
-        if (printedTo > 48 && printedTo < FINISH - 17 && pd < 6)
-          prints.add(printedTo, pd, heading, foot);
+        const paved = Math.abs(d) < 2.4 && (s < 48 || s > FINISH - 17);
+        if (!paved && d < 6) prints.add(s, d, yaw, foot);
       }
       runner.root.updateMatrixWorld(true);
     }
 
-    function frameShots(f: Frame, J: number): void {
+    function frameShots(f: Frame): void {
       const aspect = camera.aspect;
       const portrait = aspect < 0.8;
       const tan = Math.tan((FOV * Math.PI) / 360);
@@ -261,12 +380,23 @@ const world: WorldModule = {
       const px2 = f.pointerX * sway;
       const py2 = f.pointerY * sway;
 
-      // Between stations: at the runner's shoulder.
-      const back = portrait ? 7.4 : 6.2;
-      follow.pos.set(here.x - 1.7 + px2 * 0.35, here.y + 1.75 + py2 * 0.2, here.z + back);
-      follow.aim.set(here.x + 0.1, here.y + 1.05, here.z);
-      follow.x = portrait ? 0.1 : 0.12;
-      follow.y = portrait ? -0.1 : -0.28;
+      // Running: behind the runner, swinging round after them.
+      if (fresh || ctx.reduced) trail = run.yaw;
+      else trail += wrap(run.yaw - trail) * (1 - Math.exp(-3.6 * f.dt));
+      if (run.speed > 1.5) {
+        peek = damp(peek, 0, 1.6, f.dt);
+        tilt = damp(tilt, 0, 1.6, f.dt);
+      }
+      const back = portrait ? 8.4 : 6.8;
+      const way = trail + peek;
+      follow.pos.set(
+        here.x - Math.sin(way) * back,
+        here.y + 2.15 + tilt * 5,
+        here.z - Math.cos(way) * back,
+      );
+      follow.aim.set(here.x, here.y + 1.05, here.z);
+      follow.x = 0;
+      follow.y = portrait ? -0.12 : -0.3;
 
       const around = (
         o: Shot,
@@ -296,53 +426,29 @@ const world: WorldModule = {
         portrait ? 8 : 6.4,
         0.95,
         portrait ? 0.3 : 0.42,
-        portrait ? -0.6 : -0.42,
+        portrait ? 0.42 : -0.42,
       );
-      around(
-        shots[1],
-        0.84,
-        0.02,
-        portrait ? 9.5 : 8.2,
-        0.9,
-        portrait ? 0.1 : 0.02,
-        portrait ? -0.6 : -0.46,
-      );
-      around(
-        shots[7],
-        0.55,
-        0.045,
-        portrait ? 8.5 : 7.4,
-        0.95,
-        portrait ? -0.25 : 0.24,
-        portrait ? -0.5 : -0.4,
-      );
+      around(shots[1], 0.84, 0.02, portrait ? 9.5 : 8.2, 0.9, 0.02, portrait ? 0.34 : 0.12);
+      around(shots[7], 0.55, 0.045, portrait ? 8.5 : 7.4, 0.95, portrait ? 0 : 0.3, 0.1);
       around(
         shots[8],
         portrait ? 0.47 : 0.56,
         0.075,
         portrait ? 6.6 : 5.6,
         0.45,
-        portrait ? 0.15 : 0.42,
-        portrait ? -0.02 : -0.27,
+        portrait ? 0 : 0.42,
+        portrait ? 0.4 : -0.2,
       );
 
       marks.forEach((m, i) => {
         const st = f.stations[i];
         const o = shots[2 + i];
-        const [cx, cy, cz] = m.frame.centre;
-        const g = m.group;
-        const yaw = g.rotation.y;
-        o.aim.set(
-          g.position.x + cx * Math.cos(yaw) + cz * Math.sin(yaw),
-          g.position.y + cy,
-          g.position.z - cx * Math.sin(yaw) + cz * Math.cos(yaw),
-        );
+        middle(i, o.aim);
         const dist = Math.max(
           m.frame.h / (2 * tan * st.stageH * (portrait ? 0.8 : 0.74)),
           m.frame.w / (2 * tan * aspect * st.stageW * 1.02),
         );
-        const drift = (clamp(st.local) - 0.5) * 0.16;
-        const a = m.look + (m.orbit?.() ?? 0) + drift + px2 * 0.05;
+        const a = m.look + (m.orbit?.() ?? 0) + px2 * 0.05;
         const e = m.rise - py2 * 0.035;
         o.pos.set(
           o.aim.x - Math.sin(a) * Math.cos(e) * dist,
@@ -353,17 +459,13 @@ const world: WorldModule = {
         o.y = st.stageY + (portrait ? 0.06 : 0.05);
       });
 
-      mix.pos.copy(follow.pos);
-      mix.aim.copy(follow.aim);
-      mix.x = follow.x;
-      mix.y = follow.y;
-      const k = Math.round(clamp(J, 0, 8));
-      const w = smoothstep(0.46, 0.06, Math.abs(J - k));
-      const o = shots[k];
-      mix.pos.lerp(o.pos, w);
-      mix.aim.lerp(o.aim, w);
-      mix.x = lerp(mix.x, o.x, w);
-      mix.y = lerp(mix.y, o.y, w);
+      const goal = stop === 'roam' ? follow : shots[SHOT_OF[stop]];
+      flight = fresh || ctx.reduced ? 1 : Math.min(1, flight + f.dt / 1.15);
+      const e = smoothstep(0, 1, flight);
+      mix.pos.copy(left.pos).add(here).lerp(goal.pos, e);
+      mix.aim.copy(left.aim).add(here).lerp(goal.aim, e);
+      mix.x = lerp(left.x, goal.x, e);
+      mix.y = lerp(left.y, goal.y, e);
       const cs = -mix.pos.z;
       const floor = Math.max(ground(cs, mix.pos.x - px(cs)), 0) + 0.75;
       if (mix.pos.y < floor) mix.pos.y = floor;
@@ -373,8 +475,46 @@ const world: WorldModule = {
       camera.updateMatrixWorld();
     }
 
-    const hints: Partial<Record<Zone, string>> = { contact: 'Tap the water' };
+    /** Which stop is within reach. */
+    function lookAround(): void {
+      let best: Place | null = null;
+      let least = 1;
+      if (stop === 'roam')
+        for (const place of hud.order) {
+          const m = STAND[place];
+          const spot = SPOTS[place].at;
+          const i = SLUGS.indexOf(place as Slug);
+          const room = i < 0 ? 4.5 : SITES[i].r + 4.5;
+          const far = Math.min(
+            Math.hypot(run.s - m.s, run.d - m.d) / 5.5,
+            Math.hypot(here.x - spot.x, here.z - spot.z) / room,
+          );
+          if (far < least) [least, best] = [far, place];
+        }
+      goButton ??= document.querySelector('.roam-field [data-control="go"]');
+      if (goButton) goButton.hidden = !best || run.sprinting;
+      if (best === near) return;
+      near = best;
+      if (near && !run.sprinting) ctx.announce(`${hud.nameOf(near)}. Press Space to stop here.`);
+    }
+
+    const hints: Partial<Record<Zone, string>> = {
+      contact: 'Tap the water',
+      field: ctx.isTouch ? 'Left thumb to run' : 'W A S D to run',
+    };
     const controls: Partial<Record<Zone, ReturnType<Landmark['controls']>>> = {
+      hero: [{ kind: 'button', id: 'start', label: 'Start running', onPress: () => enter('roam') }],
+      field: [
+        { kind: 'button', id: 'skim', label: 'Skim a stone', onPress: skimAloud },
+        {
+          kind: 'button',
+          id: 'go',
+          label: 'Stop here',
+          onPress: () => {
+            if (near) visit(near);
+          },
+        },
+      ],
       contact: [
         {
           kind: 'button',
@@ -394,23 +534,41 @@ const world: WorldModule = {
 
     const markFor = (z: Zone) => marks[SLUGS.indexOf(z as Slug)] as Landmark | undefined;
 
+    // ---- Keys and links ----
+    const listening = new AbortController();
+    listenForKeys(listening.signal, stick, {
+      stop: () => stop,
+      enter,
+      steer: hud.leaveSheet,
+      act,
+    });
+    followLinks(listening.signal, enter);
+
+    const first = stopFromAddress();
+    if (first === 'intro') hud.show('intro', false);
+    else if (first === 'roam') enter('roam', false);
+    else {
+      run.place(STAND[first]);
+      arrive(first, false);
+    }
+
     const api = {
       update(f: Frame) {
-        const J = f.smooth;
         U.uTime.value = f.time;
         U.uPix.value = renderer.getPixelRatio();
-        placeRunner(f, J);
-        frameShots(f, J);
+        placeRunner(f);
+        const J = hourAt(run.s);
+        frameShots(f);
         fresh = false;
-        focus.copy(mix.aim).lerp(here, 0.35);
+        focus.copy(mix.aim).lerp(here, stop === 'roam' ? 1 : 0.35);
         setHour(J, light, focus);
         const lamps = 1 - smoothstep(0.65, 1.7, J);
         coast.setLamps(lamps);
-        torch.visible = s < 33.8;
-        torchPower.value = 0.85 * (1 - smoothstep(28, 33.8, s));
+        torch.visible = run.s < 33.8;
+        torchPower.value = 0.85 * (1 - smoothstep(28, 33.8, run.s));
         coast.update(camera.position, -camera.position.z, f.time);
-        gear.update(s);
-        gulls.update(f.time, s);
+        gear.update(run.s);
+        gulls.update(f.time, run.s);
         gulls.mesh.visible = J > 0.6;
         const near7 = 1 - smoothstep(0.4, 1.1, Math.abs(J - 7));
         dolphins.group.visible = penguins.mesh.visible = near7 > 0;
@@ -418,18 +576,22 @@ const world: WorldModule = {
           dolphins.update(f.time, ctx.reduced);
           penguins.update(f.time, ctx.reduced ? 0 : near7);
         }
-        finish.visible = J > 6.4;
+        finish.visible = J > 5;
         stones.update(f.dt);
         tick.dt = f.dt;
         tick.time = f.time;
         tick.reduced = ctx.reduced;
+        tick.local = 0.5;
         marks.forEach((m, i) => {
-          m.group.visible = Math.abs(J - 2 - i) < 1.25;
+          const open = stop === SLUGS[i] ? 1 : 0;
+          focused[i] = ctx.reduced ? open : clamp(focused[i] + (open ? f.dt : -f.dt) / 1.4);
+          m.group.visible = Math.abs(J - 2 - i) < 2.6;
           if (!m.group.visible) return;
-          tick.focus = f.stations[i].focus;
-          tick.local = f.stations[i].local;
+          tick.focus = focused[i];
           m.update(tick);
         });
+        lookAround();
+        hud.step(camera, stop === 'roam' && flight > 0.6, near);
         const t = clock(J);
         if (t !== shownTime) {
           shownTime = t;
@@ -443,6 +605,23 @@ const world: WorldModule = {
         camera.updateProjectionMatrix();
       },
       pointer(p: PointerInput) {
+        if (p.zone === 'hero') {
+          if (p.type === 'tap') enter('roam', false);
+          return false;
+        }
+        if (p.zone === 'field') {
+          if (stop !== 'roam' && stop !== 'intro') return false;
+          if (p.type === 'drag') {
+            peek += p.dx * 0.0042;
+            tilt = clamp(tilt + p.dy * 0.002, -0.2, 0.5);
+          } else if (p.type === 'tap') {
+            const place = hud.under(p.x, p.y);
+            if (stop === 'intro') enter('roam', false);
+            else if (place) visit(place);
+            else skimIfSea(p.x, p.y);
+          }
+          return true;
+        }
         if (p.zone === 'contact') {
           if (p.type === 'tap') skim(p.x, p.y);
           return p.type === 'hover' && p.y < 0.35;
@@ -456,18 +635,25 @@ const world: WorldModule = {
       controls,
       hints,
       dispose() {
+        listening.abort();
+        if (location.hash) setAddress('intro');
+        hud.dispose();
         disposeTree(scene);
         light.dispose();
       },
     };
+    /** Tapping the water skims a stone there; tapping the sand does nothing. */
+    function skimIfSea(x: number, y: number): void {
+      look.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+      if (look.y > -0.004) return;
+      v0.copy(camera.position).addScaledVector(look, camera.position.y / -look.y);
+      if (v0.x > px(clamp(-v0.z, -100, 400)) + 9) skim(x, y);
+    }
     await renderer.compileAsync(scene, camera).catch(() => undefined);
     return api;
   },
 };
 export default world;
-
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-const angleLerp = (a: number, b: number, t: number) => a + wrap(b - a) * t;
 
 /** Two crossed fans of light, brightest at the lamp. */
 function torchGeometry(): BufferGeometry {

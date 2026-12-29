@@ -336,10 +336,9 @@ html[data-theme='first-light'][data-world-on] {
   .hero {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: flex-start;
     gap: var(--space-5);
-    padding-block: var(--space-5) var(--space-9);
     text-align: left;
   }
   .hero h1 {
@@ -351,10 +350,6 @@ html[data-theme='first-light'][data-world-on] {
     counter-reset: bib;
     align-items: start;
     gap: var(--space-5);
-  }
-  .principles {
-    align-content: start;
-    padding-top: 22svh;
   }
   .principles h2 {
     justify-self: start;
@@ -449,9 +444,6 @@ html[data-theme='first-light'][data-world-on] {
     line-height: 1.5;
   }
 
-  .about-teaser {
-    padding-bottom: 32svh;
-  }
   .about-teaser h2 {
     font-size: var(--step-5);
     line-height: 1;
@@ -471,15 +463,6 @@ html[data-theme='first-light'][data-world-on] {
   .contact {
     background: transparent;
     border-top: 0;
-    min-height: calc(100svh - 150px);
-    position: relative;
-  }
-  .contact-inner {
-    align-content: start;
-    padding-block: clamp(48px, 9svh, 110px) var(--space-10);
-  }
-  .contact h2 {
-    font-size: clamp(3rem, 1.6rem + 6vw, 6.5rem);
   }
   .contact-microcopy,
   .contact-location,
@@ -487,19 +470,14 @@ html[data-theme='first-light'][data-world-on] {
     color: var(--ink);
     font-weight: 500;
   }
-  .contact .stage-controls {
-    position: absolute;
-    right: 6vw;
-    bottom: var(--space-6);
-  }
   .site-footer {
     margin-inline: 14px;
   }
 
   .fl-clock {
     position: absolute;
-    left: 18px;
-    bottom: 16px;
+    top: calc(var(--header-h) + 38px);
+    left: var(--gutter);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -529,8 +507,6 @@ html[data-theme='first-light'][data-world-on] {
       border-width: 8px;
     }
     .hero {
-      justify-content: flex-start;
-      padding-block: var(--space-6) 0;
       gap: var(--space-4);
     }
     .hero .positioning {
@@ -539,10 +515,6 @@ html[data-theme='first-light'][data-world-on] {
     .hero .what-i-do {
       font-size: 1rem;
       line-height: 1.5;
-    }
-    .principles {
-      padding-top: 14svh;
-      padding-bottom: 64svh;
     }
     .waypoint-text {
       padding: 22px 18px 16px;
@@ -556,32 +528,11 @@ html[data-theme='first-light'][data-world-on] {
     .waypoint-title {
       font-size: 1.625rem;
     }
-    .about-teaser {
-      align-content: start;
-      padding-top: 14svh;
-    }
     .about-teaser p {
       font-size: 1.125rem;
     }
-    .contact .stage-controls {
-      right: 0;
-      left: 0;
-    }
-    .contact-inner {
-      align-content: start;
-      padding-block: var(--space-8) 26svh;
-    }
-    .fl-clock {
-      display: none;
-    }
     .site-footer {
       margin-inline: 0;
-    }
-    /* Low on the first screen the sky is bright, so this link brings its own dark. */
-    .hero .hero-link {
-      padding-inline: 16px;
-      border-radius: 3px;
-      background: var(--ink);
     }
   }
 }
@@ -590,13 +541,8 @@ html[data-theme='first-light'][data-world-on] {
 html[data-theme='first-light'][data-world-ready='true'] {
   .hero h1,
   .hero .positioning,
-  .hero .what-i-do,
-  .hero .hero-link {
+  .hero .what-i-do {
     color: #fff3e2;
-  }
-  .hero .hero-link {
-    text-decoration-color: var(--fl-coral);
-    text-decoration-thickness: 3px;
   }
   .hero h1 {
     transition: color 700ms var(--ease);
@@ -609,17 +555,13 @@ html[data-theme='first-light'][data-world-ready='true'] {
   html[data-theme='first-light'][data-world-ready='true'] {
     .hero h1,
     .hero .positioning,
-    .hero .what-i-do,
-    .hero .hero-link {
+    .hero .what-i-do {
       paint-order: stroke fill;
       -webkit-text-stroke: 5px #35163f;
     }
     .hero h1 {
       -webkit-text-stroke-width: 10px;
     }
-    .about-teaser h2,
-    .about-teaser p,
-    .about-teaser a,
     .contact h2,
     .contact-microcopy,
     .contact-address,
@@ -629,7 +571,6 @@ html[data-theme='first-light'][data-world-ready='true'] {
       paint-order: stroke fill;
       -webkit-text-stroke: 6px #fff6da;
     }
-    .about-teaser h2,
     .contact h2 {
       -webkit-text-stroke-width: 12px;
     }

@@ -88,10 +88,19 @@ test('wraps around', async ({ page }) => {
 test('scroll position kept', async ({ page }) => {
   await gotoClean(page, '/');
   await card(page, 'stride').scrollIntoViewIfNeeded();
+  const from = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 200);
-  await page.waitForTimeout(200);
-  const before = await page.evaluate(() => window.scrollY);
-  expect(before).toBeGreaterThan(200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(from);
+  // WebKit on Linux glides to a stop, slowly on CI: measure once the page has come to rest.
+  const before = await page.evaluate(async () => {
+    let last = window.scrollY;
+    for (let still = 0; still < 20;) {
+      await new Promise(requestAnimationFrame);
+      still = window.scrollY === last ? still + 1 : 0;
+      last = window.scrollY;
+    }
+    return last;
+  });
   // Click without Playwright's scroll-into-view, so only the lightbox can move the page.
   await card(page, 'stride').evaluate((a: HTMLElement) => a.click());
   await expect(dialog(page)).toHaveAttribute('open', '');

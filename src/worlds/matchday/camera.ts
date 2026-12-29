@@ -2,24 +2,8 @@
 // whatever has been hit.
 import { PerspectiveCamera, Vector3 } from 'three';
 import { aimAt, clamp, damp, lerp, smoothstep } from '../kit';
+import type { Place, Stop } from '../roam/stops';
 import type { StationState } from '../types';
-
-/** Everywhere the camera can be. The order matches SHOTS, with the two behind the cannon last. */
-export const STOPS = [
-  'principles',
-  'smart-hydro',
-  'odyssey',
-  'beautiful-you',
-  'wishwreath',
-  'stride',
-  'about',
-  'contact',
-  'intro',
-  'roam',
-] as const;
-export type Stop = (typeof STOPS)[number];
-/** The stops that are something to hit. */
-export type Place = Exclude<Stop, 'intro' | 'roam'>;
 
 interface Shot {
   pos: Vector3;

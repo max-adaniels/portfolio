@@ -27,7 +27,7 @@ export const WORLDS: readonly WorldInfo[] = [
   {
     id: 'first-light',
     name: 'First Light',
-    tagline: 'A sunrise run along the coast.',
+    tagline: 'Run up the beach, and the sun comes up with you.',
     load: () => import('./first-light/index'),
   },
   {

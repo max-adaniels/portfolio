@@ -1,6 +1,7 @@
 // Driving the cannon: keys or a thumb pad to roll and turn it, dragging to look round.
 import { Vector3 } from 'three';
 import { clamp, damp } from '../kit';
+import type { Stick } from '../roam/stick';
 import { turnTo } from './camera';
 import { SUB } from './sub';
 
@@ -11,21 +12,8 @@ const EDGE = { x: 30.5, z: 45 };
 /** Room to leave round the present. */
 const ROOM = 2.6;
 
-const KEYS: Record<string, [forward: number, turn: number]> = {
-  KeyW: [1, 0],
-  ArrowUp: [1, 0],
-  KeyS: [-1, 0],
-  ArrowDown: [-1, 0],
-  KeyA: [0, 1],
-  ArrowLeft: [0, 1],
-  KeyD: [0, -1],
-  ArrowRight: [0, -1],
-};
-
-export function buildDrive() {
+export function buildDrive(stick: Stick) {
   const pos = new Vector3(0, 0, 41);
-  const held = new Set<string>();
-  const pad = { forward: 0, turn: 0 };
   let yaw = 0;
   let tilt = 0.06;
   let speed = 0;
@@ -35,7 +23,6 @@ export function buildDrive() {
 
   return {
     pos,
-    pad,
     get yaw() {
       return yaw;
     },
@@ -44,18 +31,6 @@ export function buildDrive() {
     },
     get speed() {
       return speed;
-    },
-    /** Returns true if the key is one that drives. */
-    key(code: string, down: boolean): boolean {
-      if (!(code in KEYS)) return false;
-      if (down) held.add(code);
-      else held.delete(code);
-      return true;
-    },
-    /** Let go of everything: a key released while the page is not listening never says so. */
-    release() {
-      held.clear();
-      pad.forward = pad.turn = 0;
     },
     /** Dragging pulls the ground round, like a map. */
     look(dx: number, dy: number) {
@@ -74,16 +49,7 @@ export function buildDrive() {
       seek = null;
     },
     step(dt: number, active: boolean, reduced: boolean) {
-      let forward = 0;
-      let turn = 0;
-      if (active) {
-        for (const code of held) {
-          forward += KEYS[code][0];
-          turn += KEYS[code][1];
-        }
-        forward = clamp(forward + pad.forward, -1, 1);
-        turn = clamp(turn + pad.turn, -1, 1);
-      }
+      const { forward, turn } = active ? stick.read() : { forward: 0, turn: 0 };
       if (parked) {
         const k = reduced ? 1 : 1 - Math.exp(-dt * 4);
         pos.lerp(parked, k);
