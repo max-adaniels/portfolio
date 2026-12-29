@@ -54,7 +54,7 @@ test.describe('Matchday, the world you drive round', () => {
   test.use({ viewport: { width: 800, height: 600 } });
 
   const stop = (page: Page, name: string) =>
-    expect(html(page)).toHaveAttribute('data-match-stop', name, { timeout: 60_000 });
+    expect(html(page)).toHaveAttribute('data-roam-stop', name, { timeout: 60_000 });
   const card = (page: Page) =>
     page.locator('.waypoint-row[data-slug="smart-hydro"]').getByRole('link');
 
@@ -103,7 +103,7 @@ test.describe('Matchday, the world you drive round', () => {
     const errors = await watch(page);
     await page.goto('/?world=matchday&3d=force');
     await ready(page);
-    const sign = page.locator('.md-sign', { hasText: 'SmartHydro' });
+    const sign = page.locator('.roam-sign', { hasText: 'SmartHydro' });
     const where = () => sign.getAttribute('style');
     // The first key takes the pitch.
     await page.keyboard.press('w');
@@ -115,7 +115,7 @@ test.describe('Matchday, the world you drive round', () => {
     await page.keyboard.up('ArrowUp');
     // Something is always straight ahead from the start: the big screen, or the goal under it.
     await page.keyboard.press('Space');
-    await expect(html(page)).toHaveAttribute('data-match-stop', /beautiful-you|contact/, {
+    await expect(html(page)).toHaveAttribute('data-roam-stop', /beautiful-you|contact/, {
       timeout: 60_000,
     });
     expect(errors).toEqual([]);
@@ -133,12 +133,12 @@ test.describe('Matchday, the world you drive round', () => {
     await pick.press('Enter');
     await stop(page, 'smart-hydro');
     // Signs belong to the view from the cannon.
-    await expect(page.locator('.md-sign:not([hidden])')).toHaveCount(0);
+    await expect(page.locator('.roam-sign:not([hidden])')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await stop(page, 'roam');
     await expect(pick).toBeFocused();
     await page.keyboard.press('ArrowUp');
-    await expect(page.locator('.md-pitch')).toBeFocused();
+    await expect(page.locator('.roam-field')).toBeFocused();
   });
 
   test('Escape closes the menu before the open project', async ({ page }) => {
@@ -189,10 +189,126 @@ test.describe('Matchday, the world you drive round', () => {
       document.dispatchEvent(new CustomEvent('worldchange'));
     });
     await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(page.locator('.md-pitch, .md-sheet, .md-bar')).toHaveCount(0);
-    await expect(html(page)).not.toHaveAttribute('data-match-stop');
+    await expect(page.locator('.roam-field, .roam-sheet, .roam-bar')).toHaveCount(0);
+    await expect(html(page)).not.toHaveAttribute('data-roam-stop');
     await page.mouse.wheel(0, 900);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('First Light, the beach you run along', () => {
+  test.describe.configure({ timeout: 300_000 });
+  test.use({ viewport: { width: 800, height: 600 } });
+
+  const open = '/?world=first-light&3d=force';
+  const stop = (page: Page, name: string) =>
+    expect(html(page)).toHaveAttribute('data-roam-stop', name, { timeout: 90_000 });
+  const card = (page: Page) =>
+    page.locator('.waypoint-row[data-slug="smart-hydro"]').getByRole('link');
+  /** Minutes past four: the clock follows the runner up the beach. */
+  const clock = async (page: Page) => {
+    const [h, m] = (await page.locator('.fl-clock span').first().innerText()).split(':');
+    return (Number(h) - 4) * 60 + Number(m);
+  };
+
+  test('it fills the screen without scrolling, and stopping opens a project', async ({ page }) => {
+    const errors = await watch(page);
+    // Skips the runs between stops, which take minutes to draw on CI. The other tests run.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(open);
+    await expect(page.locator('.hero h1')).toBeVisible();
+    await ready(page);
+    await page.mouse.wheel(0, 2000);
+    expect(await page.evaluate(() => [scrollY, document.documentElement.scrollHeight])).toEqual([
+      0,
+      await page.evaluate(() => innerHeight),
+    ]);
+    await expect(card(page)).toBeHidden();
+
+    await page.getByRole('button', { name: 'Start running' }).press('Enter');
+    await stop(page, 'roam');
+    await expect(page.locator('.hero h1')).toBeHidden();
+    await page
+      .getByRole('navigation', { name: 'Stops' })
+      .getByRole('button', { name: 'SmartHydro' })
+      .press('Enter');
+    await stop(page, 'smart-hydro');
+    await expect(card(page)).toBeVisible();
+    await expect(card(page)).toBeFocused();
+    await expect(page.locator('.fl-stops')).toHaveText('1 of 8 stops');
+
+    await page.getByRole('button', { name: 'Next: Odyssey' }).press('Enter');
+    await stop(page, 'odyssey');
+    await expect(card(page)).toBeHidden();
+    await page.keyboard.press('Escape');
+    await stop(page, 'roam');
+    expect(errors).toEqual([]);
+  });
+
+  test('running up the beach brings the sun up, and running back sinks it', async ({ page }) => {
+    const errors = await watch(page);
+    await page.goto(open);
+    await ready(page);
+    const start = await clock(page);
+    // The first key sets off.
+    await page.keyboard.down('w');
+    await stop(page, 'roam');
+    await expect.poll(() => clock(page), { timeout: 90_000 }).toBeGreaterThan(start + 6);
+    await page.keyboard.up('w');
+    await page.keyboard.down('s');
+    const turned = await clock(page);
+    await expect.poll(() => clock(page), { timeout: 90_000 }).toBeLessThan(turned - 2);
+    await page.keyboard.up('s');
+    expect(errors).toEqual([]);
+  });
+
+  test('Space stops at whatever is near', async ({ page }) => {
+    await page.goto(`${open}#principles`);
+    await ready(page);
+    await stop(page, 'principles');
+    await expect(page.locator('.principles h2')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await stop(page, 'roam');
+    await expect(page.getByRole('button', { name: 'Stop here' })).toBeVisible();
+    await page.keyboard.press('Space');
+    await stop(page, 'principles');
+  });
+
+  test('steering calls off a run to a stop', async ({ page }) => {
+    await page.goto(open);
+    await ready(page);
+    await page.getByRole('button', { name: 'Start running' }).press('Enter');
+    await stop(page, 'roam');
+    await page.locator('.roam-pick[data-place="contact"]').press('Enter');
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForTimeout(6000);
+    await page.keyboard.up('ArrowLeft');
+    await stop(page, 'roam');
+    await expect(page.locator('.contact-address')).toBeHidden();
+  });
+
+  test('the beach takes no dragging while something is open', async ({ page }) => {
+    await page.goto(`${open}#about`);
+    await ready(page);
+    await stop(page, 'about');
+    await page.mouse.move(700, 400);
+    await page.mouse.down();
+    await expect(html(page)).not.toHaveAttribute('data-world-grab');
+    await page.mouse.up();
+  });
+
+  test('on a short phone every contact link can be scrolled to', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto(`${open}#contact`);
+    await ready(page);
+    await stop(page, 'contact');
+    const panel = page.locator('.contact-inner');
+    await expect(panel).toHaveCSS('touch-action', 'pan-y');
+    await panel.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+    const [last, footer] = await Promise.all(
+      ['.contact-location', '.site-footer'].map((s) => page.locator(s).boundingBox()),
+    );
+    expect(last!.y + last!.height).toBeLessThanOrEqual(footer!.y);
   });
 });
 

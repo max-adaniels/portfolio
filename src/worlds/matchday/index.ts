@@ -28,15 +28,17 @@ import {
   lerp,
   smoothstep,
 } from '../kit';
+import { buildHud, type Spot } from '../roam/hud';
+import { followLinks, setAddress, stopFromAddress, type Place, type Stop } from '../roam/stops';
+import { buildStick, listenForKeys } from '../roam/stick';
 import type { Frame, Slug, WorldModule } from '../types';
 import { BALL_R, buildBall, SPOT } from './ball';
-import { buildCamera, STOPS, type Place, type Stop } from './camera';
-import { buildCannon, type Target } from './cannon';
+import { buildCamera } from './camera';
+import { buildCannon } from './cannon';
 import { FONT, HALF_L, KIT, LAMPS, makeShared, Spring } from './common';
 import { buildDrive } from './drive';
 import { buildGoals, buildShot, type Outcome } from './goal';
 import { buildGround } from './ground';
-import { buildHud } from './hud';
 import { buildHydro, TOWER } from './hydro';
 import { buildPitch } from './pitch';
 import { buildRun, FINISH_LINE } from './run';
@@ -48,7 +50,7 @@ import { buildWeather } from './weather';
 const HOME = 'SIMPLE';
 const AWAY = 'COMPLICATED';
 /** What to aim at. Every part of the page is somewhere in the ground. */
-const TARGETS: Record<Place, Target> = {
+const TARGETS: Record<Place, Spot> = {
   'smart-hydro': { at: new Vector3(TOWER.x, 4.4, TOWER.z), r: 2.4, top: 8.4 },
   odyssey: { at: new Vector3(56, 17, -18), r: 7 },
   'beautiful-you': { at: new Vector3(0, 17.2, -83), r: 7, top: 31 },
@@ -293,13 +295,20 @@ const world: WorldModule = {
     };
 
     // ---- Where the visitor is: driving, or looking at something they hit ----
-    const drive = buildDrive();
-    const hud = buildHud(ctx, TARGETS, {
+    const stick = buildStick();
+    const drive = buildDrive(stick);
+    const words = {
+      field: 'The pitch',
+      list: 'Targets',
+      back: 'Back to the cannon',
+      found: 'hit',
+    };
+    const hud = buildHud(ctx, TARGETS, words, {
       choose,
       back: () => enter('roam'),
       pad(x, y) {
-        drive.pad.forward = -y;
-        drive.pad.turn = -x;
+        stick.pad.forward = -y;
+        stick.pad.turn = -x;
       },
     });
     let stop: Stop = 'intro';
@@ -324,17 +333,13 @@ const world: WorldModule = {
       },
     };
 
-    /** The address keeps up, so Back from a case study returns to the same place. */
-    function setHash(hash: string): void {
-      history.replaceState(history.state, '', location.pathname + location.search + hash);
-    }
     function enter(to: Stop, focus = true): void {
       if (to === stop) return;
       const left = stop;
       stop = to;
       stayed = 0;
       runTouched = wipeTouched = false;
-      drive.release();
+      stick.release();
       // The free kick is taken from its own spot, so the cannon rolls up to it.
       drive.park(to === 'contact' ? FREE_KICK : null);
       if (left === 'odyssey') tifo.flip(false);
@@ -346,7 +351,7 @@ const world: WorldModule = {
       if (to === 'odyssey') tifo.flip(true);
       else if (isProject(to)) REACT[to]();
       hud.show(to, focus);
-      setHash(to === 'intro' ? '' : to === 'roam' ? '#work' : `#${to}`);
+      setAddress(to);
     }
 
     function land(place: Place): void {
@@ -400,18 +405,6 @@ const world: WorldModule = {
       if (!hit || hit.distanceTo(rig.camera.position) > 75) ray.ray.at(75, out);
       return out;
     };
-    /** The target under a point on screen. */
-    const under = (x: number, y: number): Place | null => {
-      const px = (x * 0.5 + 0.5) * ctx.width;
-      const py = (0.5 - y * 0.5) * ctx.height;
-      let best: Place | null = null;
-      let near = 1;
-      for (const s of hud.seen) {
-        const d = Math.hypot(s.x - px, s.y - py) / (s.r * 1.15);
-        if (d < near) [near, best] = [d, s.place];
-      }
-      return best;
-    };
     /** The target the cannon is most nearly facing. */
     const ahead = (): Place | null => {
       let best: Place | null = null;
@@ -425,7 +418,7 @@ const world: WorldModule = {
     function fire(x?: number, y?: number): void {
       // Nothing is lined up yet on the opening screen, so the first press only takes the pitch.
       if (stop === 'intro') return enter('roam', false);
-      const place = x === undefined || y === undefined ? locked : under(x, y);
+      const place = x === undefined || y === undefined ? locked : hud.under(x, y);
       cheer = Math.max(cheer, 0.3);
       if (place) return fireAt(place);
       cannon.fire(sight(x ?? 0, y ?? 0.12, new Vector3()), null);
@@ -435,45 +428,13 @@ const world: WorldModule = {
     // ---- Keys and links ----
     const listening = new AbortController();
     const { signal: until } = listening;
-    window.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (document.querySelector('dialog[open]')) return;
-        if (e.code === 'Escape' && !roaming()) return enter('roam');
-        const on = e.target instanceof Element ? e.target : document.body;
-        if (!roaming() || on.closest('input, select, textarea')) return;
-        if (drive.key(e.code, true)) {
-          e.preventDefault();
-          hud.leaveSheet();
-          if (stop === 'intro') {
-            // Taking the pitch lets go of every key, so press this one again.
-            enter('roam', false);
-            drive.key(e.code, true);
-          }
-        } else if (e.code === 'Space' && !on.closest('a, button, summary')) {
-          e.preventDefault();
-          if (!e.repeat) fire();
-        }
-      },
-      { signal: until },
-    );
-    window.addEventListener('keyup', (e) => drive.key(e.code, false), { signal: until });
-    window.addEventListener('blur', () => drive.release(), { signal: until });
-    // Links to parts of the page go to where those parts are in here.
-    document.addEventListener(
-      'click',
-      (e) => {
-        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-        const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href]');
-        if (!link || link.origin !== location.origin || link.pathname !== location.pathname) return;
-        const to = link.hash === '#contact' ? 'contact' : link.hash === '#work' ? 'roam' : null;
-        if (!to) return;
-        e.preventDefault();
-        enter(to);
-      },
-      { signal: until },
-    );
+    listenForKeys(until, stick, {
+      stop: () => stop,
+      enter,
+      steer: hud.leaveSheet,
+      act: () => fire(),
+    });
+    followLinks(until, enter);
 
     // ---- Every frame ----
     const adjust = (pos: Vector3, to: Vector3): number => {
@@ -715,7 +676,7 @@ const world: WorldModule = {
           gun.position.distanceTo(TARGETS[stop as Place].at) > 9);
 
       hud.step(rig.camera, stop === 'roam' && rig.settled, locked);
-      locked = stop === 'roam' ? ((mouse && under(mouse.x, mouse.y)) ?? ahead()) : null;
+      locked = stop === 'roam' ? ((mouse && hud.under(mouse.x, mouse.y)) ?? ahead()) : null;
       aim();
       cannon.step(dt, rig.camera, locked && TARGETS[locked], locked ? 1 : 0);
 
@@ -762,12 +723,10 @@ const world: WorldModule = {
     const hit = new Vector3();
     let dragged = 0;
 
-    // Straight to whatever the address asks for: a link to contact, or Back from a case study.
-    const wanted = location.hash.slice(1);
-    const first = wanted === 'work' ? 'roam' : wanted;
-    if (first !== 'intro' && (STOPS as readonly string[]).includes(first)) {
+    const first = stopFromAddress();
+    if (first !== 'intro') {
       heroOn = 9;
-      enter(first as Stop, false);
+      enter(first, false);
     } else hud.show('intro', false);
 
     return {
@@ -786,7 +745,7 @@ const world: WorldModule = {
           case 'hero':
             if (i.type === 'tap') enter('roam', false);
             return false;
-          case 'pitch':
+          case 'field':
             if (!roaming()) return false;
             if (!ctx.isTouch) mouse = { x: i.x, y: i.y };
             if (i.type === 'drag') drive.look(i.dx, i.dy);
@@ -850,7 +809,7 @@ const world: WorldModule = {
         hero: [
           { kind: 'button', id: 'start', label: 'Take the pitch', onPress: () => enter('roam') },
         ],
-        pitch: [
+        field: [
           {
             kind: 'toggle',
             id: 'codes',
@@ -949,7 +908,7 @@ const world: WorldModule = {
         ],
       },
       hints: {
-        pitch: ctx.isTouch
+        field: ctx.isTouch
           ? 'Left thumb to roll. Drag to look, tap to fire.'
           : 'W A S D to roll. Drag to look, click to fire.',
         'smart-hydro': 'Drag to spin the tower',
@@ -961,7 +920,7 @@ const world: WorldModule = {
       },
       dispose() {
         listening.abort();
-        if (location.hash) setHash('');
+        if (location.hash) setAddress('intro');
         hud.dispose();
         delete root.dataset.matchCode;
         bug.remove();

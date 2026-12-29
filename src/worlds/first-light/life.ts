@@ -737,6 +737,34 @@ export class Stones {
   }
 }
 
+// ---- Race-day feather flags ----
+export function buildFlags(mat: Material, places: { s: number; d: number }[]): Mesh {
+  const b = new Bench();
+  for (const { s, d } of places) {
+    const x = px(s) + d;
+    const y = footing(s, d);
+    const spine: V3[] = [
+      [x, y - 0.1, -s],
+      [x, y + 1.7, -s],
+      [x + 0.06, y + 2.5, -s],
+      [x + 0.3, y + 2.95, -s],
+      [x + 0.62, y + 3.0, -s],
+    ];
+    b.add(tube(spine, 0.022, 24, 6), P.plum);
+    b.add(cyl(0.2, 0.26, 0.14, 14), P.plum, { p: [x, y + 0.05, -s] });
+    // The sail: strips from the pole outwards, rounded off at the top.
+    const strips = 14;
+    for (let i = 0; i < strips; i++) {
+      const t = i / (strips - 1);
+      const w = 0.3 + 0.36 * Math.sin(Math.PI * (0.18 + t * 0.62));
+      b.add(box(w, 0.17, 0.02, 0.005), t > 0.36 && t < 0.62 ? P.sun : P.coral, {
+        p: [x + 0.03 + w / 2 + 0.05 * smoothstep(0.7, 1, t), y + 0.72 + t * 2.08, -s],
+      });
+    }
+  }
+  return b.mesh(mat);
+}
+
 // ---- The sea wall at the end ----
 export const SEAT_S = FINISH;
 export function buildFinish(mat: Material): Mesh {

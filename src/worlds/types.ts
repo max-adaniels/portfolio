@@ -5,9 +5,9 @@ export type Slug = 'smart-hydro' | 'odyssey' | 'beautiful-you' | 'wishwreath' | 
 
 /**
  * Page areas that pass pointer input to the world. A station's zone is its project slug.
- * `pitch` is Matchday's own: the whole screen while the cannon is being driven.
+ * `field` is the whole screen, in the worlds you move about in.
  */
-export type Zone = 'hero' | 'principles' | 'about' | 'contact' | 'pitch' | Slug;
+export type Zone = 'hero' | 'principles' | 'about' | 'contact' | 'field' | Slug;
 
 export interface StationState {
   slug: Slug;

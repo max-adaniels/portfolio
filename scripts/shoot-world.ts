@@ -37,13 +37,14 @@ mkdirSync(outDir, { recursive: true });
 await page.goto(`${url}/?world=${world}&3d=force`);
 await page.waitForSelector('html[data-world-ready="true"]', { state: 'attached', timeout: 45_000 });
 await page.waitForTimeout(900);
+const roams = world === 'matchday' || world === 'first-light';
 for (const j of at) {
-  // Matchday has places rather than a page to scroll: go to the one for this number.
-  if (world === 'matchday' && j >= 1)
+  // Some worlds have places rather than a page to scroll: go to the one for this number.
+  if (roams && j >= 1)
     await page.evaluate(
       (place) => {
         const click = (sel: string) => document.querySelector<HTMLElement>(sel)!.click();
-        click(`.md-pick[data-place="${place}"]`);
+        click(`.roam-pick[data-place="${place}"]`);
       },
       [
         'principles',
@@ -56,7 +57,7 @@ for (const j of at) {
         'contact',
       ][Math.min(8, Math.floor(j)) - 1],
     );
-  if (world === 'matchday') await page.waitForTimeout(3500);
+  if (roams) await page.waitForTimeout(3500);
   else
     await page.evaluate((n) => {
       const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
